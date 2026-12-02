@@ -13,5 +13,11 @@ describe("Testkonten", () => {
     expect(isTestAccount("ffvideo1792784672641@mailinator.com")).toBe(false);
     expect(isTestAccount("ffux1793466287776@gmail.com")).toBe(false);
     expect(isTestAccount("firma@mailinator.com")).toBe(false);
+    expect(isTestAccount("ff-support-test-1795275774@mailinator.com")).toBe(true);
+    expect(isTestAccount("dachtest251410@mailinator.com")).toBe(true);
+    expect(isTestAccount("claude.trial1792183316911@gmail.com")).toBe(true);
+    expect(isTestAccount("claudetrial1792183291785+zwei@gmail.com")).toBe(true);
+    expect(isTestAccount("max.mustermann@gmail.com")).toBe(false);
+    expect(isTestAccount("dachtest@mailinator.com")).toBe(false);
   });
 });
