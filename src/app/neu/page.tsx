@@ -7,7 +7,7 @@ import { AnswersSection, ComparisonSection, ControlSection, FaqSection, FinalCta
 
 /** Entwurf der neuen Startseite – bleibt aus dem Index, bis sie die alte ersetzt. */
 export const metadata: Metadata = {
-  title: { absolute: "FallFlow – Ihr Assistent, der Kundenanfragen beantwortet" },
+  title: { absolute: "FallFlow – Kundenanfragen erledigen sich von selbst" },
   robots: { index: false, follow: false },
 };
 

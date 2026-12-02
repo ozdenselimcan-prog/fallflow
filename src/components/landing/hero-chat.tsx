@@ -32,10 +32,11 @@ export function HeroChat() {
             Für Handwerker · ohne neues Programm
           </span>
           <h1 className="hero-reveal text-balance text-[clamp(2rem,4.4vw+0.6rem,3.5rem)] font-black leading-[1.07] tracking-[-0.03em] text-zinc-900 [animation-delay:80ms]">
-            Ihr Assistent, der <span className="text-accent">Kundenanfragen beantwortet.</span>
+            Kundenanfragen?
+            <span className="mt-1 block text-zinc-400">Erledigen sich jetzt von selbst.</span>
           </h1>
           <p className="hero-reveal mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 [animation-delay:160ms] sm:text-lg lg:mx-0">
-            FallFlow antwortet jedem Kunden in 2–3 Minuten per E-Mail oder WhatsApp, fragt nach Adresse und Fotos und vereinbart den Termin. Mit Ihren Worten, aus Ihrem Postfach.
+            Wir richten alles für Sie ein. Danach beantwortet FallFlow Ihre E-Mails und WhatsApp-Nachrichten – rund um die Uhr.
           </p>
           <div className="hero-reveal mt-7 flex flex-col items-center gap-3 [animation-delay:240ms] sm:flex-row sm:justify-center lg:justify-start">
             <Link href="/einrichtung" className={buttonStyles({ size: "lg", className: "w-full sm:w-auto" })}>
