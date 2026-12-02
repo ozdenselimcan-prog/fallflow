@@ -24,6 +24,7 @@ import {
   Sparkles,
   Star,
   Workflow,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
@@ -214,29 +215,32 @@ export function ComparisonSection() {
     <Section
       id="vergleich"
       title="Mehr als eine automatische Antwort."
-      intro="Normale E-Mail-Automatik schickt eine Antwort – und die Arbeit bleibt bei Ihnen. FallFlow macht aus jeder Anfrage einen fertig vorbereiteten Auftrag."
+      intro="Andere E-Mail-Programme – Autoresponder, Outlook-Regeln, KI-Schreibhilfen – schicken eine Antwort, und die Arbeit bleibt bei Ihnen. FallFlow macht aus jeder Anfrage einen fertig vorbereiteten Auftrag."
     >
-      <ul className="grid gap-4 md:grid-cols-2">
-        {VS.map(({ icon: I, title, others, ours }, i) => (
-          <li key={title} className={i === VS.length - 1 ? "md:col-span-2" : undefined}>
-            <Card className="h-full p-5 sm:p-6">
+      <ul className="grid gap-4">
+        {VS.map(({ icon: I, title, others, ours }) => (
+          <li key={title}>
+            <Card className="p-5 sm:p-6">
               <div className="flex items-center gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
                   <I className="size-5" />
                 </span>
                 <h3 className="text-lg font-semibold leading-snug">{title}</h3>
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                <span className="font-semibold text-foreground/70">Normale E-Mail-Automatik: </span>
-                {others}
-              </p>
-              <p className="mt-3 flex gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm leading-relaxed">
-                <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                <span>
-                  <span className="font-semibold">FallFlow: </span>
-                  {ours}
-                </span>
-              </p>
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
+                <div className="rounded-lg border border-border bg-muted/50 p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground">
+                    <X className="size-3.5 text-danger" aria-hidden /> ANDERE PROGRAMME
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{others}</p>
+                </div>
+                <div className="rounded-lg border border-success/40 bg-success/5 p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-success">
+                    <Check className="size-3.5" aria-hidden /> FALLFLOW
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed">{ours}</p>
+                </div>
+              </div>
             </Card>
           </li>
         ))}
