@@ -27,11 +27,11 @@ export default function NewHomePage() {
       <main>
         <HeroChat />
         <QuickPoints />
+        <ComparisonSection />
         <MailFlowSection />
         <BeforeAfterSection />
         <AnswersSection />
         <EveningSection />
-        <ComparisonSection />
         <SimpleStepsSection />
         <ControlSection />
         <PersonalSection />
