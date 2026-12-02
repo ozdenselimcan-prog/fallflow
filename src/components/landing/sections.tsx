@@ -26,6 +26,7 @@ import {
   Workflow,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 import { MailDemo } from "@/components/landing/mail-demo";
@@ -236,7 +237,8 @@ export function ComparisonSection() {
                 </div>
                 <div className="rounded-lg border border-success/40 bg-success/5 p-4">
                   <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-success">
-                    <Check className="size-3.5" aria-hidden /> FALLFLOW
+                    <Check className="size-3.5" aria-hidden />
+                    <Image src="/brand/logo-full.png" alt="FallFlow" width={775} height={209} className="h-5 w-auto" />
                   </p>
                   <p className="mt-2 text-sm leading-relaxed">{ours}</p>
                 </div>
