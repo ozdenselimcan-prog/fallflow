@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Check, Mail, Phone, Sparkles } from "lucide-react";
+import { ArrowDown, Check, Mail, Phone, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { buttonStyles } from "@/components/ui/button";
 import { Footer } from "@/components/landing/footer";
 import { ManagedSetupForm } from "@/components/landing/managed-setup-form";
 import { Navbar } from "@/components/landing/navbar";
@@ -54,6 +55,9 @@ export default function SetupPage() {
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Wir richten FallFlow für Sie ein.</h1>
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Keine Lust auf Einstellungen? Erzählen Sie uns kurz von Ihrem Betrieb – den Rest machen wir.</p>
+            <a href="#fragebogen" className={buttonStyles({ size: "lg", className: "mt-5 w-full lg:hidden" })}>
+              Jetzt starten <ArrowDown className="size-4" />
+            </a>
             <Example />
             <ul className="mt-6 space-y-3">
               {points.map((p) => (
@@ -95,7 +99,7 @@ export default function SetupPage() {
               </Link>
             </p>
           </div>
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+          <div id="fragebogen" className="scroll-mt-20 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
             <ManagedSetupForm />
           </div>
         </div>
