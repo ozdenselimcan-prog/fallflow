@@ -1,6 +1,6 @@
 import { Footer } from "@/components/landing/footer";
 import { MobileCta } from "@/components/landing/mobile-cta";
-import { Hero } from "@/components/landing/hero";
+import { BeforeAfterSection, EveningSection, HeroChat, QuickPoints } from "@/components/landing/hero-chat";
 import { Navbar } from "@/components/landing/navbar";
 import type { Metadata } from "next";
 import { faqs } from "@/lib/config/faq";
@@ -28,10 +28,13 @@ export default function HomePage() {
     <>
       <Navbar />
       <main>
-        <Hero />
-        <MailFlowSection />
-        <AnswersSection />
+        <HeroChat />
+        <QuickPoints />
         <ComparisonSection />
+        <MailFlowSection />
+        <BeforeAfterSection />
+        <AnswersSection />
+        <EveningSection />
         <SimpleStepsSection />
         <ControlSection />
         <PersonalSection />
