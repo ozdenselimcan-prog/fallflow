@@ -3,8 +3,6 @@ export interface Plan {
   name: string;
   priceEur: number;
   caseLimit: number | null;
-  /** Inklusivminuten Telefon-Assistent pro Monat */
-  phoneMinutes: number;
   highlighted?: boolean;
   /** Kostenlose Testphase möglich? Nur Starter – Pro und Business werden direkt abonniert. */
   trial: boolean;
@@ -31,14 +29,14 @@ const plan = (p: Omit<Plan, "features">): Plan => ({ ...p, features: [...p.extra
 
 /** Zentrale Preiskonfiguration – Landingpage und Billing lesen ausschließlich hieraus. */
 export const plans: Plan[] = [
-  plan({ id: "starter", name: "Starter", priceEur: 99, trial: true, caseLimit: 100, phoneMinutes: 0, extras: ["100 Kundenanfragen/Monat"] }),
+  plan({ id: "starter", name: "Starter", priceEur: 99, trial: true, caseLimit: 100, extras: ["100 Kundenanfragen/Monat"] }),
   plan({
     id: "pro",
     name: "Pro",
     priceEur: 149,
     trial: false,
     caseLimit: 500,
-    phoneMinutes: 120,
+   
     highlighted: true,
     extras: ["500 Kundenanfragen/Monat"],
   }),
@@ -48,7 +46,7 @@ export const plans: Plan[] = [
     priceEur: 249,
     trial: false,
     caseLimit: null,
-    phoneMinutes: 260,
+   
     extras: ["Unbegrenzte Kundenanfragen", "Prioritätssupport"],
   }),
 ];
@@ -70,4 +68,3 @@ export const getPlan = (id: string) => plans.find((p) => p.id === id) ?? plans[0
 export const planHasTrial = (id: string | undefined) => getPlan(id ?? "starter").trial;
 
 /** Inklusivminuten des Plans (Telefon-Assistent); 0 = im Plan nicht enthalten (Starter). Danach nimmt die KI keine Anrufe mehr an – es gibt keine Zusatzminuten. */
-export const phoneMinutesFor = (planId: string) => getPlan(planId).phoneMinutes;

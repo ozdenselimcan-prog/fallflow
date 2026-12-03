@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { pushPlatformAdmins } from "@/lib/admin/notify";
 import { z } from "zod";
 import { fetchWebsiteText, suggestBusinessProfile, type SuggestedField } from "@/lib/ai/business-profile";
 import { hasUsedTrial, recordTrialUsage } from "@/lib/billing/trial-usage";
@@ -189,6 +190,7 @@ async function notifyOperator(store: Store): Promise<void> {
     "",
     `Prüfen und freischalten: ${siteConfig.appUrl}/admin`,
   ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
+  await pushPlatformAdmins({ title: `Neue Einrichtung: ${company.name}`, body: `${s.contactName} · ${s.phone} – jetzt zurückrufen`, url: "/admin" }).catch(() => {});
   await sendResendMail({ fromName: "FallFlow Einrichtung", to: siteConfig.supportEmail, replyTo: [s.email], subject: `Neue Einrichtung: ${company.name}`, text });
 }
 

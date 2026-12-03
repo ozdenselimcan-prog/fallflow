@@ -28,3 +28,25 @@ export async function notifyPlatformAdmins(message: { subject: string; text: str
     }
   }
 }
+
+/**
+ * Nur Push an die Geräte der Betreiber (ADMIN_EMAILS) – z. B. bei einer neuen Einrichtung über die Website, damit schnell
+ * zurückgerufen werden kann. Die E-Mail läuft dort separat über Resend. Fehler werden nur geloggt.
+ */
+export async function pushPlatformAdmins(message: { title: string; body: string; url: string }): Promise<void> {
+  const emails = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const admin = createAdminClient();
+  if (!emails.length || !admin) return;
+  const { data } = await admin.from("company_members").select("company_id").in("email", emails);
+  for (const companyId of new Set((data ?? []).map((m) => m.company_id as string))) {
+    try {
+      const store = await getPublicStore(companyId);
+      if (store) await sendPush(store, message);
+    } catch (err) {
+      console.error("[admin/push]", err instanceof Error ? err.message : "Fehler");
+    }
+  }
+}

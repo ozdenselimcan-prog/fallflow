@@ -2,6 +2,7 @@ import { z } from "zod";
 import { apiError, json, parseBody, publicRoute } from "@/lib/api";
 import { siteConfig } from "@/lib/config/site";
 import { sendResendMail } from "@/lib/integrations/resend";
+import { pushPlatformAdmins } from "@/lib/admin/notify";
 
 /** Anfrage für eine persönliche Einrichtung am Telefon (Seite /einrichtung) – geht per Mail an den Support. */
 const schema = z.object({
@@ -38,5 +39,6 @@ export const POST = publicRoute("setup-request", 5, async (req) => {
     console.error("[setup-request] Versand fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt");
     return apiError(`Die Anfrage konnte gerade nicht gesendet werden. Bitte schreiben Sie uns an ${siteConfig.supportEmail}.`, 502);
   }
+  await pushPlatformAdmins({ title: `Rückruf gewünscht: ${d.company}`, body: `${d.name} · ${d.phone}${d.when ? ` (${d.when})` : ""}`, url: "/admin" }).catch(() => {});
   return json({ ok: true });
 });
