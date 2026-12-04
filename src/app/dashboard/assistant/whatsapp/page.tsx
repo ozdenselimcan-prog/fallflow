@@ -1,3 +1,5 @@
+import { FEATURES } from "@/lib/config/features";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -9,6 +11,7 @@ import { requireSession } from "@/lib/auth/session";
 export const metadata: Metadata = { title: "WhatsApp-Fragen" };
 
 export default async function WhatsAppQuestionsPage() {
+  if (!FEATURES.whatsapp) redirect("/dashboard/assistant");
   const session = await requireSession();
   return (
     <>

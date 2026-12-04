@@ -100,11 +100,30 @@ const SCENARIOS: { id: string; label: string; steps: Step[] }[] = [
             { label: "Fotos vom Schaden", done: true },
             { label: "Hausansicht", done: true },
           ],
+        },
+      },
+      {
+        mail: { from: "ai", sender: OFFICE, text: "Vielen Dank, damit haben wir alle Angaben. An welchen Wochentagen (oder an welchem Datum) passt es Ihnen am besten für einen Termin?" },
+        action: "Alles da – die KI fragt nach Wunschtagen. Kein Link, der Kunde antwortet einfach auf die Mail.",
+        case: null,
+      },
+      {
+        mail: { from: "customer", sender: CUSTOMER, text: "Montag oder Dienstag passt uns gut." },
+        action: "Die KI gleicht die Wunschtage mit Ihren freien Zeiten ab und trägt einen Terminvorschlag ein.",
+        case: {
+          status: { label: "Bereit zur Prüfung", tone: "success" },
+          percent: 100,
+          fields: withForm,
+          checklist: [
+            { label: "Auftragsformular (ausgefüllt)", done: true },
+            { label: "Fotos vom Schaden", done: true },
+            { label: "Hausansicht", done: true },
+          ],
           note: { tone: "success", text: "Termin vorgeschlagen: Montag, 09:00 Uhr – wartet auf Ihre Bestätigung im Kalender." },
         },
       },
       {
-        mail: { from: "ai", sender: OFFICE, text: "Vielen Dank, damit haben wir alle Angaben. Wir haben bereits einen passenden Termin für Sie vorbereitet – ein Mitarbeiter bestätigt Ihnen den genauen Termin in Kürze." },
+        mail: { from: "ai", sender: OFFICE, text: "Ich habe einen passenden Termin für Sie vorbereitet. Ein Mitarbeiter bestätigt Ihnen den genauen Termin in Kürze." },
         action: "Fertig: Sie bestätigen nur noch den Termin – die Bestätigung geht automatisch an den Kunden.",
         case: null,
       },
@@ -126,43 +145,6 @@ const SCENARIOS: { id: string; label: string; steps: Step[] }[] = [
           ],
           checklist: [],
           note: { tone: "warning", text: "Aufmerksamkeit benötigt: Frage des Kunden – Was kosten zwei Dachfenster und wie lange dauert es? Keine automatische Antwort, Sie antworten selbst." },
-        },
-      },
-    ],
-  },
-  {
-    id: "whatsapp",
-    label: "Per WhatsApp",
-    steps: [
-      {
-        mail: { from: "customer", sender: "WhatsApp · Jonas (+49 170 …)", text: "Hallo, nach dem Sturm tropft es bei uns durchs Dach. Können Sie vorbeikommen?" },
-        action: "Nachricht kommt per WhatsApp – Name und Handynummer kennt FallFlow schon. Die KI fragt Schritt für Schritt, was auf Ihrer Seite „WhatsApp-Fragen“ steht.",
-        case: { status: { label: "KI fragt nach", tone: "accent" }, percent: 25, fields: [["Leistung", "Dachreparatur"], ["Name", "Jonas"], ["Kanal", "WhatsApp"]], checklist: [] },
-      },
-      {
-        mail: { from: "ai", sender: OFFICE, text: "Vielen Dank für Ihre Nachricht! Wie lautet die Adresse (Straße, Hausnummer, PLZ und Ort)?" },
-        action: "Eine Frage nach der anderen – wie in einem normalen Chat.",
-        case: null,
-      },
-      {
-        mail: { from: "customer", sender: "WhatsApp · Jonas (+49 170 …)", text: "Lindenweg 7, 82166 Gräfelfing" },
-        action: "Straße, PLZ und Ort werden getrennt in die Fallakte übernommen.",
-        case: { status: { label: "KI fragt nach", tone: "accent" }, percent: 60, fields: [["Leistung", "Dachreparatur"], ["Name", "Jonas"], ["Adresse", "Lindenweg 7, 82166 Gräfelfing"]], checklist: [] },
-      },
-      {
-        mail: { from: "ai", sender: OFFICE, text: "Danke! Dringt bereits Wasser ins Haus ein?" },
-        action: "Die nächste Frage aus Ihrer Liste.",
-        case: null,
-      },
-      {
-        mail: { from: "customer", sender: "WhatsApp · Jonas (+49 170 …)", text: "Ja, ein bisschen auf dem Dachboden.", attachments: ["Foto_Dachboden.jpg"] },
-        action: "Wasser dringt ein: FallFlow markiert den Fall sofort für Sie – das Foto liegt schon in der Fallakte.",
-        case: {
-          status: { label: "Aufmerksamkeit benötigt", tone: "warning" },
-          percent: 100,
-          fields: [["Leistung", "Dachreparatur"], ["Name", "Jonas"], ["Adresse", "Lindenweg 7, 82166 Gräfelfing"], ["Wassereintritt", "ja"]],
-          checklist: [{ label: "Foto vom Schaden", done: true }],
-          note: { tone: "warning", text: "Notfall: Wasser dringt ein – bitte melden Sie sich persönlich. Antworten Sie selbst im Chat, pausiert die KI dort." },
         },
       },
     ],
@@ -309,9 +291,6 @@ export function MailDemo() {
               <Inbox className="size-4 shrink-0" aria-hidden /> Posteingang: „Aufmerksamkeit benötigt (1)“
             </p>
           )}
-          <p className="text-xs text-muted-foreground">
-            Zusätzlich beantwortet der Website-Chat Fragen von Besuchern zu Ihren Leistungen – Anfragen und Termine verweist er an Ihre E-Mail-Adresse und Telefonnummer.
-          </p>
         </div>
       </div>
     </div>

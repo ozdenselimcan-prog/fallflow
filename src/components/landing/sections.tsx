@@ -11,7 +11,6 @@ import {
   FileQuestion,
   FileText,
   FileUp,
-  Globe,
   Inbox,
   Languages,
   Mail,
@@ -55,7 +54,7 @@ function Section({ id, title, intro, children, tinted, h1 }: { id?: string; titl
 }
 
 const flow = [
-  { title: "Kundenanfrage", text: "Per E-Mail oder WhatsApp" },
+  { title: "Kundenanfrage", text: "Per E-Mail – wie bisher" },
   { title: "KI-Qualifizierung", text: "Bekannte Angaben werden erkannt" },
   { title: "Fehlende Daten", text: "Die KI fordert per Mail nur an, was noch fehlt" },
   { title: "Unterlagen", text: "Formulare und Fotos kommen per Mail-Antwort" },
@@ -255,7 +254,7 @@ const control = [
   "Die KI erfindet keine Preise – Fragen zu Preisen und Sonderfällen gehen an Sie.",
   "Sie entscheiden: FallFlow antwortet selbst – oder bereitet nur vor und schlägt Ihnen eine Antwort vor, die Sie prüfen und abschicken.",
   "Jeder Text, den Ihre Kunden bekommen, lässt sich ändern.",
-  "Kein neues Programm: Kunden schreiben wie gewohnt per E-Mail oder WhatsApp.",
+  "Kein neues Programm: Kunden schreiben wie gewohnt per E-Mail.",
   "Server in Deutschland, DSGVO-konform. Monatlich kündbar.",
   "Einrichtung inklusive: Wir richten FallFlow für Ihren Betrieb ein und prüfen alles persönlich, bevor es losgeht.",
 ];
@@ -370,7 +369,7 @@ export function SolutionSection() {
 
 export function DemoSection() {
   return (
-    <Section id="demo" title="Probieren Sie den Ablauf selbst aus." intro="Links der Verlauf zwischen Kunde und KI – per E-Mail oder WhatsApp –, rechts entsteht die Fallakte. Schritt für Schritt, ohne Anmeldung.">
+    <Section id="demo" title="Probieren Sie den Ablauf selbst aus." intro="Links der E-Mail-Verlauf zwischen Kunde und KI, rechts entsteht die Fallakte. Schritt für Schritt, ohne Anmeldung.">
       <MailDemo />
       <div className="mt-6">
         <Link href="/demo" className={buttonStyles({ variant: "secondary" })}>
@@ -383,7 +382,6 @@ export function DemoSection() {
 
 const features: { icon: Icon; title: string; text: string; soon?: boolean }[] = [
   { icon: Workflow, title: "Alle Anfragen im Blick", text: "Alle laufenden Anfragen mit klarem Status – von „Neu“ bis „Bereit zur Prüfung“." },
-  { icon: MessageCircle, title: "WhatsApp", text: "Kunden schreiben Ihnen per WhatsApp – die KI fragt Schritt für Schritt nach, versteht auch Sprachnachrichten, Fotos landen in der Fallakte." },
   { icon: CalendarCheck, title: "Termine ohne Hin und Her", text: "Sind alle Angaben da, fragt FallFlow nach Wunschtagen und schlägt einen freien Termin vor – belegte Zeiten aus Ihrem Outlook-Kalender bleiben frei." },
   { icon: FileText, title: "Angebot per Klick", text: "Die KI entwirft den Kostenvoranschlag aus Anfrage und Ihrer Preisliste. Sie prüfen, ergänzen und senden ihn als PDF." },
   { icon: BellRing, title: "Automatische Erinnerungen", text: "Fehlen Angaben, erinnert FallFlow den Kunden. Am Vortag eines Termins kommt eine kurze Terminerinnerung." },
@@ -396,7 +394,6 @@ const features: { icon: Icon; title: string; text: string; soon?: boolean }[] = 
   { icon: FileText, title: "Fallakte", text: "Kunde, Angaben zum Auftrag, Unterlagen, Kommunikation und eine kurze KI-Zusammenfassung an einem Ort." },
   { icon: FileUp, title: "Ausgefüllte PDFs auslesen", text: "Was der Kunde ins Formular einträgt, landet automatisch in der Fallakte – die PDF selbst natürlich auch." },
   { icon: Inbox, title: "Posteingang", text: "Alle Mails und Telefonnotizen, automatisch dem richtigen Kunden und Fall zugeordnet." },
-  { icon: Globe, title: "Website-Chat", text: "Die KI beantwortet Besucherfragen zu Ihren Leistungen – eingebunden mit einem Script-Tag." },
   { icon: Mail, title: "E-Mail-Anbindung", text: "Per IMAP/SMTP verbunden – funktioniert mit Gmail, Outlook, IONOS, Strato, T-Online und praktisch jedem Postfach." },
   { icon: Sparkles, title: "Wissen & Preise", text: "Hinterlegen Sie Preise und häufige Fragen – die KI beantwortet sie, erfindet aber nie selbst einen Preis." },
   { icon: Building2, title: "Für Ihre Branche eingerichtet", text: "Beschreiben Sie Ihren Betrieb in zwei Sätzen – die KI schlägt Leistungen, Angaben und Unterlagen vor. Sie entscheiden." },

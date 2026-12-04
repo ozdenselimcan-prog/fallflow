@@ -1,4 +1,5 @@
 "use client";
+import { FEATURES } from "@/lib/config/features";
 
 import { ArrowLeft, ArrowRight, CheckCircle2, CircleDashed } from "lucide-react";
 import { useState } from "react";
@@ -52,6 +53,19 @@ const DEFAULT_AVAILABILITY: Availability = { workingDays: [1, 2, 3, 4, 5], slotS
 const DISPLAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 const STEPS = ["Willkommen", "Unternehmen", "Ihr Betrieb", "Einstellungen", "Ihre Texte", "Terminvergabe", "Website verbinden", "WhatsApp", "E-Mail verbinden"];
+/** Ausgeblendete Kanäle: Schritt 6 (Website verbinden) und 7 (WhatsApp) werden übersprungen. */
+const HIDDEN_STEPS = new Set([...(FEATURES.websiteChat ? [] : [6]), ...(FEATURES.whatsapp ? [] : [7])]);
+const VISIBLE_STEPS = STEPS.map((s, i) => ({ s, i })).filter(({ i }) => !HIDDEN_STEPS.has(i));
+const nextStep = (i: number) => {
+  let n = i + 1;
+  while (HIDDEN_STEPS.has(n)) n++;
+  return n;
+};
+const prevStep = (i: number) => {
+  let n = i - 1;
+  while (HIDDEN_STEPS.has(n)) n--;
+  return n;
+};
 /** Diese Schritte führen ihre Fragen selbst (eine pro Bildschirm, mit eigenem Zurück/Weiter). */
 const GUIDED_STEPS = [2, 3, 4];
 
@@ -77,17 +91,17 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
   // nicht verloren gehen, falls der nächste Schritt die Seite verlässt (z. B. Gmail-Test).
   const next = async () => {
     // "Unternehmensdaten" gleich speichern – wer die Einrichtung unterbricht, soll Telefon und Adresse nicht neu eingeben
-    // müssen (sonst fehlen sie z. B. im Website-Chat und in den Kundentexten).
+    // müssen (sonst fehlen sie z. B. in den Kundentexten).
     if (step === 1) {
       const ok = await run(() => apiFetch("PUT", "/api/company", company), { refresh: false });
       if (!ok) return;
     }
-    if (step === STEPS.length - 2 && !saved) {
+    if (nextStep(step) === STEPS.length - 1 && !saved) {
       const ok = await save();
       if (!ok) return;
       setSaved(true);
     }
-    setStep(step + 1);
+    setStep(nextStep(step));
   };
 
   const finish = async () => {
@@ -102,7 +116,7 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
   return (
     <div className="mx-auto w-full max-w-2xl">
       <ol className="mb-6 flex gap-1.5" aria-label="Fortschritt">
-        {STEPS.map((s, i) => (
+        {VISIBLE_STEPS.map(({ s, i }) => (
           <li key={s} className="flex-1">
             <div className={cn("h-1.5 rounded-full", i <= step ? "bg-accent" : "bg-border")} />
             <span className={cn("mt-1.5 hidden text-xs sm:block", i === step ? "font-medium" : "text-muted-foreground")}>{s}</span>
@@ -110,7 +124,7 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
         ))}
       </ol>
       <p className="mb-2 text-xs text-muted-foreground sm:hidden">
-        Schritt {step + 1} von {STEPS.length}: {STEPS[step]}
+        Schritt {VISIBLE_STEPS.findIndex((v) => v.i === step) + 1} von {VISIBLE_STEPS.length}: {STEPS[step]}
       </p>
 
       <Card className="p-6 sm:p-8">
@@ -292,11 +306,11 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
 
         {!GUIDED_STEPS.includes(step) && (
         <div className="mt-8 flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setStep(step - 1)} disabled={step === 0 || pending}>
+          <Button variant="ghost" onClick={() => setStep(prevStep(step))} disabled={step === 0 || pending}>
             <ArrowLeft className="size-4" /> Zurück
           </Button>
           {step < STEPS.length - 1 ? (
-            <Button onClick={next} loading={pending && step === STEPS.length - 2} disabled={step === 1 && !company.name.trim()}>
+            <Button onClick={next} loading={pending && nextStep(step) === STEPS.length - 1} disabled={step === 1 && !company.name.trim()}>
               Weiter <ArrowRight className="size-4" />
             </Button>
           ) : (

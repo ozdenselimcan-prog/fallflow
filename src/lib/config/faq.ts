@@ -17,7 +17,7 @@ export const faqs = [
   },
   {
     q: "Was unterscheidet FallFlow von einem KI-Chatbot?",
-    a: "Ein Chatbot beantwortet nur Fragen – das macht bei FallFlow der Website-Chat. Der Kern ist aber die E-Mail-Bearbeitung: FallFlow erkennt Angaben in der Anfrage, fordert nur Fehlendes an, fordert Unterlagen an, prüft die Vollständigkeit und legt die fertige Fallakte an. Es erfindet keine Angaben und nennt Preise nur wörtlich aus Ihrer Preisliste.",
+    a: "Ein Chatbot beantwortet nur Fragen. FallFlow bearbeitet dagegen Ihre E-Mail-Anfragen von Anfang bis Ende: FallFlow erkennt Angaben in der Anfrage, fordert nur Fehlendes an, fordert Unterlagen an, prüft die Vollständigkeit und legt die fertige Fallakte an. Es erfindet keine Angaben und nennt Preise nur wörtlich aus Ihrer Preisliste.",
   },
   {
     q: "Ich habe schon einen KI-Telefon-Assistenten oder eine Handwerkersoftware – passt FallFlow dazu?",
@@ -25,11 +25,7 @@ export const faqs = [
   },
   {
     q: "Funktioniert das auch mit WhatsApp und Telefon?",
-    a: "WhatsApp: ja. Verbinden Sie Ihre WhatsApp-Business-Nummer, beantwortet die KI auch WhatsApp-Nachrichten – Schritt für Schritt, mit den Fragen, die Sie auf der Seite „WhatsApp-Fragen“ festlegen; Fotos landen direkt in der Fallakte. Antworten Sie selbst im Chat, hält sich die KI dort zurück. Telefon: Anrufe nimmt FallFlow nicht an – FallFlow kümmert sich um Ihre E-Mails, WhatsApp und den Website-Chat.",
-  },
-  {
-    q: "Kann ich meine bestehende Website weiterverwenden?",
-    a: "Ja. Das Chat-Widget wird mit einem kleinen Script-Tag in Ihre bestehende Website eingebunden. Ihre Seite muss dafür nicht neu aufgebaut werden.",
+    a: "Nein – FallFlow konzentriert sich bewusst auf E-Mail, denn dort kommen die meisten schriftlichen Anfragen an und dort bleibt am meisten liegen. Anrufe und WhatsApp-Nachrichten beantworten Sie weiter selbst.",
   },
   {
     q: "Was passiert mit den Unterlagen der Kunden?",
@@ -37,7 +33,7 @@ export const faqs = [
   },
   {
     q: "Kann FallFlow automatisch antworten?",
-    a: "Ja. Auf E-Mail-Anfragen schickt FallFlow die von Ihnen hinterlegte Nachricht je Leistung inklusive passender PDF-Vorlage und fragt nach den Angaben, die noch fehlen – so liest es sich wie eine echte Antwort aus Ihrem Betrieb. Im Website-Chat beantwortet die KI Fragen von Besuchern zu Ihren Leistungen; für Anfragen und Termine verweist sie auf Ihre E-Mail-Adresse und Telefonnummer. Ist die gewünschte Leistung unklar, stellt der Kunde eine Frage oder geht es um ein Thema, das Sie selbst beantworten (z. B. Preise, Notfälle), antwortet die KI bewusst nicht – die Mail erscheint im Posteingang unter „Aufmerksamkeit benötigt“. Automatische Antworten lassen sich jederzeit abschalten.",
+    a: "Ja. Auf E-Mail-Anfragen schickt FallFlow die von Ihnen hinterlegte Nachricht je Leistung inklusive passender PDF-Vorlage und fragt nach den Angaben, die noch fehlen – so liest es sich wie eine echte Antwort aus Ihrem Betrieb.",
   },
   {
     q: "Kann ich festlegen, welche Angaben und Unterlagen ich brauche?",

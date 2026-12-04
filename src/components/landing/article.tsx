@@ -33,7 +33,7 @@ export function Article({ path, title, intro, published, children }: { path: str
         <aside className="mt-12 rounded-2xl bg-zinc-900 p-6 text-white sm:p-8">
           <p className="text-xl font-bold">Das alles automatisch – auch abends und am Wochenende.</p>
           <p className="mt-2 text-zinc-300">
-            FallFlow beantwortet Ihre Kundenanfragen per E-Mail und WhatsApp in wenigen Minuten, mit Ihren eigenen Texten, fragt fehlende Angaben und Fotos ab und legt Ihnen
+            FallFlow beantwortet Ihre Kundenanfragen per E-Mail in wenigen Minuten, mit Ihren eigenen Texten, fragt fehlende Angaben und Fotos ab und legt Ihnen
             den fertig vorbereiteten Auftrag hin.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">

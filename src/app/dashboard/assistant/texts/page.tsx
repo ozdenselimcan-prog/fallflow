@@ -17,7 +17,7 @@ export default async function CustomerTextsPage() {
       </Link>
       <PageHeader
         title="Texte"
-        description="Alle Sätze, die FallFlow automatisch an Ihre Kunden schickt – per E-Mail, WhatsApp und im Website-Chat. Jeder lässt sich ändern oder abschalten."
+        description="Alle Sätze, die FallFlow automatisch an Ihre Kunden schickt – per E-Mail. Jeder lässt sich ändern oder abschalten."
       />
       <CustomerTextsEditor canEdit={can(session.role, "assistant:manage")} />
     </>

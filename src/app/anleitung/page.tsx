@@ -16,7 +16,7 @@ const steps = [
   ["Konto erstellen", "7 Tage kostenlos testen, ohne Kreditkarte."],
   ["Firmendaten und Ihr Betrieb", "Beschreiben Sie Ihren Betrieb in 2–3 Sätzen – die KI schlägt Leistungen, Angaben und Unterlagen vor, Sie passen sie an."],
   ["Vorlagen & Nachrichten", "Pro Leistung Ihr eigener Text und Ihre PDF-Formulare, die automatisch an den Kunden gehen."],
-  ["Termine und Website-Chat", "Wann Sie Termine anbieten; den Chat-Code schicken Sie bei Bedarf Ihrem Webdesigner."],
+  ["Termine", "An welchen Tagen und zu welchen Zeiten Sie Termine anbieten."],
   ["E-Mail-Postfach verbinden", "Outlook / Microsoft 365 mit einem Klick, Gmail, GMX, IONOS & Co. mit (App-)Passwort."],
   ["Testmail ausprobieren", "Sehen Sie genau, was Ihre Kunden bekommen – ohne dass etwas verschickt wird."],
 ];

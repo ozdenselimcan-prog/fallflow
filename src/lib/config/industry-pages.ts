@@ -28,7 +28,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     preset: "dachdecker",
     audience: "Dachdecker",
     metaTitle: "KI für Dachdecker: Anfragen automatisch beantworten",
-    metaDescription: "Sturmschaden, Reparatur, Neueindeckung: Die KI beantwortet Kundenanfragen per E-Mail und WhatsApp, fragt Dachart, Fläche und Fotos ab und bereitet den Auftrag vor.",
+    metaDescription: "Sturmschaden, Reparatur, Neueindeckung: Die KI beantwortet Kundenanfragen per E-Mail, fragt Dachart, Fläche und Fotos ab und bereitet den Auftrag vor.",
     headline: "Weniger Telefon, mehr Dach.",
     intro: "Nach jedem Sturm stehen Postfach und Telefon nicht mehr still. Die KI nimmt die Anfragen an, fragt nach Dachart, betroffener Fläche und Fotos vom Schaden – und echte Notfälle landen sofort bei Ihnen.",
     pains: [
@@ -41,7 +41,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     faq: [
       { q: "Erkennt die KI echte Notfälle?", a: "Ja. Dringt Wasser ein oder ist das Dach offen, antwortet die KI nicht automatisch, sondern markiert die Anfrage sofort als „Aufmerksamkeit benötigt“ – Sie entscheiden, wie es weitergeht." },
       { q: "Nennt die KI Preise?", a: "Nein. Preis- und Kostenfragen beantworten immer Sie selbst. Die KI sammelt nur die Angaben, die Sie für ein Angebot brauchen." },
-      { q: "Können Kunden Fotos schicken?", a: "Ja – per E-Mail-Anhang oder direkt im WhatsApp-Chat. Die Fotos landen automatisch in der Fallakte." },
+      { q: "Können Kunden Fotos schicken?", a: "Ja – einfach als Anhang an die E-Mail. Die Fotos landen automatisch in der Fallakte." },
     ],
   },
   {
@@ -49,7 +49,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     preset: "elektriker",
     audience: "Elektriker",
     metaTitle: "KI für Elektriker: Wallbox-, E-Check- und Reparatur-Anfragen automatisch",
-    metaDescription: "Die KI beantwortet Anfragen für Elektriker per E-Mail und WhatsApp, fragt Gebäude, Ladeleistung oder Fehlerbild ab, sammelt Fotos vom Zählerschrank und erkennt Notfälle.",
+    metaDescription: "Die KI beantwortet Anfragen für Elektriker per E-Mail, fragt Gebäude, Ladeleistung oder Fehlerbild ab, sammelt Fotos vom Zählerschrank und erkennt Notfälle.",
     headline: "Anfragen vorbereitet, bevor Sie anrufen.",
     intro: "Wallbox, Zählerschrank, E-Check oder Störung – für jede Anfrage brauchen Sie andere Angaben. Die KI fragt genau die richtigen ab und schickt Ihnen den fertigen Fall. Brandgeruch oder Stromausfall gehen sofort an Sie.",
     pains: [
@@ -83,7 +83,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     faq: [
       { q: "Kann ich die Fragen selbst festlegen?", a: "Ja. Die KI schlägt typische Angaben für Malerbetriebe vor, Sie ändern, löschen oder ergänzen sie." },
       { q: "Beantwortet die KI Preisfragen?", a: "Nein, Preise nennen immer Sie. Die KI sorgt nur dafür, dass Sie alle Angaben fürs Angebot haben." },
-      { q: "Brauche ich dafür eine neue Website?", a: "Nein. FallFlow arbeitet mit Ihrem bestehenden Postfach; Website-Chat und WhatsApp-Button lassen sich optional einbinden." },
+      { q: "Brauche ich dafür eine neue Website?", a: "Nein. FallFlow arbeitet mit Ihrem bestehenden E-Mail-Postfach – an Ihrer Website ändert sich nichts." },
     ],
   },
   {
@@ -123,7 +123,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     example: "Hallo, wir suchen einen Einbauschrank für unsere Dachschräge im Schlafzimmer.",
     result: "Fallakte mit Maßen, Material- und Oberflächenwünschen, Adresse und Fotos der Einbausituation.",
     faq: [
-      { q: "Kann ich eigene Formulare verwenden?", a: "Ja. Ihre PDF-Formulare gehen per E-Mail automatisch mit; im WhatsApp-Chat fragt die KI die Angaben daraus einzeln ab." },
+      { q: "Kann ich eigene Formulare verwenden?", a: "Ja. Ihre PDF-Formulare gehen per E-Mail automatisch mit, und die KI liest die ausgefüllten Formulare wieder aus." },
       { q: "Was ist mit Preisfragen?", a: "Die beantworten Sie selbst – die KI markiert solche Fragen für Sie." },
       { q: "Wie lange dauert die Einrichtung?", a: "Etwa 10 Minuten. Mit der Branchen-Vorlage für Tischlereien sind Leistungen und Angaben schon vorbereitet." },
     ],
@@ -146,7 +146,6 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     faq: [
       { q: "Werden Gefahrensituationen erkannt?", a: "Ja. Umsturzgefährdete Bäume oder herabgefallene Äste werden als Notfall markiert und Ihnen direkt gemeldet." },
       { q: "Kann ich Angaben pro Leistung festlegen?", a: "Ja – Baumhöhe zum Beispiel nur bei Baumfällung, Fläche bei Pflasterarbeiten." },
-      { q: "Funktioniert das auch per WhatsApp?", a: "Ja. Viele Kunden schicken Fotos lieber per WhatsApp – die KI fragt dort Schritt für Schritt nach." },
     ],
   },
   {
@@ -175,13 +174,13 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     preset: "hausverwaltung",
     audience: "Hausverwaltungen",
     metaTitle: "KI für Hausverwaltungen: Schadensmeldungen automatisch erfassen",
-    metaDescription: "Schadensmeldungen, Fragen zur Nebenkostenabrechnung, Mietinteressenten: Die KI erfasst Meldungen von Mietern per E-Mail und WhatsApp vollständig und erkennt Notfälle wie Wasserschäden.",
+    metaDescription: "Schadensmeldungen, Fragen zur Nebenkostenabrechnung, Mietinteressenten: Die KI erfasst Meldungen von Mietern per E-Mail vollständig und erkennt Notfälle wie Wasserschäden.",
     headline: "Schadensmeldungen vollständig – beim ersten Mal.",
     intro: "Welche Wohnung, welche Etage, was genau ist kaputt? Die KI fragt bei jeder Meldung nach, sammelt Fotos und legt eine saubere Fallakte an. Wasserschäden und Heizungsausfälle gehen sofort an Sie.",
     pains: [
       { title: "„Bei mir tropft es“", text: "Welches Objekt, welche Wohnung, seit wann? Die Hälfte der Meldungen braucht Rückfragen." },
       { title: "Notfälle zwischen Routine", text: "Ein Rohrbruch im Keller darf nicht hinter zehn Fragen zur Nebenkostenabrechnung landen." },
-      { title: "Viele Kanäle", text: "Mieter schreiben per Mail, WhatsApp und rufen an – alles muss irgendwo landen." },
+      { title: "Viele Kanäle", text: "Mieter schreiben per Mail und rufen an – alles muss irgendwo landen." },
     ],
     example: "Guten Tag, in meiner Wohnung im 2. OG tropft seit gestern der Wasserhahn in der Küche ununterbrochen.",
     result: "Fallakte mit Objekt, Wohnung, Beschreibung des Schadens und Fotos – bereit zur Beauftragung des Handwerkers.",
@@ -237,10 +236,10 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     slug: "friseur",
     preset: "friseur",
     audience: "Friseursalons",
-    metaTitle: "KI für Friseure: Terminanfragen per WhatsApp und E-Mail automatisch",
-    metaDescription: "Haarschnitt, Färben, Strähnen, Brautstyling: Die KI beantwortet Terminanfragen für Friseursalons per WhatsApp und E-Mail und schlägt passende Termine vor.",
+    metaTitle: "KI für Friseure: Terminanfragen per E-Mail automatisch",
+    metaDescription: "Haarschnitt, Färben, Strähnen, Brautstyling: Die KI beantwortet Terminanfragen für Friseursalons per E-Mail und schlägt passende Termine vor.",
     headline: "Terminanfragen, während Sie schneiden.",
-    intro: "Kundinnen schreiben per WhatsApp, wann sie können und was sie möchten. Die KI fragt Haarlänge und Wunschtermin ab und schlägt einen freien Termin vor – Preisfragen und Sonderwünsche beantworten Sie selbst.",
+    intro: "Kundinnen schreiben per E-Mail, wann sie können und was sie möchten. Die KI fragt Haarlänge und Wunschtermin ab und schlägt einen freien Termin vor – Preisfragen und Sonderwünsche beantworten Sie selbst.",
     pains: [
       { title: "Hände voll, Handy klingelt", text: "Während des Schneidens können Sie keine Nachrichten beantworten." },
       { title: "Hin und her bei Terminen", text: "„Geht Samstag?“ – „Nein, aber Freitag?“ – jede Terminabsprache braucht fünf Nachrichten." },
@@ -251,7 +250,6 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     faq: [
       { q: "Muss ich dafür ein Buchungssystem wechseln?", a: "Nein. FallFlow ersetzt kein Kassensystem – es beantwortet Anfragen und schlägt Termine vor." },
       { q: "Beantwortet die KI Preisfragen?", a: "Nein, Preise nennen Sie selbst. Die KI markiert solche Fragen für Sie." },
-      { q: "Funktioniert das mit meiner WhatsApp-Nummer?", a: "Ja, Sie verbinden Ihre WhatsApp-Business-Nummer – Kundinnen schreiben wie gewohnt." },
     ],
   },
   {
@@ -259,11 +257,11 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     preset: "kosmetik",
     audience: "Kosmetikstudios",
     metaTitle: "KI für Kosmetikstudios: Terminanfragen automatisch beantworten",
-    metaDescription: "Gesichtsbehandlung, Wimpern, Maniküre, Pediküre: Die KI beantwortet Anfragen für Kosmetikstudios per WhatsApp und E-Mail und schlägt freie Termine vor.",
+    metaDescription: "Gesichtsbehandlung, Wimpern, Maniküre, Pediküre: Die KI beantwortet Anfragen für Kosmetikstudios per E-Mail und schlägt freie Termine vor.",
     headline: "Mehr Behandlungen, weniger Nachrichten.",
-    intro: "Die KI nimmt Terminwünsche per WhatsApp und E-Mail an, fragt ab, ob es der erste Besuch ist, und schlägt einen freien Termin vor. Fragen zu Allergien oder Hautproblemen gehen an Sie.",
+    intro: "Die KI nimmt Terminwünsche per E-Mail an, fragt ab, ob es der erste Besuch ist, und schlägt einen freien Termin vor. Fragen zu Allergien oder Hautproblemen gehen an Sie.",
     pains: [
-      { title: "Nachrichten während der Behandlung", text: "Wer gerade Wimpern macht, kann nicht auf WhatsApp antworten." },
+      { title: "Nachrichten während der Behandlung", text: "Wer gerade Wimpern macht, kann keine E-Mails beantworten." },
       { title: "Terminabsprachen dauern", text: "Jede Buchung braucht mehrere Nachrichten." },
       { title: "Sensible Fragen", text: "Allergien und Hautprobleme dürfen nicht von einer KI beantwortet werden." },
     ],
@@ -356,7 +354,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     faq: [
       { q: "Berät die KI zu Material oder Fliesen?", a: "Nein. Materialberatung und Preise übernehmen Sie selbst – die KI markiert solche Fragen für Sie." },
       { q: "Kann ich Fliesen- und Bodenarbeiten getrennt abfragen?", a: "Ja. Je Leistung legen Sie fest, welche Angaben und Fotos die KI anfordert." },
-      { q: "Brauche ich ein neues Programm?", a: "Nein. FallFlow arbeitet mit Ihrem E-Mail-Postfach und WhatsApp – Ihre Abläufe bleiben." },
+      { q: "Brauche ich ein neues Programm?", a: "Nein. FallFlow arbeitet mit Ihrem E-Mail-Postfach – Ihre Abläufe bleiben." },
     ],
   },
   {
@@ -366,7 +364,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     metaTitle: "KI für Fotografen: Shooting-Anfragen automatisch beantworten",
     metaDescription: "Hochzeit, Porträt, Familie, Business, Event: Die KI beantwortet Shooting-Anfragen für Fotografen, fragt Datum, Ort und Umfang ab und schlägt Termine vor.",
     headline: "Mehr Zeit hinter der Kamera.",
-    intro: "Die KI beantwortet Anfragen per E-Mail und WhatsApp, fragt Datum, Ort und Umfang ab und schlägt bei Porträts und Business-Fotos einen Termin vor. Preise, Pakete und Nutzungsrechte besprechen Sie selbst.",
+    intro: "Die KI beantwortet Anfragen per E-Mail, fragt Datum, Ort und Umfang ab und schlägt bei Porträts und Business-Fotos einen Termin vor. Preise, Pakete und Nutzungsrechte besprechen Sie selbst.",
     pains: [
       { title: "Anfragen während der Bearbeitung", text: "Zwischen Shooting und Bildbearbeitung bleibt kaum Zeit fürs Postfach." },
       { title: "Hochzeitsanfragen ohne Datum", text: "Ohne Datum und Ort können Sie nicht sagen, ob Sie frei sind." },
@@ -376,7 +374,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     result: "Anfrage mit Leistung, Datum, Ort und Umfang – Sie prüfen nur noch, ob Sie frei sind, und schicken Ihr Angebot.",
     faq: [
       { q: "Nennt die KI meine Preise?", a: "Nein. Preise und Pakete nennen Sie selbst – die KI markiert solche Fragen für Sie." },
-      { q: "Funktioniert das mit Instagram?", a: "FallFlow verarbeitet E-Mail, WhatsApp und den Chat auf Ihrer Website. Instagram-Nachrichten sind nicht angebunden." },
+      { q: "Funktioniert das mit Instagram?", a: "FallFlow verarbeitet Anfragen per E-Mail. Instagram-Nachrichten sind nicht angebunden." },
       { q: "Kann ich festlegen, was bei Hochzeiten gefragt wird?", a: "Ja. Je Leistung bestimmen Sie die Fragen – z. B. Datum, Ort, Dauer und Getting Ready." },
     ],
   },

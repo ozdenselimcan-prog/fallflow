@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/config/features";
 import type { Metadata } from "next";
 import { InboxBoard, type InboxThread } from "@/components/dashboard/inbox-board";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
@@ -36,7 +37,7 @@ export default async function InboxPage() {
 
   const connected = (k: "website" | "gmail") => channels.find((c) => c.kind === k)?.status === "connected";
   const channelState: { label: string; ok: boolean; note: string }[] = [
-    { label: "Website-Chat", ok: connected("website"), note: connected("website") ? "verbunden" : "nicht verbunden" },
+    ...(FEATURES.websiteChat ? [{ label: "Website-Chat", ok: connected("website"), note: connected("website") ? "verbunden" : "nicht verbunden" }] : []),
     { label: "E-Mail", ok: connected("gmail"), note: connected("gmail") ? "verbunden" : "nicht verbunden · Demo-Modus" },
     { label: "Telefon", ok: true, note: "manuelle Notizen" },
   ];

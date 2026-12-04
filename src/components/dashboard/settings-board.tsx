@@ -1,4 +1,5 @@
 "use client";
+import { FEATURES } from "@/lib/config/features";
 
 import { Check, Copy, Download, FileText, Pencil } from "lucide-react";
 import Link from "next/link";
@@ -213,7 +214,7 @@ export function SettingsBoard({ data, initialTab, integrationNotice }: Props) {
               Jeder Kanal wird mit den eigenen Zugangsdaten Ihres Büros verbunden. FallFlow speichert diese Zugangsdaten verschlüsselt und ausschließlich für Ihr Büro – andere Kunden sehen sie nie.
             </p>
             <ConnectionsPanel {...data.connections} />
-            <WhatsAppCard canEdit={data.connections.canManage} />
+            {FEATURES.whatsapp && <WhatsAppCard canEdit={data.connections.canManage} />}
             <CalendarCard canEdit={data.connections.canManage} />
           </>
         )}

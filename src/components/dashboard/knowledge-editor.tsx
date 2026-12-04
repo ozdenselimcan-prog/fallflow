@@ -96,7 +96,7 @@ export function KnowledgeEditor({ canEdit }: { canEdit: boolean }) {
   return (
     <div className="space-y-6">
       <Notice tone="info">
-        Was hier steht, darf die KI Ihren Kunden sagen – per E-Mail, WhatsApp und im Website-Chat. Preise nennt sie nur wörtlich aus dieser Liste; alles andere (z. B. „Was kostet
+        Was hier steht, darf die KI Ihren Kunden per E-Mail sagen. Preise nennt sie nur wörtlich aus dieser Liste; alles andere (z. B. „Was kostet
         ein neues Dach?“) geht wie bisher an Sie. Zeilen ohne Preis bzw. ohne Antwort werden nicht verwendet.
       </Notice>
       {firstVisit && <Notice>Wir haben Ihre Leistungen und typische Fragen Ihrer Branche schon eingetragen – ergänzen Sie Preise und Antworten, wo es passt, und speichern Sie.</Notice>}

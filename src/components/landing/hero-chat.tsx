@@ -36,7 +36,7 @@ export function HeroChat() {
             <span className="mt-1 block text-zinc-400">Erledigen sich jetzt von selbst.</span>
           </h1>
           <p className="hero-reveal mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 [animation-delay:160ms] sm:text-lg lg:mx-0">
-            Wir richten alles für Sie ein. Danach beantwortet FallFlow Ihre E-Mails und WhatsApp-Nachrichten – rund um die Uhr.
+            Wir richten alles für Sie ein. Danach beantwortet FallFlow Ihre Kunden-E-Mails – rund um die Uhr.
           </p>
           <div className="hero-reveal mt-7 flex flex-col items-center gap-3 [animation-delay:240ms] sm:flex-row sm:justify-center lg:justify-start">
             <Link href="/einrichtung" className={buttonStyles({ size: "lg", className: "w-full sm:w-auto" })}>

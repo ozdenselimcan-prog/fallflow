@@ -10,7 +10,7 @@ import { INDUSTRY_PAGES } from "@/lib/config/industry-pages";
 
 export const metadata: Metadata = {
   title: "Branchen: KI für Kundenanfragen in Handwerk und Dienstleistung",
-  description: "Für Dachdecker, Elektriker, Maler, SHK-Betriebe, Hausverwaltungen, Werkstätten, Friseure und viele mehr: Die KI beantwortet Kundenanfragen per E-Mail und WhatsApp.",
+  description: "Für Dachdecker, Elektriker, Maler, SHK-Betriebe, Hausverwaltungen, Werkstätten, Friseure und viele mehr: Die KI beantwortet Kundenanfragen per E-Mail.",
   alternates: { canonical: "/branchen" },
 };
 

@@ -1,4 +1,5 @@
 "use client";
+import { FEATURES } from "@/lib/config/features";
 
 import { mailProvider, providerForEmail, type MailProvider } from "@/lib/integrations/mail-providers";
 import { Globe, Loader2, Lock, Mail, Trash2 } from "lucide-react";
@@ -383,7 +384,7 @@ interface Props {
   showWebsite?: boolean;
 }
 
-export function ConnectionsPanel({ appUrl, companyId, canManage, gmail, microsoftAvailable = false, returnTo = "/dashboard/settings/connections", integrationResult, websiteConnected, showWebsite = true }: Props) {
+export function ConnectionsPanel({ appUrl, companyId, canManage, gmail, microsoftAvailable = false, returnTo = "/dashboard/settings/connections", integrationResult, websiteConnected, showWebsite = FEATURES.websiteChat }: Props) {
   return (
     <div className="space-y-4">
       {showWebsite && (

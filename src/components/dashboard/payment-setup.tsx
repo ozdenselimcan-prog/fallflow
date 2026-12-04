@@ -77,7 +77,7 @@ export function PaymentSetup({ canManage, preferredPlan, daysLeft = 0, direct = 
             ? `${trialUsedBefore ? "Für diese E-Mail-Adresse wurde die kostenlose Testphase bereits genutzt. " : ""}Wählen Sie Ihren Plan und hinterlegen Sie eine Zahlungsmethode – danach richten Sie FallFlow in wenigen Minuten ein. Monatlich kündbar.`
             : running
             ? `Ihre Testphase läuft noch ${daysLeft === 1 ? "1 Tag" : `${daysLeft} Tage`}. Hinterlegen Sie jetzt eine Zahlungsmethode, damit FallFlow danach ohne Unterbrechung weiterläuft – abgebucht wird erst nach Ende der Testphase. Monatlich kündbar.`
-            : "Um FallFlow weiter zu nutzen – E-Mails beantworten, Fälle vorbereiten, Website-Chat –, wählen Sie bitte Ihren Plan und hinterlegen eine Zahlungsmethode. Ihre Fälle, Vorlagen und Einstellungen bleiben vollständig erhalten. Monatlich kündbar."}
+            : "Um FallFlow weiter zu nutzen – E-Mails beantworten, Fälle vorbereiten –, wählen Sie bitte Ihren Plan und hinterlegen eine Zahlungsmethode. Ihre Fälle, Vorlagen und Einstellungen bleiben vollständig erhalten. Monatlich kündbar."}
         </p>
       </div>
       {syncState === "none" && (

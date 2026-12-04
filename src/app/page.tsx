@@ -9,7 +9,7 @@ import { AnswersSection, ComparisonSection, ControlSection, FaqSection, FinalCta
 
 export const metadata: Metadata = {
   title: { absolute: "FallFlow – Kundenanfragen automatisch beantworten für Handwerker" },
-  description: "Keine Anfrage geht mehr verloren: FallFlow beantwortet Kundenanfragen per E-Mail und WhatsApp in wenigen Minuten, fragt fehlende Angaben und Fotos ab und legt Ihnen den fertigen Auftrag hin. Wir richten alles für Sie ein – 7 Tage kostenlos.",
+  description: "Keine Anfrage geht mehr verloren: FallFlow beantwortet Kundenanfragen per E-Mail in wenigen Minuten, fragt fehlende Angaben und Fotos ab und legt Ihnen den fertigen Auftrag hin. Wir richten alles für Sie ein – 7 Tage kostenlos.",
   alternates: { canonical: "/" },
 };
 
@@ -17,7 +17,6 @@ const HOME_FAQS = [
   "Wie aufwendig ist die Einrichtung?",
   "Schreibt die KI meinen Kunden eigene Texte?",
   "Erfindet die KI Preise?",
-  "Funktioniert das auch mit WhatsApp und Telefon?",
   "Für welche Betriebe ist FallFlow geeignet?",
   "Wo werden Kundendaten gespeichert?",
 ];

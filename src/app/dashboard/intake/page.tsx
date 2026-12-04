@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/config/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, FileWarning, MessageSquareMore } from "lucide-react";
@@ -77,9 +78,11 @@ export default async function IntakePage({ searchParams }: PageProps<"/dashboard
         title="Anfragen"
         description="Hier sehen Sie, woran die KI gerade arbeitet: Sie erkennt Angaben, fordert Fehlendes beim Kunden an und bereitet den Fall vor."
         action={
-          <a href={testUrl} target="_blank" rel="noreferrer" className={buttonStyles({ variant: "secondary" })}>
-            <ExternalLink className="size-4" /> Website-Chat testen
-          </a>
+          FEATURES.websiteChat ? (
+            <a href={testUrl} target="_blank" rel="noreferrer" className={buttonStyles({ variant: "secondary" })}>
+              <ExternalLink className="size-4" /> Website-Chat testen
+            </a>
+          ) : undefined
         }
       />
 

@@ -3,6 +3,10 @@ import { json, parseBody, withSession } from "@/lib/api";
 import { chatTextDefaults } from "@/lib/ai/conversation";
 import { CUSTOMER_TEXTS, TEXT_GROUPS, cleanTexts } from "@/lib/config/customer-texts";
 import { APPOINTMENT_PLACEHOLDER } from "@/lib/intake/scheduling";
+import { FEATURES } from "@/lib/config/features";
+
+/** Gruppen für ausgeblendete Kanäle (WhatsApp/Website-Chat) nicht anzeigen. */
+const hiddenGroups = new Set<string>(FEATURES.whatsapp || FEATURES.websiteChat ? [] : ["chat", "whatsapp"]);
 
 /** Alle automatischen Kundentexte mit Standard und eigener Fassung (Seite „KI-Assistent → Texte“). */
 export const GET = withSession(async (_req, { store }) => {
@@ -12,8 +16,8 @@ export const GET = withSession(async (_req, { store }) => {
   const toneDefaults = chatTextDefaults(settings.tone);
   const legacyConfirmed = settings.appointmentConfirmedTemplate?.trim().replace(APPOINTMENT_PLACEHOLDER, "{termin}");
   return json({
-    groups: TEXT_GROUPS,
-    texts: CUSTOMER_TEXTS.map((t) => ({
+    groups: TEXT_GROUPS.filter((g) => !hiddenGroups.has(g.id)),
+    texts: CUSTOMER_TEXTS.filter((t) => !hiddenGroups.has(t.group)).map((t) => ({
       ...t,
       default: toneDefaults[t.key] ?? (t.key === "appointment.confirmed" && legacyConfirmed ? legacyConfirmed : t.default),
       value: own[t.key] ?? "",

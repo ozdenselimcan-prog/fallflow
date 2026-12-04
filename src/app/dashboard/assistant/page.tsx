@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/config/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, Building2, FileText, MessageCircle, MessageSquareText, ListChecks } from "lucide-react";
@@ -21,7 +22,7 @@ export default async function AssistantPage() {
     <>
       <PageHeader
         title="KI-Assistent"
-        description="Legen Sie fest, wie der Assistent E-Mail-Anfragen bearbeitet und Fragen im Website-Chat beantwortet."
+        description="Legen Sie fest, wie der Assistent Ihre E-Mail-Anfragen bearbeitet."
         action={
           <div className="flex flex-wrap gap-2">
             <Link href="/dashboard/assistant/fragebogen" className={buttonStyles({ variant: "secondary" })}>
@@ -30,9 +31,11 @@ export default async function AssistantPage() {
             <Link href="/dashboard/assistant/profile" className={buttonStyles({ variant: "secondary" })}>
               <Building2 className="size-4" /> Ihr Betrieb
             </Link>
-            <Link href="/dashboard/assistant/whatsapp" className={buttonStyles({ variant: "secondary" })}>
-              <MessageCircle className="size-4" /> WhatsApp-Fragen
-            </Link>
+            {FEATURES.whatsapp && (
+              <Link href="/dashboard/assistant/whatsapp" className={buttonStyles({ variant: "secondary" })}>
+                <MessageCircle className="size-4" /> WhatsApp-Fragen
+              </Link>
+            )}
             <Link href="/dashboard/assistant/templates" className={buttonStyles({ variant: "secondary" })}>
               <FileText className="size-4" /> Vorlagen & Nachrichten
             </Link>
@@ -49,7 +52,7 @@ export default async function AssistantPage() {
         <AssistantForm initial={assistant} canEdit={can(session.role, "assistant:manage")} />
         <div className="space-y-6">
           <AutomationCard canEdit={can(session.role, "assistant:manage")} />
-          <AssistantPreview name={assistant.name} greeting={assistant.greeting} />
+          {FEATURES.websiteChat && <AssistantPreview name={assistant.name} greeting={assistant.greeting} />}
         </div>
       </div>
     </>
