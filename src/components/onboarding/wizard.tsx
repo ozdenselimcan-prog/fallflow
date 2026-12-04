@@ -169,7 +169,7 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
           <div className="space-y-4">
             <h1 className="text-2xl font-semibold tracking-tight">Wann können Sie Termine anbieten?</h1>
             <p className="text-sm text-muted-foreground">
-              Sobald alle Angaben da sind, bekommt der Kunde einen Link und wählt selbst einen freien Termin – nur an diesen Tagen, in diesem Zeitfenster. Den Termin bestätigen Sie mit einem Klick im Kalender (oder lassen FallFlow das später automatisch tun).
+              Sobald alle Angaben da sind, fragt FallFlow den Kunden nach seinen Wunschtagen und schlägt einen freien Termin vor – nur an diesen Tagen, in diesem Zeitfenster. Den Termin bestätigen Sie mit einem Klick im Kalender (oder lassen FallFlow das später automatisch tun).
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Verfügbare Wochentage">
               {DISPLAY_ORDER.map((day) => {

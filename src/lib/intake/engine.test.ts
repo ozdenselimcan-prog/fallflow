@@ -90,6 +90,7 @@ describe("processIntakeMessage – Terminvorschlag", () => {
 
     await store.saveServiceMessage({ service: "Fördermittelberatung", body: "Danke für Ihre Anfrage, wir prüfen die Förderoptionen für Sie." });
     const first = await processIntakeMessage(store, { companyId: "demo", sessionId: null, text: "Hallo, ich hätte gerne eine Fördermittelberatung.", source: "email", channel: "email" });
+    await processIntakeMessage(store, { companyId: "demo", sessionId: first.sessionId, text: "Mir passt Montag bis Freitag.", source: "email", channel: "email" });
 
     const appointments = await store.listAppointments();
     const proposed = appointments.find((a) => a.caseId === first.sessionId && a.status === "proposed");
@@ -97,19 +98,22 @@ describe("processIntakeMessage – Terminvorschlag", () => {
     expect(proposed!.startsAt.slice(0, 10) > until).toBe(true);
   });
 
-  it("bucht per E-Mail automatisch den nächsten freien Termin, sobald der Fall laut Vorlagen & Nachrichten komplett ist – ohne den Kunden nach Wunschtagen zu fragen", async () => {
+  it("fragt per E-Mail nach Wunschtagen (ohne Link) und schlägt nach der Antwort einen passenden freien Termin vor", async () => {
     await store.saveServiceMessage({ service: "Fördermittelberatung", body: "Danke für Ihre Anfrage, wir prüfen die Förderoptionen für Sie." });
     const first = await processIntakeMessage(store, { companyId: "demo", sessionId: null, text: "Hallo, ich hätte gerne eine Fördermittelberatung.", source: "email", channel: "email" });
     const reply = first.replies.join(" ");
     expect(reply).toContain("Förderoptionen");
-    expect(reply).not.toMatch(/welche tage|wochentage/i);
-    expect(reply).toMatch(/Mitarbeiter/);
+    expect(reply).toMatch(/Wochentagen/);
+    expect(reply).not.toContain("http");
+    expect((await store.listAppointments()).some((a) => a.caseId === first.sessionId)).toBe(false);
 
-    const appointments = await store.listAppointments();
-    expect(appointments.some((a) => a.caseId === first.sessionId && a.status === "proposed")).toBe(true);
+    await processIntakeMessage(store, { companyId: "demo", sessionId: first.sessionId, text: "Dienstag oder Donnerstag passt mir gut.", source: "email", channel: "email" });
+    const proposed = (await store.listAppointments()).find((a) => a.caseId === first.sessionId && a.status === "proposed");
+    expect(proposed).toBeDefined();
+    expect([2, 4]).toContain(new Date(proposed!.startsAt).getDay());
   });
 
-  it("schickt die Abschluss-Nachricht & bucht einen Termin, wenn die PDF-Vorlage zurückkommt (Regressionstest)", async () => {
+  it("schickt die Abschluss-Nachricht & fragt nach Wunschtagen, wenn die PDF-Vorlage zurückkommt (Regressionstest)", async () => {
     // Solange die Vorlage noch nicht zurück ist, darf der Status NICHT "COMPLETE"/"Angaben vollständig"
     // zeigen (sonst genau der vom Nutzer gemeldete Bug: Status sagt vollständig, aber Vollständigkeit 0%
     // und "fehlt noch" listet weiterhin die Vorlage auf) – bei E-Mail-Fällen gibt es keine Frage-Flow-Felder,
@@ -130,9 +134,9 @@ describe("processIntakeMessage – Terminvorschlag", () => {
     expect(updated?.status).toBe("READY_FOR_REVIEW");
     const messages = await store.listMessages(first.sessionId);
     const lastText = messages.filter((m) => m.role === "assistant").at(-1)?.content ?? "";
-    expect(lastText).toMatch(/Mitarbeiter/);
-    const appointments = await store.listAppointments();
-    expect(appointments.some((a) => a.caseId === first.sessionId && a.status === "proposed")).toBe(true);
+    expect(lastText).toMatch(/Wochentagen/);
+    expect(lastText).not.toContain("http");
+    expect((await store.getCase(first.sessionId))?.fields.apptStage).toBe("ask");
   });
 });
 

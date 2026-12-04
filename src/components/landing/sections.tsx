@@ -138,7 +138,7 @@ const answers: { q: string; a: string; note: string }[] = [
   { q: "Kommen Sie auch nach Dachau?", a: "Ja, Dachau liegt in unserem Einsatzgebiet.", note: "aus Ihrem Einsatzgebiet" },
   { q: "Was kostet die Dachrinnenreinigung?", a: "Die Dachrinnenreinigung kostet bei uns ab 120 € für ein Einfamilienhaus.", note: "nur wörtlich aus Ihrer Preisliste" },
   { q: "Wann kommen Sie denn?", a: "Ihr Termin steht: Donnerstag, 10.12. um 10:00 Uhr.", note: "aus dem Kalender" },
-  { q: "Können wir den Termin verschieben?", a: "Kein Problem – wählen Sie hier einfach einen neuen Termin aus.", note: "mit Ihren freien Zeiten" },
+  { q: "Können wir den Termin verschieben?", a: "Kein Problem – an welchen Tagen passt es Ihnen besser? Wir suchen Ihnen dann einen neuen Termin.", note: "abgeglichen mit Ihren freien Zeiten" },
   { q: "Machen Sie auch Fensterputzen?", a: "Das gehört leider nicht zu unseren Leistungen. Wir übernehmen unter anderem Dachreparaturen und Dachrinnen.", note: "freundliche Absage" },
 ];
 
@@ -189,7 +189,7 @@ const VS: { icon: Icon; title: string; others: string; ours: string }[] = [
     icon: CalendarCheck,
     title: "Termin ohne Hin und Her",
     others: "Für den Termin geht das Mail-Pingpong los: „Wann passt es Ihnen?“ – „Dienstag?“ – „Da kann ich nicht …“",
-    ours: "Ist alles da, wählt der Kunde selbst einen Termin aus Ihren freien Zeiten. Verschieben oder Absagen klärt FallFlow auch.",
+    ours: "Ist alles da, nennt der Kunde einfach seine Wunschtage – FallFlow gleicht sie mit Ihren freien Zeiten ab und schlägt einen passenden Termin vor. Verschieben oder Absagen klärt FallFlow auch.",
   },
   {
     icon: MessageCircleQuestion,
@@ -384,7 +384,7 @@ export function DemoSection() {
 const features: { icon: Icon; title: string; text: string; soon?: boolean }[] = [
   { icon: Workflow, title: "Alle Anfragen im Blick", text: "Alle laufenden Anfragen mit klarem Status – von „Neu“ bis „Bereit zur Prüfung“." },
   { icon: MessageCircle, title: "WhatsApp", text: "Kunden schreiben Ihnen per WhatsApp – die KI fragt Schritt für Schritt nach, versteht auch Sprachnachrichten, Fotos landen in der Fallakte." },
-  { icon: CalendarCheck, title: "Online-Terminbuchung", text: "Sind alle Angaben da, wählt der Kunde per Link selbst einen freien Termin – belegte Zeiten aus Ihrem Outlook-Kalender bleiben frei." },
+  { icon: CalendarCheck, title: "Termine ohne Hin und Her", text: "Sind alle Angaben da, fragt FallFlow nach Wunschtagen und schlägt einen freien Termin vor – belegte Zeiten aus Ihrem Outlook-Kalender bleiben frei." },
   { icon: FileText, title: "Angebot per Klick", text: "Die KI entwirft den Kostenvoranschlag aus Anfrage und Ihrer Preisliste. Sie prüfen, ergänzen und senden ihn als PDF." },
   { icon: BellRing, title: "Automatische Erinnerungen", text: "Fehlen Angaben, erinnert FallFlow den Kunden. Am Vortag eines Termins kommt eine kurze Terminerinnerung." },
   { icon: Siren, title: "Notfälle sofort aufs Handy", text: "Notfälle und Reklamationen erkennt FallFlow, gibt sie an Sie weiter und meldet Notfälle sofort per Push-Nachricht." },

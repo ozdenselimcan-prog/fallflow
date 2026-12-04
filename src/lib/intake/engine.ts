@@ -13,7 +13,7 @@ import { deliverToCustomer } from "@/lib/integrations/outbound";
 import { detectLanguage, LANGUAGE_NAMES, translateReplies } from "@/lib/ai/language";
 import { normalizePhone } from "./identity";
 import { outlookBusy, removeAppointment } from "@/lib/integrations/outlook-calendar";
-import { refreshCase, currentUploadLink, ensureUploadToken, autoBookNextSlot, autoConfirmIfEnabled, bookingLinkEnabled, bookingUrl, completionTextFor, frameEmail, matchServiceMaterials, uploadUrl } from "./case-ops";
+import { refreshCase, ensureUploadToken, autoConfirmIfEnabled, completionTextFor, frameEmail, matchServiceMaterials, uploadUrl } from "./case-ops";
 import { CONTACT_CHANNEL_KEY } from "./checklist";
 import { customerText } from "@/lib/config/customer-texts";
 import { sendPush } from "@/lib/push";
@@ -332,10 +332,8 @@ export async function processIntakeMessage(store: Store, input: IntakeInput): Pr
   // erst wenn ein Mitarbeiter den Vorschlag im Kalender akzeptiert (oder selbst einen anderen Termin
   // wählt), geht die Terminbestätigung per Mail an den Kunden raus (siehe /api/appointments/[id]/accept
   // und .../decline).
-  // Buchungslink (Standard): Der Kunde wählt seinen Termin selbst auf einer Seite mit den freien Zeiten.
-  const useBookingLink = settings.appointmentBooking && (await bookingLinkEnabled(store));
-  const bookingLink = useBookingLink ? bookingUrl(await ensureUploadToken(store, refreshed.caseRecord)) : "";
-  const askLine = useBookingLink ? T("appointment.bookingLinkChat", { link: bookingLink }) : T("appointment.ask", { beispiel: availabilityExample(settings.workingDays) });
+  // Keine Links an Kunden: Der Kunde nennt seine Wunschtage einfach in der Antwort, FallFlow gleicht sie mit den freien Zeiten ab.
+  const askLine = T("appointment.ask", { beispiel: availabilityExample(settings.workingDays) });
   if (settings.appointmentBooking && !turn.handoff && !attention && !silent && !statusAsked) {
     const stage = refreshed.caseRecord.fields.apptStage ?? "";
     const vacation = settings.vacationFrom && settings.vacationUntil ? { from: settings.vacationFrom, until: settings.vacationUntil } : null;
@@ -420,17 +418,13 @@ export async function processIntakeMessage(store: Store, input: IntakeInput): Pr
       await store.updateCase(caseId, { fields: { apptStage: "ask" } });
       replies.push(askLine);
     } else if (stage === "" && !isInteractive(input.channel) && (turn.appointmentRequested || checklist.missing.length === 0)) {
-      if (useBookingLink) {
-        // Statt selbst einen Termin vorzuschlagen: Link zur Buchungsseite (Tage per Antwort gehen weiterhin).
+      // Nennt der Kunde schon in dieser Nachricht ausdrücklich einen Wunschtermin, gleich einen freien Termin suchen.
+      // Sonst nach seinen Wunschtagen fragen – seine Antwort gleicht der "ask"-Zweig oben mit den freien Zeiten ab.
+      const resolved = turn.appointmentRequested && (await resolveAndPropose(input.text));
+      if (!resolved) {
         await store.updateCase(caseId, { fields: { apptStage: "ask" } });
         if (completionIndex >= 0) replies[completionIndex] = T("email.completeConfirmed");
-        replies.push(T("appointment.bookingLinkEmail", { link: bookingLink }));
-      }
-      const booking = useBookingLink ? false : await autoBookNextSlot(store, refreshed.caseRecord);
-      if (booking) {
-        // Abschluss-Nachricht und Terminhinweis in einem Satz statt doppeltem "Vielen Dank … ein Mitarbeiter …".
-        if (completionIndex >= 0) replies[completionIndex] = await completionTextFor(store, refreshed.caseRecord.fields.service, { appointmentProposed: true, confirmedText: booking.confirmedText });
-        else replies.push(booking.confirmedText ?? withoutRepeatedThanks(replies, pendingDefault));
+        replies.push(askLine);
       }
     }
     // stage "proposed"/"confirmed"/"failed": liegt beim Team bzw. ist bereits final – die KI sagt dazu nichts Neues mehr.
@@ -446,8 +440,8 @@ export async function processIntakeMessage(store: Store, input: IntakeInput): Pr
       statusAnswer({
         appointments,
         missing: refreshed.checklist.missing,
-        uploadLink: missingDocs ? (refreshed.uploadLink ?? currentUploadLink(refreshed.caseRecord)) : null,
-        bookingLink: useBookingLink && (stage === "" || stage === "ask") && settings.appointmentBooking ? bookingLink : null,
+        missingDocs,
+        awaitingDays: stage === "ask" && settings.appointmentBooking,
         T,
       }),
     );
@@ -577,7 +571,7 @@ async function answerSideQuestion(store: Store, existing: CaseRecord, input: Int
     const refreshed = await refreshCase(store, existing.id, { touch: false });
     const appointments = (await store.listAppointments()).filter((a) => a.caseId === existing.id);
     const missingDocs = refreshed.checklist.missing.some((i) => i.kind === "document");
-    answer = statusAnswer({ appointments, missing: refreshed.checklist.missing, uploadLink: missingDocs ? currentUploadLink(refreshed.caseRecord) : null, T: (key, vars = {}) => customerText(texts, key, vars) });
+    answer = statusAnswer({ appointments, missing: refreshed.checklist.missing, missingDocs, awaitingDays: (refreshed.caseRecord.fields.apptStage ?? "") === "ask" && settings.appointmentBooking, T: (key, vars = {}) => customerText(texts, key, vars) });
     await store.addEvent(existing.id, "note", "Kunde hat nach dem Stand gefragt – FallFlow hat automatisch geantwortet.");
   } else if (known) {
     answer = known;

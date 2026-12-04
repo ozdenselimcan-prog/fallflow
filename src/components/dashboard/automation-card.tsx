@@ -60,12 +60,6 @@ export function AutomationCard({ canEdit }: { canEdit: boolean }) {
               </p>
             </div>
             <div>
-              <Checkbox label="Kunden wählen ihren Termin selbst (Buchungslink)" checked={a.bookingLink} disabled={!canEdit} onChange={(v) => toggle({ bookingLink: v })} />
-              <p className="mt-1.5 px-1 text-xs text-muted-foreground">
-                Sind alle Angaben da, bekommt der Kunde einen Link zu Ihren freien Terminen und bucht mit einem Klick. Aus: FallFlow schlägt selbst einen Termin vor.
-              </p>
-            </div>
-            <div>
               <Checkbox label="Termine automatisch bestätigen" checked={a.autoConfirm} disabled={!canEdit} onChange={(v) => toggle({ autoConfirm: v })} />
               <p className="mt-1.5 px-1 text-xs text-muted-foreground">
                 Aus: FallFlow schlägt Termine vor, Sie bestätigen sie im Kalender. An: Freie Termine (laut Ihren Zeiten und verbundenem Outlook-Kalender) werden sofort fest

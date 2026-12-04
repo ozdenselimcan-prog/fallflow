@@ -125,13 +125,15 @@ describe("receiveFilledTemplate", () => {
 
     const messages = await store.listMessages(c.id);
     const completionText = messages.find((m) => m.role === "assistant")?.content ?? "";
-    expect(completionText).toContain("meldet sich in Kürze");
+    expect(completionText).toContain("alle Angaben");
+    expect(completionText).toMatch(/Wochentagen/);
+    expect(completionText).not.toContain("http");
 
     const updated = await store.getCase(c.id);
     expect(["COMPLETE", "READY_FOR_REVIEW"]).toContain(updated?.status);
   });
 
-  it("bucht nach der letzten fehlenden PDF automatisch einen Termin, aber nur wenn der Fall dadurch WIRKLICH komplett ist (keine sonstigen Dokumente mehr offen)", async () => {
+  it("fragt nach der letzten fehlenden PDF nach Wunschtagen, aber nur wenn der Fall dadurch WIRKLICH komplett ist (keine sonstigen Dokumente mehr offen)", async () => {
     vi.mocked(extractPdfText).mockResolvedValueOnce("Förderantrag ausgefüllt - Name: Max Mustermann");
     vi.mocked(verifyFilledTemplate).mockResolvedValueOnce({ filled: true, wrongDocument: false, note: "" });
 
@@ -154,12 +156,11 @@ describe("receiveFilledTemplate", () => {
 
     const updated = await store.getCase(c.id);
     expect(updated?.status).toBe("READY_FOR_REVIEW");
-    const appointments = await store.listAppointments();
-    expect(appointments.some((a) => a.caseId === c.id && a.status === "proposed")).toBe(true);
+    expect(updated?.fields.apptStage).toBe("ask");
 
     const messages = await store.listMessages(c.id);
     const text = messages.find((m) => m.role === "assistant")?.content ?? "";
-    expect(text).toMatch(/Mitarbeiter/);
+    expect(text).toMatch(/Wochentagen/);
   });
 
   it("übernimmt nur die vom Kunden neu eingetragenen Angaben aus der Vorlage, nicht den Vordruck-Text", async () => {
@@ -297,7 +298,7 @@ describe("receiveEmailAttachments", () => {
     expect((await store.listTemplateDocuments(c.id))[0].status).toBe("received");
     expect((await store.getCase(c.id))?.status).toBe("READY_FOR_REVIEW");
     const reply = (await store.listMessages(c.id)).filter((m) => m.role === "assistant").at(-1)?.content ?? "";
-    expect(reply).toMatch(/Mitarbeiter/);
+    expect(reply).toMatch(/Wochentagen/);
   });
 
   it("fehlt danach noch etwas, bekommt der Kunde eine kurze Bestätigung mit dem, was noch fehlt – statt gar keiner Antwort", async () => {

@@ -19,7 +19,7 @@ const COMMON_FEATURES = [
   "Website-Chat für Besucherfragen",
   "Fallakte mit Vollständigkeit in %",
   "Ausgefüllte PDFs werden automatisch ausgelesen",
-  "Online-Terminbuchung & Terminerinnerungen",
+  "Terminvereinbarung per E-Mail & Terminerinnerungen",
   "Angebote als PDF mit KI-Entwurf",
   "Mehrere Mitarbeiter",
   "Monatlich kündbar",

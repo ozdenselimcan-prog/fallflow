@@ -28,10 +28,10 @@ export interface StatusInput {
   appointments: Pick<Appointment, "startsAt" | "status">[];
   /** Fehlende Pflichtpunkte des Falls (Angaben und Unterlagen) */
   missing: (Pick<ChecklistItem, "label"> & { key?: string })[];
-  /** Upload-Seite, falls noch Unterlagen fehlen */
-  uploadLink?: string | null;
-  /** Terminbuchung per Link: Kunde soll seinen Termin noch selbst wählen */
-  bookingLink?: string | null;
+  /** Fehlen Fotos/Unterlagen? Dann der Hinweis, sie als Anhang per Antwort zu schicken. */
+  missingDocs?: boolean;
+  /** Alles da, wir warten auf die Wunschtage des Kunden für den Termin. */
+  awaitingDays?: boolean;
   /** Texte des Betriebs (customerText) */
   T: (key: string, vars?: Record<string, string>) => string;
   now?: number;
@@ -49,8 +49,8 @@ export function statusAnswer(input: StatusInput): string {
     // "Straße, Nr." liest sich in einer Aufzählung wie zwei Angaben – für den Kunden "Adresse" (wie in der ersten Antwort).
     const labels = [...new Set(input.missing.map((m) => (m.key === "street" ? "Adresse" : m.label)))];
     const liste = labels.slice(0, 6).join(", ").replace(/\.$/, "");
-    return input.T("status.missing", { liste }).replace(/\.\.$/, ".") + (input.uploadLink ? ` ${input.T("status.uploadLink", { link: input.uploadLink })}` : "");
+    return input.T("status.missing", { liste }).replace(/\.\.$/, ".") + (input.missingDocs ? ` ${input.T("status.sendAttachments")}` : "");
   }
-  if (input.bookingLink) return input.T("status.chooseAppointment", { link: input.bookingLink });
+  if (input.awaitingDays) return input.T("status.chooseAppointment");
   return input.T("status.inProgress");
 }

@@ -26,7 +26,7 @@ import { notifyOffice } from "./notify";
 import { AWAITING_REPLY_KEY, buildChecklist, deriveFields, deriveStatus, documentRequirements, isRelevant, type Checklist, type StatusHint } from "./checklist";
 import { isAnswered } from "@/lib/cases/completeness";
 import { requestsUntrackedItems } from "./request-signals";
-import { appointmentConfirmedText, findNextSlot, formatSlot, listFreeSlots } from "./scheduling";
+import { appointmentConfirmedText, availabilityExample, findNextSlot, formatSlot, listFreeSlots } from "./scheduling";
 
 /** Fall-Operationen, die Website-Chat, Inbox, Uploads und Dashboard gemeinsam nutzen. */
 
@@ -582,14 +582,13 @@ export async function sendCompletionMessage(store: Store, refreshed: RefreshResu
   if (!(await store.getAssistant()).autoReply) return;
   const c = refreshed.caseRecord;
   const settings = await store.getAssistant();
-  const linkMode = settings.appointmentBooking && refreshed.checklist.missing.length === 0 && (c.fields.apptStage ?? "") === "" && (await bookingLinkEnabled(store));
-  const booking = refreshed.checklist.missing.length === 0 && !linkMode ? await autoBookNextSlot(store, c) : false;
-  let body = await completionTextFor(store, c.fields.service, { appointmentProposed: Boolean(booking), confirmedText: booking ? booking.confirmedText : null });
-  if (linkMode) {
-    // Kunde wählt seinen Termin selbst (Buchungslink) statt eines automatisch vorgeschlagenen Termins.
+  const askDays = settings.appointmentBooking && refreshed.checklist.missing.length === 0 && (c.fields.apptStage ?? "") === "";
+  let body = await completionTextFor(store, c.fields.service);
+  if (askDays) {
+    // Kein Buchungslink: nach den Wunschtagen fragen – die Antwort gleicht die Engine mit den freien Zeiten ab.
     const texts = (await store.getCompany()).businessProfile?.texts;
     await store.updateCase(c.id, { fields: { apptStage: "ask" } });
-    body = `${customerText(texts, "email.completeConfirmed")}\n\n${customerText(texts, "appointment.bookingLinkEmail", { link: bookingUrl(await ensureUploadToken(store, c)) })}`;
+    body = `${customerText(texts, "email.completeConfirmed")}\n\n${customerText(texts, "appointment.ask", { beispiel: availabilityExample(settings.workingDays) })}`;
   }
   const text = await inCustomerLanguage(c.fields, await frameEmail(store, body, c.fields.name));
   const result = await deliverToCustomer({ companyId: c.companyId, channel: "email", email: c.fields.email, phone: c.fields.phone, text, subject: await emailSubjectFor(store, c.fields.service) });
@@ -854,7 +853,6 @@ export async function confirmAppointment(store: Store, appointmentId: string, ov
 /** Öffentliche Buchungsseite des Falls (gleicher geheimer Link-Token wie beim Hochladen von Unterlagen). */
 export const bookingUrl = (token: string) => `${siteConfig.appUrl}/termin/${token}`;
 /** Kunden wählen ihren Termin selbst über den Buchungslink (Standard an; abschaltbar unter Automatik). */
-export const bookingLinkEnabled = async (store: Store) => (await store.getCompany()).businessProfile?.automation?.bookingLink !== false;
 
 /** Freie Termine für die Buchungsseite – der bisherige Termin dieses Falls zählt nicht als belegt (Umbuchen). */
 export async function freeSlotsForBooking(store: Store, c: CaseRecord) {

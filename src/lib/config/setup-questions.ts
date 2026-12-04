@@ -143,15 +143,6 @@ export const SETUP_QUESTIONS: SetupQuestion[] = [
     apply: (d) => ({ assistant: { appointmentBooking: d === "yes" } }),
   },
   {
-    id: "bookingLink",
-    group: "Termine",
-    question: "Sollen Kunden ihren Termin selbst über einen Link aus Ihren freien Zeiten wählen?",
-    hint: "Nein: FallFlow schlägt selbst den nächsten freien Termin vor.",
-    otherPlaceholder: "z. B. lieber selbst vorschlagen",
-    current: (s) => yn(a(s).bookingLink !== false),
-    apply: (d) => ({ automation: { bookingLink: d === "yes" } }),
-  },
-  {
     id: "autoConfirm",
     group: "Termine",
     question: "Dürfen Termine ohne Ihre Bestätigung fest vergeben werden?",

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createMemoryStore } from "@/lib/data/memory";
 import type { Store } from "@/lib/data/store";
-import { bookByCustomer, bookingLinkEnabled, freeSlotsForBooking } from "./case-ops";
+import { bookByCustomer, freeSlotsForBooking } from "./case-ops";
 import { listFreeSlots } from "./scheduling";
 
 beforeEach(() => {
@@ -13,20 +13,16 @@ async function caseWithEmail(store: Store) {
 }
 
 describe("Buchungslink", () => {
-  it("ist standardmäßig an und abschaltbar", async () => {
-    const store = createMemoryStore();
-    expect(await bookingLinkEnabled(store)).toBe(true);
-    const c = await store.getCompany();
-    await store.updateCompany({ businessProfile: { ...c.businessProfile, automation: { bookingLink: false } } });
-    expect(await bookingLinkEnabled(store)).toBe(false);
-  });
-
   it("listet freie Termine nur an Arbeitstagen und ohne belegte Zeiten", () => {
-    const from = new Date("2026-11-02T06:00:00Z"); // Montag
-    const days = listFreeSlots({ workingDays: [1, 2], slotStart: "09:00", slotEnd: "12:00", slotMinutes: 60, existing: [{ startsAt: "2026-11-03T09:00:00Z", durationMin: 60 }], from }, { days: 3 });
+    const from = new Date();
+    from.setUTCDate(from.getUTCDate() + ((8 - from.getUTCDay()) % 7 || 7)); // nächster Montag
+    from.setUTCHours(6, 0, 0, 0);
+    const tuesday9 = new Date(from.getTime() + 86_400_000);
+    tuesday9.setUTCHours(9, 0, 0, 0);
+    const days = listFreeSlots({ workingDays: [1, 2], slotStart: "09:00", slotEnd: "12:00", slotMinutes: 60, existing: [{ startsAt: tuesday9.toISOString(), durationMin: 60 }], from }, { days: 3 });
     expect(days.length).toBeGreaterThan(0);
     for (const d of days) expect([1, 2]).toContain(new Date(`${d.day}T12:00:00Z`).getUTCDay());
-    expect(days.flatMap((d) => d.slots)).not.toContain("2026-11-03T09:00:00.000Z");
+    expect(days.flatMap((d) => d.slots)).not.toContain(tuesday9.toISOString());
   });
 
   it("bucht einen freien Termin als Vorschlag – und lehnt belegte Zeiten ab", async () => {

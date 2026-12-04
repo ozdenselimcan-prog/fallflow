@@ -49,17 +49,20 @@ describe("Antwort auf die Frage nach dem Stand", () => {
   it("vergangene Termine zählen nicht", () => {
     expect(statusAnswer({ appointments: [{ startsAt: "2026-11-20T09:00:00Z", status: "confirmed" }], missing: [], T, now })).toContain("vollständig vor");
   });
-  it("es fehlt noch etwas: Liste und Upload-Link", () => {
-    const text = statusAnswer({ appointments: [], missing: [{ label: "Adresse" }, { label: "Fotos vom Dach" }], uploadLink: "https://x/upload/abc", T, now });
+  it("es fehlt noch etwas: Liste und Hinweis auf Anhang (kein Link)", () => {
+    const text = statusAnswer({ appointments: [], missing: [{ label: "Adresse" }, { label: "Fotos vom Dach" }], missingDocs: true, T, now });
     expect(text).toContain("fehlt uns noch: Adresse, Fotos vom Dach.");
-    expect(text).toContain("https://x/upload/abc");
+    expect(text).toContain("als Anhang");
+    expect(text).not.toContain("http");
   });
   it("„Straße, Nr.“ heißt für den Kunden „Adresse“", () => {
     const text = statusAnswer({ appointments: [], missing: [{ key: "street", label: "Straße, Nr." }, { key: "zip", label: "PLZ" }], T, now });
     expect(text).toContain("fehlt uns noch: Adresse, PLZ.");
   });
-  it("alles da, Termin noch nicht gewählt: Buchungslink", () => {
-    expect(statusAnswer({ appointments: [], missing: [], bookingLink: "https://x/termin/abc", T, now })).toContain("https://x/termin/abc");
+  it("alles da, Termin noch offen: nach Wunschtagen fragen (kein Link)", () => {
+    const text = statusAnswer({ appointments: [], missing: [], awaitingDays: true, T, now });
+    expect(text).toContain("an welchen Tagen");
+    expect(text).not.toContain("http");
   });
 });
 

@@ -112,7 +112,7 @@ const without = [
 const withFf = [
   "Der Kunde bekommt nach 2–3 Minuten eine Antwort – in Ihrem Ton.",
   "Adresse, Fotos und Formular kommen von selbst, FallFlow erinnert nach.",
-  "Der Kunde wählt einen Termin aus Ihren freien Zeiten.",
+  "Der Kunde nennt seine Wunschtage – FallFlow findet einen freien Termin.",
   "Sie öffnen morgens einen fertig vorbereiteten Auftrag.",
 ];
 

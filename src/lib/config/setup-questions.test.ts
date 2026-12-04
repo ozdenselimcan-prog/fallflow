@@ -15,7 +15,6 @@ describe("Einrichtungs-Fragebogen", () => {
   });
 
   it("übersetzt Antworten in Einstellungen", () => {
-    expect(setupQuestion("bookingLink")!.apply("no", "", S)).toEqual({ automation: { bookingLink: false } });
     expect(setupQuestion("onSite")!.apply("no", "", S)).toEqual({ needsAddress: false });
     expect(setupQuestion("emergency")!.apply("no", "", S)).toEqual({ texts: { "email.urgentPhone": "-" } });
     expect(setupQuestion("emergency")!.apply("yes", "In dringenden Fällen erreichen Sie uns werktags bis 20 Uhr unter {telefon}.", S).texts!["email.urgentPhone"]).toContain("20 Uhr");

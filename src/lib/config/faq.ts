@@ -44,8 +44,8 @@ export const faqs = [
     a: "Ja. Unter „KI-Assistent → Ihr Betrieb“ legen Sie Ihre Leistungen, die Angaben, die der Assistent erfragt (Pflicht oder optional), die Unterlagen und die Themen fest, bei denen Sie selbst antworten. Unter „Vorlagen & Nachrichten“ wählen Sie je Leistung Nachrichtentext, PDF-Vorlagen und die Unterlagen, die der Kunde schicken soll.",
   },
   {
-    q: "Können Kunden selbst einen Termin buchen?",
-    a: "Ja. Sind alle Angaben da, bekommt der Kunde einen Link zu Ihren freien Terminen und wählt selbst – belegte Zeiten aus Ihrem Outlook-Kalender bleiben frei. Sie bestätigen den Termin oder lassen FallFlow das automatisch tun. Am Vortag bekommt der Kunde eine kurze Erinnerung.",
+    q: "Wie läuft die Terminvereinbarung?",
+    a: "Ganz ohne Links: Sind alle Angaben da, fragt FallFlow den Kunden nach seinen Wunschtagen. Der Kunde antwortet einfach auf die E-Mail, FallFlow gleicht das mit Ihren freien Zeiten ab und schlägt einen passenden Termin vor – belegte Zeiten aus Ihrem Outlook-Kalender bleiben frei. Sie bestätigen den Termin oder lassen FallFlow das automatisch tun. Am Vortag bekommt der Kunde eine kurze Erinnerung.",
   },
   {
     q: "Antwortet FallFlow auch Kunden, die kein Deutsch sprechen?",
