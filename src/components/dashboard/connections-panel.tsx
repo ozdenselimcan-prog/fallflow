@@ -190,7 +190,7 @@ function EmailCard({ connection, canManage, microsoftAvailable, returnTo, integr
 
   // Anbieter schon beim Tippen erkennen (kurz nach der letzten Eingabe), nicht erst beim Verlassen des Feldes.
   useEffect(() => {
-    if (forwarding || !/^[^s@]+@[^s@]+.[a-z]{2,}$/i.test(form.email.trim())) return;
+    if (forwarding || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(form.email.trim())) return;
     const t = setTimeout(() => void detect(form.email.trim()), 700);
     return () => clearTimeout(t);
   }, [form.email, forwarding]);
