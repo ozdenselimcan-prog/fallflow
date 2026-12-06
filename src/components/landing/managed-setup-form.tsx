@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Chips, cityOf, CUSTOMERS, GREETINGS, STRENGTHS, TONES, type Greeting } from "@/components/onboarding/interview";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { siteConfig } from "@/lib/config/site";
 import { Input, Textarea } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { INDUSTRY_PRESETS } from "@/lib/config/industry-presets";
@@ -192,7 +193,11 @@ export function ManagedSetupForm({ pilot = false }: { pilot?: boolean } = {}) {
         <p className="mt-3 text-muted-foreground">
           Wir richten FallFlow jetzt für {company} ein und prüfen alles persönlich. Sie bekommen innerhalb eines Werktags eine E-Mail an <strong className="text-foreground">{email}</strong> mit Ihrem Zugang.
         </p>
-        <p className="mt-3 text-sm text-muted-foreground">Dann müssen Sie nur noch ein Passwort festlegen und Ihr E-Mail-Postfach verbinden – auf Wunsch gemeinsam mit uns am Telefon.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Eine Bestätigung ist schon unterwegs. Falls Sie nichts finden: bitte auch im Spam-Ordner nachsehen.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Danach legen Sie nur noch ein Passwort fest und verbinden Ihr E-Mail-Postfach – am einfachsten gemeinsam mit uns am Telefon.</p>
+        <a href={`tel:${siteConfig.phone.replace(/ /g, "")}`} className={buttonStyles({ variant: "ghost", className: "mt-5 border border-border bg-card" })}>
+          Fragen? {siteConfig.phone}
+        </a>
       </div>
     );
   }

@@ -194,6 +194,32 @@ async function notifyOperator(store: Store): Promise<void> {
   await sendResendMail({ fromName: "FallFlow Einrichtung", to: siteConfig.supportEmail, replyTo: [s.email], subject: `Neue Einrichtung: ${company.name}`, text });
 }
 
+/**
+ * Sofort nach dem Fragebogen: Bestätigung an den Kunden – damit er weiß, dass alles angekommen ist, und die spätere
+ * Zugangs-Mail erwartet (auch im Spam-Ordner). Fehler werden nur geloggt; die Einrichtung läuft trotzdem.
+ */
+export async function sendSetupConfirmation(input: Pick<ManagedSetupInput, "email" | "firstName" | "lastName" | "company">): Promise<void> {
+  const text = [
+    `Guten Tag ${input.firstName} ${input.lastName},`,
+    "",
+    `vielen Dank – wir haben Ihre Angaben für ${input.company} erhalten.`,
+    "",
+    "So geht es weiter:",
+    "1. Wir richten FallFlow für Ihren Betrieb ein und prüfen alles persönlich.",
+    "2. Innerhalb eines Werktags bekommen Sie eine zweite E-Mail mit Ihrem Zugang – von dieser Absenderadresse. Bitte schauen Sie zur Sicherheit auch im Spam-Ordner nach.",
+    "3. Danach verbinden wir Ihr E-Mail-Postfach – am einfachsten gemeinsam am Telefon, das dauert etwa 10 Minuten.",
+    "",
+    `Fragen? Antworten Sie einfach auf diese E-Mail oder rufen Sie an: ${siteConfig.phone}`,
+    "",
+    "Viele Grüße",
+    "Selimcan Özden",
+    "FallFlow",
+  ].join("\n");
+  await sendResendMail({ fromName: "FallFlow", to: input.email, replyTo: [siteConfig.supportEmail], subject: `Ihre Angaben sind angekommen – ${input.company}`, text }).catch((err) =>
+    console.error("[managed-setup] Bestätigung an den Kunden fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt"),
+  );
+}
+
 // ---------- Freischaltung ----------
 
 const ACCESS_DAYS = 14;
@@ -253,11 +279,11 @@ export async function releaseManagedSetup(companyId: string): Promise<{ ok: true
     "",
     "So geht es weiter:",
     `1. Passwort festlegen: ${link}`,
-    "2. Ihr E-Mail-Postfach verbinden (dauert etwa 2 Minuten) – ab dann beantwortet FallFlow neue Anfragen automatisch.",
+    "2. Ihr E-Mail-Postfach verbinden – ab dann beantwortet FallFlow neue Anfragen automatisch. Bei Gmail braucht man dafür ein sogenanntes App-Passwort; am einfachsten machen wir das zusammen am Telefon (etwa 10 Minuten).",
     "",
     `Sie können ${s.trialUsedBefore ? "FallFlow direkt nutzen" : `FallFlow ${trialDays} Tage kostenlos testen`}. Alle Texte und Einstellungen können Sie jederzeit selbst ändern.`,
     "",
-    "Lieber gemeinsam? Antworten Sie einfach auf diese E-Mail oder rufen Sie an – dann verbinden wir das Postfach zusammen am Telefon.",
+    `Rufen Sie einfach an (${siteConfig.phone}) oder antworten Sie mit einer Uhrzeit, die Ihnen passt – dann melden wir uns und verbinden das Postfach zusammen.`,
     "",
     "Viele Grüße",
     "Selimcan Özden",
