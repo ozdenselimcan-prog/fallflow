@@ -102,9 +102,9 @@ export function MailFlowSection({ h1 = false }: { h1?: boolean } = {}) {
 }
 
 const simpleSteps = [
-  { img: "/icons/memo.png", title: "Ein paar Fragen beantworten", text: "In 5 Minuten erzählen Sie uns, was Ihr Betrieb macht. Wir richten alles ein – Leistungen, Rückfragen an Kunden, Texte – und prüfen es persönlich." },
-  { img: "/icons/e-mail.png", title: "Postfach verbinden", text: "Sie bekommen Ihren fertigen Zugang per E-Mail und verbinden Ihr Postfach – gern gemeinsam mit uns am Telefon." },
-  { img: "/icons/rocket.png", title: "Anfragen laufen von selbst", text: "Jeder Kunde bekommt in Minuten eine Antwort, fehlende Angaben und Fotos fordert FallFlow selbst an. Sie bekommen den fertigen Auftrag, Notfälle sofort aufs Handy." },
+  { img: "/illustrations/fragen.svg", title: "Ein paar Fragen beantworten", text: "In 5 Minuten erzählen Sie uns, was Ihr Betrieb macht. Wir richten alles ein – Leistungen, Rückfragen an Kunden, Texte – und prüfen es persönlich." },
+  { img: "/illustrations/postfach.svg", title: "Postfach verbinden", text: "Sie bekommen Ihren fertigen Zugang per E-Mail und verbinden Ihr Postfach – gern gemeinsam mit uns am Telefon." },
+  { img: "/illustrations/feierabend.svg", title: "Anfragen laufen von selbst", text: "Jeder Kunde bekommt in Minuten eine Antwort, fehlende Angaben und Fotos fordert FallFlow selbst an. Sie bekommen den fertigen Auftrag, Notfälle sofort aufs Handy." },
 ];
 
 /** Startseite: der ganze Ablauf in drei einfachen Schritten. */
@@ -115,8 +115,8 @@ export function SimpleStepsSection() {
         {simpleSteps.map(({ img, title, text }, i) => (
           <li key={title}>
             <Card className="h-full p-6">
+              <Image src={img} alt="" width={320} height={160} className="mb-5 h-32 w-full object-contain" />
               <div className="flex items-center gap-3">
-                <Image src={img} alt="" width={56} height={56} className="size-14" />
                 <span className="font-mono text-sm font-semibold text-muted-foreground">Schritt {i + 1}</span>
               </div>
               <h3 className="mt-4 text-lg font-semibold">{title}</h3>
@@ -164,19 +164,19 @@ export function AnswersSection() {
 /** Startseite: Was FallFlow anders macht als normale E-Mail-Automatik (Autoresponder, Regeln, KI-Schreibhilfe) – je eine Gegenüberstellung. */
 const VS: { img: string; title: string; others: string; ours: string }[] = [
   {
-    img: "/icons/envelope.png",
+    img: "/illustrations/antwort.svg",
     title: "Eine echte Antwort statt „Wir melden uns“",
     others: "Ein Autoresponder schickt jedem dasselbe: „Danke für Ihre Nachricht, wir melden uns.“ Die eigentliche Arbeit bleibt bei Ihnen.",
     ours: "Versteht, worum es geht, und antwortet passend zur Leistung – mit Ihren Texten, in Ihrem Ton, aus Ihrem Postfach.",
   },
   {
-    img: "/icons/magnifier.png",
+    img: "/illustrations/nachfragen.svg",
     title: "Fragt nach – und bleibt dran",
     others: "Starre Formulare und Standard-Rückfragen: Der Kunde soll alles noch einmal angeben, auch was längst in seiner Mail steht.",
     ours: "Liest die Anfrage, erkennt Adresse, Maße und Wünsche und fragt nur nach dem, was noch fehlt – auch nach Fotos. Kommt nichts, erinnert FallFlow den Kunden.",
   },
   {
-    img: "/icons/alarm.png",
+    img: "/illustrations/notfall.svg",
     title: "Erfindet nichts – und erkennt Notfälle",
     others: "Allgemeine KI-Tools formulieren gern etwas dazu – im schlimmsten Fall einen Preis oder eine Zusage, die Sie nie gemacht haben.",
     ours: "Nennt Preise nur wörtlich aus Ihrer Preisliste. Notfälle und Reklamationen kommen sofort aufs Handy und per E-Mail zu Ihnen.",
@@ -194,10 +194,8 @@ export function ComparisonSection() {
         {VS.map(({ img, title, others, ours }) => (
           <li key={title}>
             <Card className="p-5 sm:p-6">
-              <div className="flex items-center gap-3">
-                <Image src={img} alt="" width={48} height={48} className="size-12 shrink-0" />
-                <h3 className="text-lg font-semibold leading-snug">{title}</h3>
-              </div>
+              <Image src={img} alt="" width={320} height={140} className="mb-4 h-28 w-full object-contain" />
+              <h3 className="text-lg font-semibold leading-snug">{title}</h3>
               <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-1">
                 <div className="rounded-lg border border-border bg-muted/50 p-4">
                   <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground">
