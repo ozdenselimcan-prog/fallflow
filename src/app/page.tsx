@@ -23,7 +23,7 @@ const HOME_FAQS = [
   "Wo werden Kundendaten gespeichert?",
 ];
 
-/** Startseite bewusst kurz: ein Versprechen, der Film als Beweis, drei Schritte, ein persönlicher Ansprechpartner – Details stehen auf /funktionen und /branchen. */
+/** Startseite bewusst kurz: Versprechen mit Postfach-Beispiel, drei Schritte, Vergleich, Vertrauen, ein Preis – Details stehen auf /funktionen und /preise. */
 export default function HomePage() {
   return (
     <>

@@ -8,6 +8,13 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Die Branchenseiten gibt es seit Dezember 2026 nicht mehr – alte Links und Google-Treffer landen auf der Startseite.
+  async redirects() {
+    return [
+      { source: "/branchen", destination: "/", permanent: true },
+      { source: "/branchen/:slug", destination: "/", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

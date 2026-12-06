@@ -1,5 +1,5 @@
 /**
- * Inhalte der Branchenseiten (/branchen/…): je Branche eigene Texte für Google und für Besucher aus der Branche.
+ * Texte je Branche (früher die Branchenseiten, seit 12/2026 entfernt): genutzt für Beispiel-Filme, Pilotseiten und den Ratgeber.
  * Leistungen und abgefragte Angaben kommen aus den Branchen-Vorlagen (industry-presets.ts), damit Seite und Produkt
  * zusammenpassen.
  */

@@ -1,20 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { CaseFilm } from "@/components/landing/case-film";
 import { INDUSTRY_FILMS } from "@/lib/config/industry-films";
 import { INDUSTRY_PAGES } from "@/lib/config/industry-pages";
 import { cn } from "@/lib/utils";
 
-/** Startseite: nur Handwerksbetriebe zur Auswahl (die übrigen Branchen stehen weiter unter /branchen). */
+/** Startseite: nur Handwerksbetriebe zur Auswahl . */
 const HANDWERK = ["dachdecker", "elektriker", "maler", "heizung-sanitaer", "tischler", "fliesenleger", "garten-landschaftsbau", "photovoltaik"];
 const CHOICES = INDUSTRY_PAGES.filter((p) => INDUSTRY_FILMS[p.slug] && HANDWERK.includes(p.slug));
 
 /** Fall-Film auf der Startseite mit Branchenauswahl: Jeder Besucher sieht ein Beispiel aus seiner eigenen Branche. */
 export function IndustryFilm() {
   const [slug, setSlug] = useState(CHOICES[0]?.slug ?? "dachdecker");
-  const page = CHOICES.find((p) => p.slug === slug);
   return (
     <div>
       <div className="mb-5">
@@ -37,14 +35,6 @@ export function IndustryFilm() {
         </div>
       </div>
       <CaseFilm key={slug} scenario={INDUSTRY_FILMS[slug]} />
-      {page && (
-        <p className="mt-4 text-sm text-muted-foreground">
-          Mehr zu FallFlow für {page.audience}:{" "}
-          <Link href={`/branchen/${page.slug}`} className="font-medium text-accent hover:underline">
-            Branchenseite ansehen
-          </Link>
-        </p>
-      )}
     </div>
   );
 }

@@ -343,9 +343,6 @@ export function AudienceSection() {
           </li>
         ))}
       </ul>
-      <Link href="/branchen" className={buttonStyles({ variant: "secondary", className: "mt-6" })}>
-        Alle Branchen ansehen <ArrowRight className="size-4" />
-      </Link>
     </Section>
   );
 }

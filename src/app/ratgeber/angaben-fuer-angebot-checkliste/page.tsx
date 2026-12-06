@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Article, H2 } from "@/components/landing/article";
-import { INDUSTRY_PAGES } from "@/lib/config/industry-pages";
 import { INDUSTRY_PRESETS } from "@/lib/config/industry-presets";
 
 const PATH = "/ratgeber/angaben-fuer-angebot-checkliste";
@@ -16,7 +15,6 @@ export const metadata: Metadata = {
 };
 
 /** Branchen-Seite zur Vorlage (gleiche Branche), falls es eine gibt. */
-const pageFor = (title: string) => INDUSTRY_PAGES.find((p) => p.audience.toLowerCase().startsWith(title.toLowerCase().slice(0, 5)));
 
 export default function Page() {
   return (
@@ -49,7 +47,6 @@ export default function Page() {
 
       <H2>Checkliste je Branche</H2>
       {INDUSTRY_PRESETS.map((p) => {
-        const page = pageFor(p.title);
         return (
           <section key={p.id} className="rounded-xl border border-border bg-card p-5">
             <h3 className="text-lg font-semibold">{p.title}</h3>
@@ -66,11 +63,6 @@ export default function Page() {
                 <li key={d}>{d}</li>
               ))}
             </ul>
-            {page && (
-              <Link href={`/branchen/${page.slug}`} className="mt-3 inline-block text-sm font-medium underline underline-offset-2">
-                So fragt FallFlow das für {page.audience} automatisch ab →
-              </Link>
-            )}
           </section>
         );
       })}

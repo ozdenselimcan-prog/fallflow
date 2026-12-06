@@ -7,7 +7,6 @@ const links = [
   { label: "Preise", href: "/#preise" },
   { label: "FAQ", href: "/#faq" },
   { label: "Anleitung", href: "/anleitung" },
-  { label: "Branchen", href: "/branchen" },
   { label: "Ratgeber", href: "/ratgeber" },
   { label: "AGB", href: "/agb" },
   { label: "AVV", href: "/avv" },
