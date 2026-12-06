@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, CheckCircle2, Hourglass, Inbox, PartyPopper, Sparkles } from "lucide-react";
 import { CaseTable } from "@/components/dashboard/case-table";
+import { PushHint } from "@/components/dashboard/push-hint";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
 import { Card, CardHeader } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
@@ -78,17 +79,7 @@ export default async function DashboardPage() {
         </Card>
       )}
 
-      {mailboxConnected && pushMissing && (
-        <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-semibold">Benachrichtigungen aufs Handy einschalten</p>
-            <p className="mt-1 text-sm text-muted-foreground">Damit Sie Notfälle und neue Termine sofort mitbekommen – auch wenn FallFlow nicht offen ist. Am besten direkt auf Ihrem Handy einschalten.</p>
-          </div>
-          <Link href="/dashboard/assistant#benachrichtigungen" className={buttonStyles({ size: "sm", className: "shrink-0" })}>
-            Einschalten
-          </Link>
-        </Card>
-      )}
+      {mailboxConnected && pushMissing && <PushHint />}
 
       <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {tiles.map(({ label, value, icon: Icon, href }) => (
