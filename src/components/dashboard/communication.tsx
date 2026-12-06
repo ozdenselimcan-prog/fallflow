@@ -1,7 +1,7 @@
 "use client";
 
 import { Languages, Phone, RotateCw, Send, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Checkbox, Input, Select, Textarea } from "@/components/ui/form";
@@ -86,9 +86,14 @@ export function MessageThread({
   translateCaseId?: string;
 }) {
   const [german, setGerman] = useState<Record<string, string>>({});
+  // Neueste Nachricht sichtbar: im Rahmen ganz nach unten scrollen (wie in einem Chat).
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (box.current) box.current.scrollTop = box.current.scrollHeight;
+  }, [messages.length]);
   if (messages.length === 0) return <p className="text-sm text-muted-foreground">Noch keine Nachrichten.</p>;
   return (
-    <div className={cn("space-y-3 overflow-y-auto", className)}>
+    <div ref={box} className={cn("space-y-3 overflow-y-auto", className)}>
       {messages.map((m) => (
         <div key={m.id} className={m.role === "user" ? "text-right" : ""}>
           <div className={cn("mb-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground", m.role === "user" && "justify-end")}>
@@ -130,7 +135,7 @@ interface Props {
 /** Kommunikation eines Falls: Verlauf, Telefonnotiz (Angaben werden übernommen) und Nachricht an den Kunden. */
 export function CommunicationPanel({ caseId, messages, canWrite, hasEmail, whatsapp = false, title = "Kommunikation", language }: Props) {
   const { pending, error, run } = useMutation();
-  const [mode, setMode] = useState<"phone_note" | "email">("phone_note");
+  const [mode, setMode] = useState<"phone_note" | "email">(hasEmail ? "email" : "phone_note");
   const [text, setText] = useState("");
   const [subject, setSubject] = useState("");
   const [info, setInfo] = useState<string | null>(null);

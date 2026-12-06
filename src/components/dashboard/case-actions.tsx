@@ -42,18 +42,18 @@ export function CaseActions({ caseId, customerName, email, status, canWrite }: P
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => patch({ assign: true })} loading={pending} disabled={!canWrite || status === "CONVERTED"} variant={ready ? "primary" : "secondary"}>
+        <Button onClick={() => patch({ assign: true })} loading={pending} disabled={!canWrite || status === "CONVERTED"} variant={ready ? "primary" : "ghost"} className={ready ? undefined : "border border-border bg-card"}>
           <UserCheck className="size-4" /> {status === "CONVERTED" ? "Auftrag übernommen" : "Auftrag übernehmen"}
         </Button>
-        <Button variant="secondary" onClick={() => setOpen(true)} disabled={!canWrite}>
+        <Button variant="ghost" className="border border-border bg-card" onClick={() => setOpen(true)} disabled={!canWrite}>
           <CalendarPlus className="size-4" /> Termin vorschlagen
         </Button>
         {mailto ? (
-          <a href={mailto} className={buttonStyles({ variant: "secondary" })}>
+          <a href={mailto} className={buttonStyles({ variant: "ghost", className: "border border-border bg-card" })}>
             <Mail className="size-4" /> E-Mail
           </a>
         ) : (
-          <Button variant="secondary" disabled title="Keine E-Mail-Adresse erfasst">
+          <Button variant="ghost" className="border border-border bg-card" disabled title="Keine E-Mail-Adresse erfasst">
             <Mail className="size-4" /> E-Mail
           </Button>
         )}

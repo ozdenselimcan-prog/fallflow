@@ -157,7 +157,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
       </Card>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <aside className="space-y-4 lg:order-2">
+        <aside className="order-2 space-y-4">
           {checklist.missing.length > 0 && <CompletenessCard checklist={checklist} readiness={readiness} />}
           {showPrepared && <PreparedCard checklist={checklist} fields={c.fields} summary={c.summary} />}
           <details className="rounded-2xl border border-border bg-card">
@@ -177,7 +177,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
           </details>
         </aside>
 
-        <div className="space-y-6 lg:order-1 lg:col-span-2">
+        <div className="order-1 space-y-6 lg:col-span-2">
           {c.fields[AI_PAUSED_KEY] === "1" && <AiPauseNotice caseId={c.id} canWrite={canWrite} />}
           <div id="antworten" className="scroll-mt-20">
             <CommunicationPanel caseId={c.id} messages={messages} canWrite={canWrite} hasEmail={Boolean(c.fields.email) || (c.source === "whatsapp" && Boolean(c.fields.phone))} whatsapp={c.source === "whatsapp"} title="Nachrichten" language={c.fields.lang && c.fields.lang !== "de" ? (LANGUAGE_NAMES[c.fields.lang] ?? c.fields.lang) : undefined} />
