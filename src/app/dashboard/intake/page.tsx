@@ -85,8 +85,10 @@ export default async function IntakePage({ searchParams }: PageProps<"/dashboard
 
   const todoNote = (c: CaseRecord) => {
     if (c.status === "NEEDS_REPLY") {
-      const why = attentionOf(c.fields).replace(/^Frage des Kunden:\s*/, "");
-      return why ? `Ihre Antwort nötig – ${why}${/[?.!]$/.test(why) ? "" : "?"}` : "Ihre Antwort nötig – der Kunde möchte von Ihnen persönlich hören.";
+      const raw = attentionOf(c.fields);
+      const question = /^Frage des Kunden:\s*/.test(raw);
+      const why = raw.replace(/^Frage des Kunden:\s*/, "");
+      return why ? `Ihre Antwort nötig – ${question ? `„${why}?“` : why}` : "Ihre Antwort nötig – der Kunde möchte von Ihnen persönlich hören.";
     }
     if (proposedFor.has(c.id)) return "Terminvorschlag wartet auf Ihre Bestätigung.";
     return "Alle Angaben da – bitte prüfen und übernehmen.";
