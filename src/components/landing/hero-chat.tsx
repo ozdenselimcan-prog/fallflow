@@ -1,7 +1,8 @@
-import { ArrowRight, Check, Mail, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/button";
+import { GmailLogo, OutlookLogo } from "@/components/landing/mail-logos";
 import { Card } from "@/components/ui/card";
 import { PILOT_OFFER, plans } from "@/lib/config/pricing";
 
@@ -36,7 +37,9 @@ export function HeroChat() {
       <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-20">
         <div className="text-center lg:text-left">
           <span className="hero-reveal mb-5 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/80 px-4 py-1.5 text-[13px] font-medium text-zinc-600 shadow-sm">
-            <Mail className="size-3.5" /> E-Mail-Automatik für Handwerksbetriebe
+            <GmailLogo className="size-3.5" />
+            <OutlookLogo className="size-3.5" />
+            E-Mail-Automatik für Handwerksbetriebe
           </span>
           <h1 className="hero-reveal text-balance text-[clamp(2rem,4.4vw+0.6rem,3.5rem)] font-black leading-[1.07] tracking-[-0.03em] text-zinc-900 [animation-delay:80ms]">
             Ihre E-Mail-Anfragen –
@@ -56,11 +59,22 @@ export function HeroChat() {
           <p className="hero-reveal mt-5 text-sm text-zinc-500 [animation-delay:320ms]">
             7 Tage kostenlos testen · danach <strong className="font-semibold text-zinc-800">{price} € im Monat</strong> · monatlich kündbar
           </p>
+          <p className="hero-reveal mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-zinc-600 [animation-delay:360ms] lg:justify-start">
+            <span className="text-zinc-500">Funktioniert mit</span>
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <GmailLogo className="size-5" /> Gmail
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <OutlookLogo className="size-5" /> Outlook
+            </span>
+            <span className="text-zinc-500">und GMX, web.de, T-Online &amp; Co.</span>
+          </p>
         </div>
 
         <div className="mx-auto flex w-full max-w-md flex-col gap-3" aria-label="Beispiel: Kunden-E-Mail und Antwort von FallFlow">
           <p className="hero-reveal flex items-center gap-2 text-xs font-semibold tracking-wider text-zinc-500 [animation-delay:380ms]">
-            <Mail className="size-3.5" /> IHR POSTFACH
+            <GmailLogo className="size-3.5" />
+            <OutlookLogo className="size-3.5" /> IHR POSTFACH
           </p>
           <MailCard from="Thomas Weber" subject="Sturmschaden am Dach" time="21:07" delay={420}>
             Hallo, bei uns fehlen nach dem Sturm ein paar Ziegel, es tropft schon ins Dachfenster. Können Sie sich das anschauen?
