@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, ArrowRight, CalendarCheck, CheckCircle2, Circle, Inbox, Paperclip, RotateCcw, Sparkles, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ const SCENARIOS: { id: string; label: string; steps: Step[] }[] = [
     steps: [
       {
         mail: { from: "customer", sender: CUSTOMER, text: "Guten Tag, nach dem Sturm fehlen auf unserem Satteldach einige Ziegel, ca. 10 m². Wir bitten um eine Dachreparatur. Viele Grüße, Erika Beispiel" },
-        action: "Mail geht ein – die KI erkennt Kundenanfrage, Leistung und Angaben und legt die Fallakte an.",
+        action: "Mail geht ein – die KI erkennt Kundenanfrage, Leistung und Angaben und legt den Auftrag an.",
         case: { status: { label: "Neu", tone: "accent" }, percent: 0, fields: base, checklist: [] },
       },
       {
@@ -71,7 +71,7 @@ const SCENARIOS: { id: string; label: string; steps: Step[] }[] = [
       },
       {
         mail: { from: "customer", sender: CUSTOMER, text: "Hallo, anbei das ausgefüllte Formular und die Fotos vom Schaden.", attachments: ["Auftragsformular_ausgefuellt.pdf", "Schaden_1.jpg", "Schaden_2.jpg"] },
-        action: "Die KI prüft das Formular, übernimmt die eingetragenen Angaben in die Fallakte und legt Formular und Fotos ab.",
+        action: "Die KI prüft das Formular, übernimmt die eingetragenen Angaben in den Auftrag und legt Formular und Fotos ab.",
         case: {
           status: { label: "Wartet auf Kunde", tone: "warning" },
           percent: 67,
@@ -164,7 +164,7 @@ const SCENARIOS: { id: string; label: string; steps: Step[] }[] = [
 
 /**
  * Landingpage-Demo des echten Ablaufs per E-Mail: Schritt für Schritt, was der Kunde schreibt, was die KI antwortet
- * und wie die Fallakte entsteht. Rein im Browser, feste Beispieldaten.
+ * und wie der Auftrag entsteht. Läuft von selbst ab (alle paar Sekunden ein Schritt). Rein im Browser, feste Beispieldaten.
  */
 export function MailDemo() {
   const [scenarioId, setScenarioId] = useState(SCENARIOS[0].id);
@@ -174,6 +174,13 @@ export function MailDemo() {
   const current = [...visible].reverse().find((s) => s.case !== null)?.case ?? null;
   const finished = shown >= scenario.steps.length;
   const ignored = scenario.id === "spam";
+
+  // Von selbst weiterlaufen – wer lieber klickt, kann mit „Weiter“ vorspulen.
+  useEffect(() => {
+    if (finished) return;
+    const t = setTimeout(() => setShown((n) => n + 1), 3800);
+    return () => clearTimeout(t);
+  }, [shown, finished]);
 
   return (
     <div className="space-y-4">
@@ -232,14 +239,14 @@ export function MailDemo() {
             </Button>
             {!finished && (
               <Button size="sm" onClick={() => setShown(shown + 1)}>
-                Nächster Schritt <ArrowRight className="size-3.5" />
+                Weiter <ArrowRight className="size-3.5" />
               </Button>
             )}
           </div>
         </div>
 
         <div className="space-y-3">
-          <p className="text-sm font-medium text-muted-foreground">Fallakte im FallFlow-Dashboard</p>
+          <p className="text-sm font-medium text-muted-foreground">So sehen Sie den Auftrag in FallFlow</p>
           {ignored ? (
             <div className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card p-5 text-sm text-muted-foreground">
               <Trash2 className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -248,7 +255,7 @@ export function MailDemo() {
           ) : current ? (
             <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold tracking-wider text-muted-foreground">BERATUNGSFALL</span>
+                <span className="text-xs font-semibold tracking-wider text-muted-foreground">AUFTRAG</span>
                 <Badge tone={current.status.tone}>{current.status.label}</Badge>
               </div>
               <dl className="mt-3 space-y-1 text-sm">

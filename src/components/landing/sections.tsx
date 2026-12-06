@@ -435,12 +435,6 @@ export function FinalCta() {
             Demo ansehen
           </Link>
         </div>
-        <p className="mt-6 text-sm text-zinc-300">
-          Lieber selbst einrichten?{" "}
-          <Link href="/signup" className="font-medium text-white underline underline-offset-2">
-            7 Tage kostenlos testen
-          </Link>
-        </p>
       </div>
     </section>
   );

@@ -159,7 +159,7 @@ export function HomeAnswers() {
 const trust = [
   ["Nur Kundenanfragen", "FallFlow liest neue E-Mails, um Anfragen zu erkennen. Rechnungen, Werbung und private Mails beantwortet es nicht – und nichts wird gelöscht oder verschoben."],
   ["Sie entscheiden", "Antworten gehen in Ihrem Namen raus, mit Texten, die Sie vorher sehen und ändern. Auf Wunsch schlägt FallFlow nur vor und Sie schicken selbst ab."],
-  ["Daten in der EU", "Gespeichert wird in Rechenzentren in der EU. Die Texte wertet die KI von OpenAI aus – über die Geschäftsschnittstelle: Ihre Daten werden dort nicht zum Training verwendet und nach spätestens 30 Tagen gelöscht. Den Zugang trennen Sie jederzeit mit einem Klick."],
+  ["Daten in der EU", "Gespeichert wird in der EU. Die KI von OpenAI nutzt Ihre Daten nicht zum Training und löscht sie nach spätestens 30 Tagen. Den Zugang trennen Sie jederzeit."],
 ];
 
 export function HomeTrust() {
@@ -215,6 +215,7 @@ export function HomePricing() {
           Kostenlos einrichten lassen <ArrowRight className="size-4" />
         </Link>
         <p className="mt-3 text-center text-sm text-muted-foreground">7 Tage kostenlos · ohne Kreditkarte · monatlich kündbar</p>
+        <p className="mt-1 text-center text-sm text-muted-foreground">Nach dem Test pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen.</p>
       </Card>
       <div className="mx-auto mt-6 max-w-xl space-y-2 text-center text-sm text-muted-foreground">
         <p>

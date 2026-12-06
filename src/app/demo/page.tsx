@@ -5,25 +5,25 @@ import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
 import { buttonStyles } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Demo", description: "Probieren Sie aus, wie FallFlow Kundenanfragen per E-Mail beantwortet und die Fallakte füllt – ohne Anmeldung.", alternates: { canonical: "/demo" } };
+export const metadata: Metadata = { title: "Demo", description: "Sehen Sie, wie FallFlow eine Kunden-E-Mail beantwortet, fehlende Angaben nachfragt und den Auftrag vorbereitet – ohne Anmeldung.", alternates: { canonical: "/demo" } };
 
 export default function DemoPage() {
   return (
     <>
       <Navbar />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
-        <h1 className="text-3xl font-semibold tracking-tight">Demo: von der Kundenanfrage zum fertig vorbereiteten Auftrag</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">So beantwortet FallFlow eine Anfrage.</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          So läuft eine Anfrage per E-Mail: Der Kunde schreibt, die KI antwortet mit Ihrer Nachricht und Ihren PDF-Vorlagen, fordert fehlende Unterlagen an und baut die Fallakte auf – bis zum fertig vorbereiteten Auftrag mit Terminvorschlag. Fragen von Kunden und Mails ohne Bezug (Rechnungen, Werbung) behandelt sie anders – probieren Sie die Beispiele aus.
+          Links die E-Mails zwischen Kunde und FallFlow, rechts der Auftrag, den FallFlow dabei für Sie vorbereitet. Die Demo läuft von selbst – oben können Sie andere Beispiele wählen.
         </p>
         <div className="mt-8">
           <MailDemo />
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/signup" className={buttonStyles()}>
-            Kostenlos starten
+          <Link href="/einrichtung" className={buttonStyles({ size: "lg" })}>
+            Kostenlos einrichten lassen
           </Link>
-          <Link href="/preise" className={buttonStyles({ variant: "secondary" })}>
+          <Link href="/#preise" className={buttonStyles({ variant: "ghost", size: "lg", className: "border border-border bg-card" })}>
             Preise ansehen
           </Link>
         </div>

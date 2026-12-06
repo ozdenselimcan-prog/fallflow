@@ -4,7 +4,6 @@ import { Logo } from "@/components/ui/logo";
 import { siteConfig } from "@/lib/config/site";
 
 const links = [
-  { label: "Produkt", href: "/#produkt" },
   { label: "Preise", href: "/#preise" },
   { label: "FAQ", href: "/#faq" },
   { label: "Anleitung", href: "/anleitung" },
