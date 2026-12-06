@@ -1,10 +1,9 @@
-import { ArrowRight, Check, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { GmailLogo, OutlookLogo } from "@/components/landing/mail-logos";
 import { CustomerAvatar, RooferLogo } from "@/components/landing/example-avatars";
-import { Card } from "@/components/ui/card";
 import { PILOT_OFFER, plans } from "@/lib/config/pricing";
 
 /** Preis in der Hero-Zeile: Einführungspreis, solange er gilt, sonst der kleinste Plan. */
@@ -56,7 +55,7 @@ export function HeroChat() {
             </Link>
           </div>
           <p className="hero-reveal mt-5 text-sm text-zinc-500 [animation-delay:320ms]">
-            7 Tage kostenlos testen · danach <strong className="font-semibold text-zinc-800">{price} € im Monat</strong> · monatlich kündbar
+            5 Minuten Fragebogen – den Rest machen wir. 7 Tage kostenlos, danach <strong className="font-semibold text-zinc-800">{price} € im Monat</strong>, monatlich kündbar.
           </p>
           <p className="hero-reveal mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-zinc-600 [animation-delay:360ms] lg:justify-start">
             <span className="text-zinc-500">Funktioniert mit</span>
@@ -82,52 +81,6 @@ export function HeroChat() {
             Guten Abend Herr Weber, danke für Ihre Nachricht! Damit wir das schnell einschätzen können: Schicken Sie uns bitte 2–3 Fotos vom Schaden und Ihre Adresse – einfach als Antwort auf diese E-Mail.
           </MailCard>
           <p className="hero-reveal text-center text-xs text-zinc-500 [animation-delay:1500ms]">Automatisch beantwortet von FallFlow – 2 Minuten nach der Anfrage</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const without = [
-  "Die Anfrage kommt abends rein und liegt bis übermorgen im Postfach.",
-  "Sie fragen per Mail nach Adresse und Fotos – und warten wieder.",
-  "Für den Termin geht das Hin und Her los.",
-  "Der Kunde hat inzwischen den Nächsten gefragt.",
-];
-const withFf = [
-  "Der Kunde bekommt nach 2–3 Minuten eine Antwort – in Ihrem Ton.",
-  "Adresse, Fotos und Formular kommen von selbst, FallFlow erinnert nach.",
-  "Der Kunde nennt seine Wunschtage – FallFlow findet einen freien Termin.",
-  "Sie öffnen morgens einen fertig vorbereiteten Auftrag.",
-];
-
-/** Grund 1: Vorher / Nachher. */
-export function BeforeAfterSection() {
-  return (
-    <section className="scroll-mt-16 py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <h2 className="max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Dieselbe Anfrage – zwei Wege.</h2>
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <Card className="p-6">
-            <p className="text-sm font-semibold tracking-wider text-muted-foreground">OHNE FALLFLOW</p>
-            <ul className="mt-4 space-y-3">
-              {without.map((t) => (
-                <li key={t} className="flex gap-2.5 text-[15px] leading-relaxed text-muted-foreground">
-                  <X className="mt-1 size-4 shrink-0 text-danger" aria-hidden /> {t}
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card className="border-accent/40 p-6 ring-1 ring-accent/20">
-            <p className="text-sm font-semibold tracking-wider text-accent">MIT FALLFLOW</p>
-            <ul className="mt-4 space-y-3">
-              {withFf.map((t) => (
-                <li key={t} className="flex gap-2.5 text-[15px] leading-relaxed">
-                  <Check className="mt-1 size-4 shrink-0 text-success" aria-hidden /> {t}
-                </li>
-              ))}
-            </ul>
-          </Card>
         </div>
       </div>
     </section>

@@ -1,11 +1,12 @@
 import { Footer } from "@/components/landing/footer";
 import { MobileCta } from "@/components/landing/mobile-cta";
-import { BeforeAfterSection, HeroChat } from "@/components/landing/hero-chat";
+import { HeroChat } from "@/components/landing/hero-chat";
+import { HomeAnswers, HomeCompare, HomeMorning, HomePricing, HomeTrust } from "@/components/landing/home";
 import { Navbar } from "@/components/landing/navbar";
 import type { Metadata } from "next";
 import { faqs } from "@/lib/config/faq";
 import { faqLd, ldJson, organizationLd, softwareLd } from "@/lib/seo";
-import { AnswersSection, ComparisonSection, ControlSection, FaqSection, FinalCta, MailFlowSection, PricingSection, SimpleStepsSection } from "@/components/landing/sections";
+import { FaqSection, FinalCta, SimpleStepsSection } from "@/components/landing/sections";
 
 export const metadata: Metadata = {
   title: { absolute: "FallFlow – Kundenanfragen automatisch beantworten für Handwerker" },
@@ -30,12 +31,11 @@ export default function HomePage() {
       <main>
         <HeroChat />
         <SimpleStepsSection />
-        <ComparisonSection />
-        <MailFlowSection />
-        <BeforeAfterSection />
-        <AnswersSection />
-        <ControlSection />
-        <PricingSection />
+        <HomeCompare />
+        <HomeMorning />
+        <HomeAnswers />
+        <HomeTrust />
+        <HomePricing />
         <FaqSection only={HOME_FAQS} />
         <FinalCta />
       </main>

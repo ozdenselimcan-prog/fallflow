@@ -22,7 +22,6 @@ import {
   Sparkles,
   Star,
   Workflow,
-  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -114,132 +113,19 @@ export function SimpleStepsSection() {
       <ol className="grid gap-4 md:grid-cols-3">
         {simpleSteps.map(({ img, title, text }, i) => (
           <li key={title}>
-            <Card className="h-full p-6">
-              <Image src={img} alt="" width={320} height={160} className="mb-5 h-32 w-full object-contain" />
+            <Card className="flex h-full gap-4 p-5 sm:p-6 md:block">
+              <Image src={img} alt="" width={320} height={160} className="h-20 w-24 shrink-0 object-contain md:mb-5 md:h-32 md:w-full" />
+              <div>
               <div className="flex items-center gap-3">
                 <span className="font-mono text-sm font-semibold text-muted-foreground">Schritt {i + 1}</span>
               </div>
-              <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+              <h3 className="mt-1 text-lg font-semibold md:mt-4">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </div>
             </Card>
           </li>
         ))}
       </ol>
-    </Section>
-  );
-}
-
-const answers: { q: string; a: string; note: string }[] = [
-  { q: "Machen Sie auch Dachrinnen?", a: "Ja, Dachrinnen montieren wir gern. Schicken Sie uns dazu kurz die Adresse und ein Foto.", note: "aus Ihren Leistungen" },
-  { q: "Kommen Sie auch nach Dachau?", a: "Ja, Dachau liegt in unserem Einsatzgebiet.", note: "aus Ihrem Einsatzgebiet" },
-  { q: "Was kostet die Dachrinnenreinigung?", a: "Die Dachrinnenreinigung kostet bei uns ab 120 € für ein Einfamilienhaus.", note: "nur wörtlich aus Ihrer Preisliste" },
-  { q: "Wann kommen Sie denn?", a: "Ihr Termin steht: Donnerstag, 10.12. um 10:00 Uhr.", note: "aus dem Kalender" },
-  { q: "Können wir den Termin verschieben?", a: "Kein Problem – an welchen Tagen passt es Ihnen besser? Wir suchen Ihnen dann einen neuen Termin.", note: "abgeglichen mit Ihren freien Zeiten" },
-  { q: "Machen Sie auch Fensterputzen?", a: "Das gehört leider nicht zu unseren Leistungen. Wir übernehmen unter anderem Dachreparaturen und Dachrinnen.", note: "freundliche Absage" },
-];
-
-/** Startseite: welche Kundenfragen FallFlow selbst beantwortet – und welche bewusst beim Betrieb bleiben. */
-export function AnswersSection() {
-  return (
-    <Section tinted title="Das beantwortet FallFlow für Sie." intro="Nicht nur neue Anfragen: Auch die vielen kleinen Fragen zwischendurch beantwortet FallFlow selbst – mit Ihren Angaben, nie mit erfundenen.">
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {answers.map((x) => (
-          <li key={x.q}>
-            <Card className="flex h-full flex-col gap-3 p-5">
-              <p className="self-start rounded-2xl rounded-tl-sm bg-muted px-4 py-2.5 text-sm">„{x.q}“</p>
-              <p className="self-end rounded-2xl rounded-tr-sm bg-accent px-4 py-2.5 text-sm text-white">{x.a}</p>
-              <p className="mt-auto text-right text-xs text-muted-foreground">{x.note}</p>
-            </Card>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        <strong className="text-foreground">Bei Ihnen landen:</strong> Notfälle (sofort aufs Handy und per E-Mail) und Reklamationen, Preisfragen ohne Eintrag in Ihrer Preisliste und Fachfragen.
-        Der Kunde bekommt sofort eine Eingangsbestätigung, Sie antworten persönlich.
-      </p>
-    </Section>
-  );
-}
-
-/** Startseite: Was FallFlow anders macht als normale E-Mail-Automatik (Autoresponder, Regeln, KI-Schreibhilfe) – je eine Gegenüberstellung. */
-const VS: { img: string; title: string; others: string; ours: string }[] = [
-  {
-    img: "/illustrations/antwort.svg",
-    title: "Eine echte Antwort statt „Wir melden uns“",
-    others: "Ein Autoresponder schickt jedem dasselbe: „Danke für Ihre Nachricht, wir melden uns.“ Die eigentliche Arbeit bleibt bei Ihnen.",
-    ours: "Versteht, worum es geht, und antwortet passend zur Leistung – mit Ihren Texten, in Ihrem Ton, aus Ihrem Postfach.",
-  },
-  {
-    img: "/illustrations/nachfragen.svg",
-    title: "Fragt nach – und bleibt dran",
-    others: "Starre Formulare und Standard-Rückfragen: Der Kunde soll alles noch einmal angeben, auch was längst in seiner Mail steht.",
-    ours: "Liest die Anfrage, erkennt Adresse, Maße und Wünsche und fragt nur nach dem, was noch fehlt – auch nach Fotos. Kommt nichts, erinnert FallFlow den Kunden.",
-  },
-  {
-    img: "/illustrations/notfall.svg",
-    title: "Erfindet nichts – und erkennt Notfälle",
-    others: "Allgemeine KI-Tools formulieren gern etwas dazu – im schlimmsten Fall einen Preis oder eine Zusage, die Sie nie gemacht haben.",
-    ours: "Nennt Preise nur wörtlich aus Ihrer Preisliste. Notfälle und Reklamationen kommen sofort aufs Handy und per E-Mail zu Ihnen.",
-  },
-];
-
-export function ComparisonSection() {
-  return (
-    <Section
-      id="vergleich"
-      title="Mehr als eine automatische Antwort."
-      intro="Andere E-Mail-Programme – Autoresponder, Outlook-Regeln, KI-Schreibhilfen – schicken eine Antwort, und die Arbeit bleibt bei Ihnen. FallFlow macht aus jeder Anfrage einen fertig vorbereiteten Auftrag."
-    >
-      <ul className="grid gap-4 lg:grid-cols-3">
-        {VS.map(({ img, title, others, ours }) => (
-          <li key={title}>
-            <Card className="p-5 sm:p-6">
-              <Image src={img} alt="" width={320} height={140} className="mb-4 h-28 w-full object-contain" />
-              <h3 className="text-lg font-semibold leading-snug">{title}</h3>
-              <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-1">
-                <div className="rounded-lg border border-border bg-muted/50 p-4">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground">
-                    <X className="size-3.5 text-danger" aria-hidden /> ANDERE PROGRAMME
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{others}</p>
-                </div>
-                <div className="rounded-lg border border-success/40 bg-success/5 p-4">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-success">
-                    <Check className="size-3.5" aria-hidden />
-                    <Image src="/brand/logo-full.png" alt="FallFlow" width={775} height={209} className="h-5 w-auto" />
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed">{ours}</p>
-                </div>
-              </div>
-            </Card>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
-const control = [
-  "FallFlow liest neue E-Mails, um Kundenanfragen zu erkennen. Rechnungen, Werbung und private Mails beantwortet es nicht.",
-  "Nichts wird gelöscht oder verschoben – alle E-Mails bleiben in Ihrem Postfach, wie bisher.",
-  "Antworten gehen in Ihrem Namen aus Ihrem Postfach, mit Texten, die Sie vorher sehen und jederzeit ändern können.",
-  "Sie entscheiden: FallFlow antwortet selbst – oder schlägt nur eine Antwort vor, die Sie prüfen und abschicken.",
-  "Preise nennt FallFlow nur aus Ihrer Preisliste. Fachfragen, Reklamationen und Sonderfälle gehen an Sie.",
-  "Ihre Daten liegen in Rechenzentren in der EU. Zur Auswertung der Texte nutzen wir OpenAI – Einzelheiten in der Datenschutzerklärung. Den Zugang zum Postfach trennen Sie jederzeit mit einem Klick.",
-];
-
-/** Startseite: die wichtigste Sorge („Was macht FallFlow mit meinen E-Mails?“) ehrlich beantworten – nur belegbare Aussagen. */
-export function ControlSection() {
-  return (
-    <Section title="Ihr Postfach bleibt Ihr Postfach." intro="Die wichtigste Frage zuerst: Was macht FallFlow mit Ihren E-Mails?">
-      <ul className="grid max-w-4xl gap-3 sm:grid-cols-2">
-        {control.map((t) => (
-          <li key={t} className="flex items-start gap-3 rounded-lg border border-border bg-card p-4 text-sm leading-relaxed">
-            <Check className="mt-0.5 size-4 shrink-0 text-accent" />
-            {t}
-          </li>
-        ))}
-      </ul>
     </Section>
   );
 }
@@ -528,7 +414,7 @@ export function FaqSection({ h1 = false, only }: { h1?: boolean; only?: string[]
         ))}
       </div>
       {only && (
-        <Link href="/faq" className={buttonStyles({ variant: "secondary", className: "mt-6" })}>
+        <Link href="/faq" className={buttonStyles({ variant: "ghost", className: "mt-6 border border-border bg-card" })}>
           Alle Fragen ansehen <ArrowRight className="size-4" />
         </Link>
       )}
@@ -540,12 +426,12 @@ export function FinalCta() {
   return (
     <section className="py-16 sm:py-24">
       <div className="mx-auto max-w-4xl rounded-lg bg-black px-6 py-14 text-center text-white sm:px-12">
-        <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Verwandeln Sie Ihre nächste Kundenanfrage in einen fertig vorbereiteten Auftrag.</h2>
+        <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Ihre nächste Anfrage? Beantwortet FallFlow.</h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/einrichtung" className={buttonStyles({ size: "lg", className: "bg-white text-black hover:bg-white" })}>
             Kostenlos einrichten lassen
           </Link>
-          <Link href="/demo" className={buttonStyles({ variant: "secondary", size: "lg" })}>
+          <Link href="/demo" className={buttonStyles({ variant: "ghost", size: "lg", className: "border border-white/40 text-white hover:bg-white/10" })}>
             Demo ansehen
           </Link>
         </div>
