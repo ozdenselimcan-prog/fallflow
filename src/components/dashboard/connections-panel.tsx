@@ -2,8 +2,9 @@
 import { FEATURES } from "@/lib/config/features";
 
 import { mailProvider, providerForEmail, type MailProvider } from "@/lib/integrations/mail-providers";
-import { Globe, Loader2, Lock, Mail, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Globe, Loader2, Lock, Mail, Trash2, Phone } from "lucide-react";
+import { siteConfig } from "@/lib/config/site";
+import { useEffect, useState } from "react";
 import { Badge, Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/form";
@@ -171,6 +172,7 @@ function EmailCard({ connection, canManage, microsoftAvailable, returnTo, integr
   const [detected, setDetected] = useState<MailProvider | null>(null);
   const [detectDone, setDetectDone] = useState(false);
   const [serversOpen, setServersOpen] = useState(false);
+  const [wantsMicrosoft, setWantsMicrosoft] = useState(false);
 
   // Anbieter an der Adresse erkennen und Server-Daten eintragen (eigene Domain: über den MX-Eintrag, serverseitig).
   const detect = async (email: string) => {
@@ -185,6 +187,13 @@ function EmailCard({ connection, canManage, microsoftAvailable, returnTo, integr
     if (provider && !provider.microsoft) setForm((f) => ({ ...f, imapHost: provider.imapHost, imapPort: provider.imapPort, smtpHost: provider.smtpHost, smtpPort: provider.smtpPort }));
     setServersOpen(!provider);
   };
+
+  // Anbieter schon beim Tippen erkennen (kurz nach der letzten Eingabe), nicht erst beim Verlassen des Feldes.
+  useEffect(() => {
+    if (forwarding || !/^[^s@]+@[^s@]+.[a-z]{2,}$/i.test(form.email.trim())) return;
+    const t = setTimeout(() => void detect(form.email.trim()), 700);
+    return () => clearTimeout(t);
+  }, [form.email, forwarding]);
 
   const applyPreset = (label: string) => {
     setForwarding(label === OUTLOOK_PRESET);
@@ -263,22 +272,17 @@ function EmailCard({ connection, canManage, microsoftAvailable, returnTo, integr
       ) : (
         canManage && (
           <div className="mt-4 space-y-3">
-            {microsoftAvailable && (
-              <div className="space-y-2 rounded-xl border border-border p-4">
-                <p className="text-sm font-medium">Outlook / Microsoft 365</p>
-                <p className="text-xs text-muted-foreground">Einfach mit Ihrer Outlook-Adresse und Ihrem Passwort direkt bei Microsoft anmelden – keine Server-Einstellungen nötig. Bei Firmenkonten (Microsoft 365) muss beim ersten Mal ggf. der Administrator Ihrer Firma zustimmen.</p>
-                <Button size="sm" loading={msPending} onClick={connectMicrosoft}>
-                  Mit Microsoft anmelden
-                </Button>
-              </div>
-            )}
-            {microsoftAvailable && <p className="text-sm font-medium">Andere Anbieter (Gmail, GMX, Web.de, IONOS, Strato, eigene Domain …)</p>}
-            <p className="flex items-start gap-1.5 rounded-lg bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
-              <Lock className="mt-0.5 size-3.5 shrink-0" />
-              Ihre Zugangsdaten werden verschlüsselt (AES-256) gespeichert und ausschließlich automatisiert für den Mail-Abruf und -Versand genutzt. Niemand sieht Ihr Passwort im Klartext – auch wir als Betreiber nicht. Wir als Betreiber haben keinen manuellen Zugriff auf Ihr Postfach: Niemand bei uns liest Ihre E-Mails mit – der Abruf und Versand läuft ausschließlich automatisiert über das System.
-            </p>
+            <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
+              <Phone className="mt-0.5 size-4 shrink-0 text-accent" />
+              <p className="text-sm">
+                <span className="font-medium">Lieber zusammen?</span> Rufen Sie an, dann verbinden wir Ihr Postfach gemeinsam – dauert etwa 10 Minuten:{" "}
+                <a href={`tel:${siteConfig.phone.replace(/ /g, "")}`} className="font-semibold underline underline-offset-2">
+                  {siteConfig.phone}
+                </a>
+              </p>
+            </div>
             {!forwarding && (
-              <Field label="Ihre E-Mail-Adresse" hint="Die Adresse, an die Ihre Kunden schreiben. FallFlow erkennt Ihren Anbieter und trägt die Server-Daten selbst ein.">
+              <Field label="Ihre E-Mail-Adresse" hint="Die Adresse, an die Ihre Kunden schreiben. FallFlow erkennt Ihren Anbieter und zeigt Ihnen, was Sie brauchen.">
                 <Input
                   type="email"
                   value={form.email}
@@ -288,7 +292,22 @@ function EmailCard({ connection, canManage, microsoftAvailable, returnTo, integr
                 />
               </Field>
             )}
-            {!forwarding && detected && <ProviderHelp provider={detected} microsoftAvailable={microsoftAvailable} />}
+            {/* Outlook/Microsoft: Anmeldung direkt bei Microsoft statt Passwort */}
+            {!forwarding && microsoftAvailable && (detected?.microsoft || wantsMicrosoft) && (
+              <div className="space-y-2 rounded-xl border border-border p-4">
+                <p className="text-sm font-medium">Outlook / Microsoft 365</p>
+                <p className="text-xs text-muted-foreground">Melden Sie sich einfach mit Ihrer Outlook-Adresse und Ihrem Passwort direkt bei Microsoft an – keine weiteren Angaben nötig. Bei Firmenkonten muss beim ersten Mal ggf. Ihre IT zustimmen.</p>
+                <Button size="sm" loading={msPending} onClick={connectMicrosoft}>
+                  Mit Microsoft anmelden
+                </Button>
+              </div>
+            )}
+            {!forwarding && !detectDone && microsoftAvailable && !wantsMicrosoft && (
+              <button type="button" onClick={() => setWantsMicrosoft(true)} className="text-xs font-medium text-muted-foreground underline underline-offset-2">
+                Sie nutzen Outlook oder Microsoft 365?
+              </button>
+            )}
+            {!forwarding && detected && !(detected.microsoft && microsoftAvailable) && <ProviderHelp provider={detected} microsoftAvailable={microsoftAvailable} />}
             {!forwarding && detectDone && !detected && form.email.includes("@") && (
               <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
                 Ihren Anbieter kennen wir nicht automatisch. Die Server-Daten (IMAP/SMTP) stehen in der Hilfe Ihres Anbieters oder in Ihrem bisherigen E-Mail-Programm – unten unter
@@ -308,11 +327,12 @@ function EmailCard({ connection, canManage, microsoftAvailable, returnTo, integr
                 </Field>
               </div>
             )}
-            {!(detected?.microsoft && !forwarding) && (
+            {(forwarding || (detectDone && !detected?.microsoft)) && (
               <Field label={forwarding ? "App-Passwort von Google" : detected?.id === "gmail" || detected?.id === "yahoo" ? "App-Passwort" : detected?.id === "tonline" ? "E-Mail-Passwort" : "Passwort"}>
                 <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
               </Field>
             )}
+            {(forwarding || (detectDone && !detected?.microsoft)) && (
             <details open={serversOpen} onToggle={(e) => setServersOpen((e.target as HTMLDetailsElement).open)} className="rounded-xl border border-border">
               <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium">Server-Einstellungen{detected && !forwarding ? ` (für ${detected.label} schon eingetragen)` : ""}</summary>
               <div className="space-y-3 border-t border-border p-4">
@@ -342,14 +362,18 @@ function EmailCard({ connection, canManage, microsoftAvailable, returnTo, integr
                 </div>
               </div>
             </details>
-            <Button
-              size="sm"
-              loading={pending}
-              disabled={!form.email || !form.password || !form.imapHost || !form.smtpHost || (forwarding && !form.replyTo)}
-              onClick={connect}
-            >
-              E-Mail verbinden
-            </Button>
+            )}
+            {(forwarding || (detectDone && !detected?.microsoft)) && (
+              <>
+                <Button size="sm" loading={pending} disabled={!form.email || !form.password || !form.imapHost || !form.smtpHost || (forwarding && !form.replyTo)} onClick={connect}>
+                  E-Mail verbinden
+                </Button>
+                <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+                  <Lock className="mt-0.5 size-3.5 shrink-0" />
+                  Ihr Passwort wird verschlüsselt gespeichert und nur für den automatischen Abruf und Versand genutzt. Ihre Kunden-Mails sehen wir nur, wenn Sie uns Support-Zugang geben (z. B. bei der Einrichtung durch uns) – und nur so lange.
+                </p>
+              </>
+            )}
           </div>
         )
       )}

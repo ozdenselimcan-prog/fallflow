@@ -211,11 +211,20 @@ export function SettingsBoard({ data, initialTab, integrationNotice }: Props) {
               </div>
             )}
             <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
-              Jeder Kanal wird mit den eigenen Zugangsdaten Ihres Büros verbunden. FallFlow speichert diese Zugangsdaten verschlüsselt und ausschließlich für Ihr Büro – andere Kunden sehen sie nie.
+              Verbinden Sie hier Ihr E-Mail-Postfach – ab dann beantwortet FallFlow neue Anfragen automatisch. Ihre Zugangsdaten werden verschlüsselt und nur für Ihren Betrieb gespeichert.
             </p>
             <ConnectionsPanel {...data.connections} />
             {FEATURES.whatsapp && <WhatsAppCard canEdit={data.connections.canManage} />}
-            <CalendarCard canEdit={data.connections.canManage} />
+            {data.connections.gmail?.provider === "microsoft" ? (
+              <CalendarCard canEdit={data.connections.canManage} />
+            ) : (
+              <details className="rounded-2xl border border-border bg-card">
+                <summary className="cursor-pointer px-5 py-3 text-sm font-medium">Weitere Verbindungen (Outlook-Kalender)</summary>
+                <div className="border-t border-border p-2">
+                  <CalendarCard canEdit={data.connections.canManage} />
+                </div>
+              </details>
+            )}
           </>
         )}
 
