@@ -38,14 +38,13 @@ export default async function InboxPage() {
   const connected = (k: "website" | "gmail") => channels.find((c) => c.kind === k)?.status === "connected";
   const channelState: { label: string; ok: boolean; note: string }[] = [
     ...(FEATURES.websiteChat ? [{ label: "Website-Chat", ok: connected("website"), note: connected("website") ? "verbunden" : "nicht verbunden" }] : []),
-    { label: "E-Mail", ok: connected("gmail"), note: connected("gmail") ? "verbunden" : "nicht verbunden · Demo-Modus" },
-    { label: "Telefon", ok: true, note: "manuelle Notizen" },
+    { label: "E-Mail-Postfach", ok: connected("gmail"), note: connected("gmail") ? "verbunden" : "nicht verbunden" },
   ];
 
   return (
     <>
       <LiveRefresh active everyMs={30000} />
-      <PageHeader title="Posteingang" description="E-Mails und Telefonnotizen – jede Nachricht wird automatisch dem richtigen Kunden und Fall zugeordnet." />
+      <PageHeader title="Alle Nachrichten" description="E-Mails und Telefonnotizen – jede Nachricht ist automatisch der richtigen Anfrage zugeordnet." />
 
       <ul className="mb-5 flex flex-wrap gap-2" aria-label="Kanalstatus">
         {channelState.map((c) => (

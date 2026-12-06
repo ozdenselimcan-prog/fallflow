@@ -287,7 +287,7 @@ export function SettingsBoard({ data, initialTab, integrationNotice }: Props) {
             {data.billing.referral && <ReferralCard referral={data.billing.referral} canEdit={data.connections.canManage} />}
             {data.connections.canManage && (
               <Card>
-                <CardHeader title="Ihre Daten" description="Alle Fälle mit Fallakte, Nachrichten und Dokumenten, alle Termine und Ihre Vorlagen als ZIP-Datei – z. B. zur Sicherung oder vor einer Kündigung." />
+                <CardHeader title="Ihre Daten" description="Alle Anfragen mit Angaben, Nachrichten und Dokumenten, alle Termine und Ihre Vorlagen als ZIP-Datei – z. B. zur Sicherung oder vor einer Kündigung." />
                 <div className="p-5">
                   <a href="/api/export" download className={buttonStyles({ variant: "secondary" })}>
                     <Download className="size-4" /> Alle Daten exportieren

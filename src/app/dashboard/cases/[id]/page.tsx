@@ -32,7 +32,7 @@ import { currentUploadLink, SKIPPED_ATTACHMENTS_KEY } from "@/lib/intake/case-op
 import { buildChecklist, documentRequirements, readinessOf } from "@/lib/intake/checklist";
 import { formatDateTime, timeAgo } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Fallakte" };
+export const metadata: Metadata = { title: "Anfrage" };
 
 const KNOWN_KEYS = new Set([...FIELD_GROUPS.flatMap((g) => g.fields.map((f) => f.key)), "appointmentWish"]);
 const SOURCE_LABELS = { widget: "Website-Chat", email: "E-Mail", phone: "Telefon", whatsapp: "WhatsApp", manual: "Manuell angelegt", demo: "Demo" } as const;

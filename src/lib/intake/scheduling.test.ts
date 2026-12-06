@@ -20,7 +20,10 @@ function nextWeekday(from: Date, targetDow: number, minDaysAhead: number) {
 }
 
 // Donnerstag (4), mindestens 30 Tage voraus – weit genug weg von der 2h-Mindestvorlaufzeit und von DST-Umstellungen.
-const REF = nextWeekday(new Date(), 4, 30);
+// Auf 12 Uhr UTC setzen: sonst liegt der Tag kurz vor Mitternacht in Berlin schon einen Tag weiter als in UTC.
+const NOON = new Date();
+NOON.setUTCHours(12, 0, 0, 0);
+const REF = nextWeekday(NOON, 4, 30);
 const REF_YMD = berlinYmd(REF);
 
 describe("parseAvailability", () => {

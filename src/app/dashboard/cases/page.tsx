@@ -47,9 +47,11 @@ export default async function CasesPage({ searchParams }: PageProps<"/dashboard/
   return (
     <>
       <LiveRefresh active everyMs={30000} />
-      <PageHeader title="Fälle" description={`${cases.length} ${cases.length === 1 ? "Fall" : "Fälle"}${hasFilters ? " (gefiltert)" : ""}`} />
+      <PageHeader title="Alle Anfragen" description={`${cases.length} ${cases.length === 1 ? "Anfrage" : "Anfragen"}${hasFilters ? " (gefiltert)" : ""}`} />
 
-      <form method="get" className="mb-5 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-6">
+      <details open={hasFilters} className="mb-5 rounded-2xl border border-border bg-card">
+      <summary className="cursor-pointer px-4 py-3 text-sm font-medium">Suchen & filtern</summary>
+      <form method="get" className="grid gap-3 border-t border-border p-4 sm:grid-cols-2 lg:grid-cols-6">
         <div className="relative sm:col-span-2">
           <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" />
           <Input name="q" defaultValue={filters.q} placeholder="Name, E-Mail, PLZ suchen …" className="pl-9" aria-label="Suche" />
@@ -96,8 +98,9 @@ export default async function CasesPage({ searchParams }: PageProps<"/dashboard/
           <Button type="submit">Filtern</Button>
         </div>
       </form>
+      </details>
 
-      <CaseTable cases={cases} meta={meta} emptyDescription={hasFilters ? "Keine Fälle passen zu den Filtern." : undefined} />
+      <CaseTable cases={cases} meta={meta} emptyDescription={hasFilters ? "Keine Anfragen passen zu den Filtern." : undefined} />
     </>
   );
 }

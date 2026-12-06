@@ -131,22 +131,22 @@ export const TONE_LABELS = { professional: "Professionell", friendly: "Freundlic
 
 export const STATUS_LABELS: Record<CaseStatus, string> = {
   NEW: "Neu",
-  QUALIFYING: "KI fragt nach",
+  QUALIFYING: "FallFlow fragt nach",
   WAITING_FOR_CUSTOMER: "Wartet auf Kunde",
-  NEEDS_REPLY: "Antwort durch Büro nötig",
-  COMPLETE: "Angaben vollständig",
+  NEEDS_REPLY: "Ihre Antwort nötig",
+  COMPLETE: "Alle Angaben da",
   READY_FOR_REVIEW: "Bereit zur Prüfung",
-  CONVERTED: "Übernommen",
+  CONVERTED: "Erledigt",
 };
 
 export const STATUS_HINTS: Record<CaseStatus, string> = {
   NEW: "Anfrage eingegangen, noch nicht ausgewertet.",
-  QUALIFYING: "Die KI sammelt gerade die fehlenden Informationen.",
+  QUALIFYING: "FallFlow fragt beim Kunden die fehlenden Angaben nach.",
   WAITING_FOR_CUSTOMER: "Es fehlen Angaben oder Dokumente vom Kunden.",
-  NEEDS_REPLY: "Kunde hat eine Frage, wünscht persönlichen Kontakt oder die Leistung ist unklar – die KI antwortet nicht automatisch.",
-  COMPLETE: "Alle Pflichtangaben liegen vor, Dokumente fehlen noch oder wurden erst angefordert.",
-  READY_FOR_REVIEW: "Fallakte vorbereitet – bereit zur Übernahme durch den Berater.",
-  CONVERTED: "Vom Berater übernommen.",
+  NEEDS_REPLY: "Der Kunde hat eine Frage oder möchte persönlich von Ihnen hören – FallFlow antwortet hier bewusst nicht selbst.",
+  COMPLETE: "Alle wichtigen Angaben sind da, Unterlagen kommen eventuell noch.",
+  READY_FOR_REVIEW: "Alles da – bitte prüfen und den Auftrag übernehmen.",
+  CONVERTED: "Von Ihnen übernommen – erledigt.",
 };
 
 export const DOCUMENT_LABELS: Record<DocumentKind, string> = {

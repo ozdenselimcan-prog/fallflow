@@ -129,7 +129,7 @@ export function CommunicationPanel({ caseId, messages, canWrite, hasEmail, whats
     if (!res) return;
     setText("");
     setSubject("");
-    if (mode === "phone_note") setInfo(res.added?.length ? "Notiz gespeichert. Erkannte Angaben wurden in die Fallakte übernommen." : "Notiz gespeichert.");
+    if (mode === "phone_note") setInfo(res.added?.length ? "Notiz gespeichert. Erkannte Angaben wurden in die Anfrage übernommen." : "Notiz gespeichert.");
     else setInfo(res.delivered ? (language && translate ? `Nachricht auf ${language} übersetzt gesendet.` : "Nachricht gesendet.") : `Nachricht gespeichert, aber nicht versendet. ${res.reason ?? ""}`);
   }
 

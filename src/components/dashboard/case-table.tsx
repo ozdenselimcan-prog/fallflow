@@ -5,20 +5,14 @@ import { buildingLabel } from "@/lib/cases/fields";
 import type { CaseRecord } from "@/lib/data/types";
 import type { CaseMeta } from "@/lib/intake/meta";
 import { formatDate, timeAgo } from "@/lib/utils";
-import { Completeness, ReadinessBadge, StatusBadge } from "./badges";
+import { Completeness, StatusBadge } from "./badges";
 
 /** Solange kein Name bekannt ist (z. B. bei E-Mail-Anfragen ohne erkannten Absendernamen), die
  * E-Mail-Adresse statt "Unbekannt" anzeigen – besser als Platzhalter. */
 const displayName = (c: Pick<CaseRecord, "customerName" | "fields">) => (c.customerName && c.customerName !== "Unbekannt" ? c.customerName : c.fields.email || c.customerName);
 
-const SOURCE_LABELS: Record<CaseRecord["source"], string> = {
-  widget: "Website",
-  email: "E-Mail",
-  phone: "Telefon",
-  whatsapp: "WhatsApp",
-  manual: "Manuell",
-  demo: "Demo",
-};
+/** Nur solange FallFlow noch Angaben sammelt, ist ein Prozentwert sinnvoll – danach zählt der Stand. */
+const IN_PROGRESS = new Set<CaseRecord["status"]>(["NEW", "QUALIFYING", "WAITING_FOR_CUSTOMER"]);
 
 /** Zeigt die fehlenden Angaben zum Anklicken – ohne dass man erst den Fall öffnen muss. */
 function MissingCell({ meta }: { meta?: CaseMeta }) {
@@ -45,7 +39,7 @@ function MissingCell({ meta }: { meta?: CaseMeta }) {
 /** Desktop: Tabelle, Mobile: Karten. */
 export function CaseTable({ cases, meta = {}, emptyDescription }: { cases: CaseRecord[]; meta?: Record<string, CaseMeta>; emptyDescription?: string }) {
   if (cases.length === 0) {
-    return <EmptyState title="Noch keine Fälle." description={emptyDescription ?? "Sobald eine neue Anfrage eingeht, erscheint sie hier."} />;
+    return <EmptyState title="Noch keine Anfragen." description={emptyDescription ?? "Sobald eine neue Anfrage eingeht, erscheint sie hier."} />;
   }
   return (
     <>
@@ -53,7 +47,7 @@ export function CaseTable({ cases, meta = {}, emptyDescription }: { cases: CaseR
         <table className="w-full text-sm">
           <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
-              {["Kunde", "Anliegen", "Vollständigkeit", "Fehlt noch", "Status", "Quelle", "Aktivität"].map((h) => (
+              {["Kunde", "Anliegen", "Angaben", "Fehlt noch", "Stand", "Zuletzt"].map((h) => (
                 <th key={h} scope="col" className="px-4 py-3 font-medium">
                   {h}
                 </th>
@@ -71,12 +65,7 @@ export function CaseTable({ cases, meta = {}, emptyDescription }: { cases: CaseR
                 </td>
                 <td className="px-4 py-3">{c.service || "–"}</td>
                 <td className="px-4 py-3">
-                  <Completeness value={meta[c.id]?.percent ?? c.completeness} />
-                  {meta[c.id] && (
-                    <div className="mt-1">
-                      <ReadinessBadge readiness={meta[c.id].readiness} />
-                    </div>
-                  )}
+                  {IN_PROGRESS.has(c.status) ? <Completeness value={meta[c.id]?.percent ?? c.completeness} /> : <span className="text-muted-foreground">komplett</span>}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
                   <MissingCell meta={meta[c.id]} />
@@ -84,7 +73,6 @@ export function CaseTable({ cases, meta = {}, emptyDescription }: { cases: CaseR
                 <td className="px-4 py-3">
                   <StatusBadge status={c.status} />
                 </td>
-                <td className="px-4 py-3 text-muted-foreground">{SOURCE_LABELS[c.source]}</td>
                 <td className="px-4 py-3 whitespace-nowrap text-muted-foreground" suppressHydrationWarning>{timeAgo(c.updatedAt)}</td>
               </tr>
             ))}
@@ -104,7 +92,7 @@ export function CaseTable({ cases, meta = {}, emptyDescription }: { cases: CaseR
                 {c.service || "–"} · {buildingLabel(c.fields)}
               </p>
               <div className="mt-3 flex items-center justify-between">
-                <Completeness value={meta[c.id]?.percent ?? c.completeness} />
+                {IN_PROGRESS.has(c.status) ? <Completeness value={meta[c.id]?.percent ?? c.completeness} /> : <span />}
                 <span className="text-xs text-muted-foreground">{formatDate(c.createdAt)}</span>
               </div>
             </Link>

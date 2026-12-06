@@ -34,7 +34,7 @@ function AssessmentTab({ caseId, events, canWrite }: { caseId: string; events: C
   return (
     <div>
       <div className="mb-3 flex items-start justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Vorbereitungshilfe für den Berater – unverbindlich, ersetzt keine fachliche Prüfung.</p>
+        <p className="text-sm text-muted-foreground">Vorbereitungshilfe für Sie – unverbindlich, ersetzt keine fachliche Prüfung.</p>
         {canWrite && (
           <Button variant="secondary" size="sm" loading={pending} onClick={() => run(() => apiFetch("POST", `/api/cases/${caseId}/preliminary-assessment`, {}))}>
             <Sparkles className="size-3.5" /> {latest ? "Neu erstellen" : "Erstellen"}

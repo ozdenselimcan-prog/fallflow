@@ -55,7 +55,7 @@ export function CaseEditor({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Fallakte</h2>
+        <h2 className="text-lg font-semibold">Angaben zur Anfrage</h2>
         {canWrite &&
           (editing ? (
             <div className="flex gap-2">

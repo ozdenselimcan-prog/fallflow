@@ -1,49 +1,70 @@
-import { FEATURES } from "@/lib/config/features";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, FileWarning, MessageSquareMore } from "lucide-react";
-import { Completeness, StatusBadge } from "@/components/dashboard/badges";
+import { ArrowRight, ListChecks, MessageSquareMore } from "lucide-react";
+import { StatusBadge } from "@/components/dashboard/badges";
 import { CaseTable } from "@/components/dashboard/case-table";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
-import { buttonStyles } from "@/components/ui/button";
-import { Card, CardHeader, PageHeader } from "@/components/ui/card";
+import { Card, PageHeader } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth/session";
-import { DOCUMENT_LABELS, STATUS_HINTS, STATUS_LABELS } from "@/lib/cases/fields";
+import { attentionOf } from "@/lib/cases/attention";
+import { STATUS_LABELS } from "@/lib/cases/fields";
 import { getStore } from "@/lib/data";
 import { CASE_STATUSES, type CaseRecord, type CaseStatus } from "@/lib/data/types";
 import { buildCaseMeta } from "@/lib/intake/meta";
-import { cn, timeAgo } from "@/lib/utils";
+import { timeAgo } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Anfragen" };
 
-const FILTERS = { documents: "Warten auf Dokumente" } as const;
+const nameOf = (c: CaseRecord) => (c.customerName && c.customerName !== "Unbekannt" ? c.customerName : (c.fields.email ?? c.customerName));
 
-function Panel({ title, description, empty, children, count }: { title: string; description: string; empty: string; children: React.ReactNode; count: number }) {
+function Row({ c, note, tone }: { c: CaseRecord; note: string; tone?: "warning" | "success" }) {
   return (
-    <Card>
-      <CardHeader title={title} description={description} action={<span className="text-2xl font-semibold tabular-nums">{count}</span>} />
-      <div className="px-5 py-3">{count === 0 ? <p className="py-3 text-sm text-muted-foreground">{empty}</p> : <ul className="divide-y divide-border">{children}</ul>}</div>
-    </Card>
+    <li>
+      <Link href={`/dashboard/cases/${c.id}`} className="flex items-center gap-3 px-5 py-4 hover:bg-background/70">
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-x-2 font-medium">
+            {nameOf(c)}
+            <span className="text-sm font-normal text-muted-foreground">{c.service || ""}</span>
+          </p>
+          <p className={tone === "warning" ? "mt-0.5 text-sm text-warning" : tone === "success" ? "mt-0.5 text-sm text-success" : "mt-0.5 text-sm text-muted-foreground"}>{note}</p>
+        </div>
+        <span className="hidden shrink-0 text-xs text-muted-foreground sm:block" suppressHydrationWarning>
+          {timeAgo(c.updatedAt)}
+        </span>
+        <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
+    </li>
   );
 }
 
-const CaseLink = ({ c }: { c: CaseRecord }) => (
-  <Link href={`/dashboard/cases/${c.id}`} className="font-medium hover:text-accent hover:underline">
-    {c.customerName && c.customerName !== "Unbekannt" ? c.customerName : (c.fields.email ?? c.customerName)}
-  </Link>
-);
+function Group({ title, hint, empty, children, count }: { title: string; hint: string; empty: string; children: React.ReactNode; count: number }) {
+  return (
+    <section>
+      <h2 className="text-lg font-semibold">
+        {title} <span className="text-muted-foreground tabular-nums">({count})</span>
+      </h2>
+      <p className="mb-3 text-sm text-muted-foreground">{hint}</p>
+      {count === 0 ? (
+        <Card className="px-5 py-5 text-sm text-muted-foreground">{empty}</Card>
+      ) : (
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">{children}</ul>
+      )}
+    </section>
+  );
+}
 
-/** Anfragen: alles, woran die KI gerade arbeitet – aktive Gespräche, neue Anfragen, fehlende Informationen, angeforderte Dokumente. */
+/**
+ * Anfragen: EINE Liste statt Anfragen/Posteingang/Fälle. Oben, was der Betrieb tun muss; darunter, worum sich FallFlow
+ * gerade kümmert; Erledigtes zugeklappt. Mit ?status=… gefiltert (Links aus dem Dashboard).
+ */
 export default async function IntakePage({ searchParams }: PageProps<"/dashboard/intake">) {
   const raw = await searchParams;
   const statusParam = typeof raw.status === "string" ? raw.status : "";
-  const filterParam = typeof raw.filter === "string" ? raw.filter : "";
   const status = (CASE_STATUSES as readonly string[]).includes(statusParam) ? (statusParam as CaseStatus) : null;
-  const filter = filterParam in FILTERS ? (filterParam as keyof typeof FILTERS) : null;
 
   const session = await requireSession();
   const store = await getStore(session);
-  const [cases, documents, questions, company, templateDocs, templates, serviceMessages] = await Promise.all([
+  const [cases, documents, questions, company, templateDocs, templates, serviceMessages, appointments] = await Promise.all([
     store.listCases({ sort: "newest" }),
     store.listDocuments(),
     store.listQuestions(),
@@ -51,146 +72,88 @@ export default async function IntakePage({ searchParams }: PageProps<"/dashboard
     store.listTemplateDocuments(),
     store.listDocumentTemplates(),
     store.listServiceMessages(),
+    store.listAppointments(),
   ]);
   const meta = buildCaseMeta(cases, questions, documents, { energyCertificate: company.foerderEnergyCertificate, floorplan: company.foerderFloorplan, profiled: Boolean(company.businessProfile?.industry) }, templateDocs, templates, serviceMessages);
-  const nameOf = new Map(cases.map((c) => [c.id, c]));
-
-  const counts = Object.fromEntries(CASE_STATUSES.map((s) => [s, cases.filter((c) => c.status === s).length])) as Record<CaseStatus, number>;
   const byActivity = (list: CaseRecord[]) => [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const now = new Date().toISOString();
+  const proposedFor = new Set(appointments.filter((a) => a.status === "proposed" && a.startsAt >= now).map((a) => a.caseId));
 
-  const openDocCases = new Set(documents.filter((d) => d.status === "requested" && nameOf.get(d.caseId)?.status !== "CONVERTED").map((d) => d.caseId));
+  const todo = byActivity(cases.filter((c) => c.status === "NEEDS_REPLY" || c.status === "READY_FOR_REVIEW" || c.status === "COMPLETE" || proposedFor.has(c.id)));
+  const running = byActivity(cases.filter((c) => ["NEW", "QUALIFYING", "WAITING_FOR_CUSTOMER"].includes(c.status) && !proposedFor.has(c.id)));
+  const done = byActivity(cases.filter((c) => c.status === "CONVERTED"));
 
-  let filtered: CaseRecord[] | null = null;
-  if (status) filtered = cases.filter((c) => c.status === status);
-  else if (filter === "documents") filtered = cases.filter((c) => openDocCases.has(c.id));
-
-  const fresh = byActivity(cases.filter((c) => c.status === "NEW"));
-  const qualifying = byActivity(cases.filter((c) => c.status === "QUALIFYING"));
-  const missing = byActivity(cases.filter((c) => c.status === "WAITING_FOR_CUSTOMER" || (c.status === "QUALIFYING" && (meta[c.id]?.missing.length ?? 0) > 0)));
-  const requestedDocs = documents.filter((d) => d.status === "requested" && nameOf.get(d.caseId) && nameOf.get(d.caseId)!.status !== "CONVERTED");
-  const finished = byActivity(cases.filter((c) => ["COMPLETE", "READY_FOR_REVIEW", "CONVERTED"].includes(c.status)));
-  const testUrl = `/widget/${session.companyId}`;
+  const todoNote = (c: CaseRecord) => {
+    if (c.status === "NEEDS_REPLY") return attentionOf(c.fields) ? `Ihre Antwort nötig: ${attentionOf(c.fields)}` : "Ihre Antwort nötig – der Kunde möchte von Ihnen persönlich hören.";
+    if (proposedFor.has(c.id)) return "Terminvorschlag wartet auf Ihre Bestätigung.";
+    return "Alle Angaben da – bitte prüfen und übernehmen.";
+  };
+  const runningNote = (c: CaseRecord) => {
+    const missing = meta[c.id]?.missing ?? [];
+    if (c.status === "NEW") return "Gerade eingegangen – FallFlow wertet die Anfrage aus.";
+    return missing.length ? `Fehlt noch: ${missing.join(", ")}` : "FallFlow fragt beim Kunden nach.";
+  };
 
   return (
     <>
-      <LiveRefresh active={counts.NEW + counts.QUALIFYING > 0} everyMs={15000} />
-      <PageHeader
-        title="Anfragen"
-        description="Hier sehen Sie, woran die KI gerade arbeitet: Sie erkennt Angaben, fordert Fehlendes beim Kunden an und bereitet den Fall vor."
-        action={
-          FEATURES.websiteChat ? (
-            <a href={testUrl} target="_blank" rel="noreferrer" className={buttonStyles({ variant: "secondary" })}>
-              <ExternalLink className="size-4" /> Website-Chat testen
-            </a>
-          ) : undefined
-        }
-      />
+      <LiveRefresh active={running.some((c) => c.status === "NEW" || c.status === "QUALIFYING")} everyMs={15000} />
+      <PageHeader title="Anfragen" description="Alle Kundenanfragen an einem Ort – oben steht, was Sie tun müssen." />
 
-      <nav aria-label="Status" className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-7">
-        {CASE_STATUSES.map((s) => (
-          <Link
-            key={s}
-            href={status === s ? "/dashboard/intake" : `/dashboard/intake?status=${s}`}
-            aria-current={status === s ? "true" : undefined}
-            title={STATUS_HINTS[s]}
-            className={cn("rounded-xl border bg-card px-3 py-2.5 transition-colors hover:border-accent/50", status === s ? "border-accent ring-1 ring-accent" : "border-border")}
-          >
-            <p className="text-2xl font-semibold tabular-nums">{counts[s]}</p>
-            <p className="text-xs text-muted-foreground">{STATUS_LABELS[s]}</p>
-          </Link>
-        ))}
-      </nav>
-
-      {filtered ? (
+      {status ? (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{status ? STATUS_LABELS[status] : FILTERS[filter!]}</h2>
+            <h2 className="text-lg font-semibold">{STATUS_LABELS[status]}</h2>
             <Link href="/dashboard/intake" className="text-sm font-medium text-accent hover:underline">
-              Filter zurücksetzen
+              Alle Anfragen zeigen
             </Link>
           </div>
-          <CaseTable cases={byActivity(filtered)} meta={meta} emptyDescription="Keine Vorgänge in dieser Ansicht." />
+          <CaseTable cases={byActivity(cases.filter((c) => c.status === status))} meta={meta} emptyDescription="Keine Anfragen in dieser Ansicht." />
         </section>
+      ) : cases.length === 0 ? (
+        <Card className="px-5 py-8 text-center">
+          <p className="font-semibold">Noch keine Anfragen.</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Sobald ein Kunde Ihnen schreibt, erscheint die Anfrage hier – mit allem, was FallFlow schon herausgefunden hat.</p>
+        </Card>
       ) : (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Panel title="Neue Anfragen" description="Eingegangen, noch nicht ausgewertet" count={fresh.length} empty="Keine neuen Anfragen.">
-              {fresh.slice(0, 5).map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                  <div className="min-w-0">
-                    <CaseLink c={c} />
-                    <p className="truncate text-xs text-muted-foreground">{c.fields.description || c.service || "–"}</p>
-                  </div>
-                  <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(c.createdAt)}</span>
-                </li>
-              ))}
-            </Panel>
-
-            <Panel title="Aktive Gespräche" description="Die KI sammelt gerade Informationen" count={qualifying.length} empty="Aktuell läuft kein Gespräch.">
-              {qualifying.slice(0, 5).map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                  <div className="min-w-0">
-                    <CaseLink c={c} />
-                    <p className="text-xs text-muted-foreground">aktiv {timeAgo(c.updatedAt)}</p>
-                  </div>
-                  <Completeness value={meta[c.id]?.percent ?? c.completeness} />
-                </li>
-              ))}
-            </Panel>
-
-            <Panel title="Fehlende Informationen" description="Was noch vom Kunden kommen muss" count={missing.length} empty="Nichts fehlt – alle Vorgänge sind vollständig.">
-              {missing.slice(0, 5).map((c) => (
-                <li key={c.id} className="py-3 text-sm">
-                  <div className="flex items-center justify-between gap-3">
-                    <CaseLink c={c} />
-                    <StatusBadge status={c.status} />
-                  </div>
-                  <p className="mt-0.5 flex items-start gap-1.5 text-xs text-muted-foreground">
-                    <MessageSquareMore className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                    {meta[c.id]?.missing.join(", ") || "–"}
-                  </p>
-                </li>
-              ))}
-            </Panel>
-
-            <Panel title="Automatisch angeforderte Dokumente" description="Vom Kunden noch nicht geschickt" count={requestedDocs.length} empty="Keine offenen Dokumentenanforderungen.">
-              {requestedDocs.slice(0, 5).map((d) => {
-                const c = nameOf.get(d.caseId)!;
-                return (
-                  <li key={d.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                    <div className="min-w-0">
-                      <CaseLink c={c} />
-                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <FileWarning className="size-3.5" aria-hidden /> {DOCUMENT_LABELS[d.kind]} angefordert {timeAgo(d.requestedAt)}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </Panel>
-          </div>
-
-          <Panel title="Fertig vorbereitet" description="Fallakte vorbereitet – bereit für Sie" count={finished.length} empty="Noch keine fertig vorbereiteten Anfragen.">
-            {finished.slice(0, 6).map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                <div className="min-w-0">
-                  <CaseLink c={c} />
-                  <p className="text-xs text-muted-foreground">
-                    {c.service || "–"} · {timeAgo(c.updatedAt)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Completeness value={meta[c.id]?.percent ?? c.completeness} />
-                  <StatusBadge status={c.status} />
-                </div>
-              </li>
+        <div className="space-y-8">
+          <Group title="Für Sie zu tun" hint="Hier sind Sie gefragt." empty="Gerade nichts – FallFlow kümmert sich um alles Weitere." count={todo.length}>
+            {todo.map((c) => (
+              <Row key={c.id} c={c} note={todoNote(c)} tone={c.status === "NEEDS_REPLY" ? "warning" : "success"} />
             ))}
-          </Panel>
+          </Group>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold">Alle Vorgänge</h2>
-            <CaseTable cases={byActivity(cases)} meta={meta} />
-          </section>
+          <Group title="FallFlow kümmert sich" hint="Hier müssen Sie nichts tun – FallFlow fragt nach und erinnert den Kunden." empty="Gerade läuft nichts." count={running.length}>
+            {running.map((c) => (
+              <Row key={c.id} c={c} note={runningNote(c)} />
+            ))}
+          </Group>
+
+          {done.length > 0 && (
+            <details className="rounded-2xl border border-border bg-card">
+              <summary className="cursor-pointer px-5 py-3 font-semibold">
+                Erledigt <span className="font-normal text-muted-foreground">({done.length})</span>
+              </summary>
+              <ul className="divide-y divide-border border-t border-border">
+                {done.map((c) => (
+                  <li key={c.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                    <Link href={`/dashboard/cases/${c.id}`} className="font-medium hover:underline">
+                      {nameOf(c)}
+                    </Link>
+                    <StatusBadge status={c.status} />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <Link href="/dashboard/cases" className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground">
+              <ListChecks className="size-4" /> Liste mit Suche & Filtern
+            </Link>
+            <Link href="/dashboard/inbox" className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground">
+              <MessageSquareMore className="size-4" /> Alle Nachrichten
+            </Link>
+          </div>
         </div>
       )}
     </>

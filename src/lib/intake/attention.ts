@@ -17,7 +17,7 @@ export function buildAttention(input: { cases: CaseRecord[]; documents: CaseDocu
 
   // Zuerst, was nur das Büro erledigen kann: Kunden, die auf eine persönliche Antwort warten.
   const needsReply = cases.filter((c) => c.status === "NEEDS_REPLY").length;
-  if (needsReply) items.push({ id: "reply", tone: "warning", text: `${needsReply} ${plural(needsReply, "Kunde wartet", "Kunden warten")} auf Ihre Antwort`, href: "/dashboard/inbox" });
+  if (needsReply) items.push({ id: "reply", tone: "warning", text: `${needsReply} ${plural(needsReply, "Kunde wartet", "Kunden warten")} auf Ihre Antwort`, href: "/dashboard/intake" });
 
   const fresh = cases.filter((c) => c.status === "NEW").length;
   if (fresh) items.push({ id: "new", tone: "accent", text: `${fresh} ${plural(fresh, "neue Anfrage muss", "neue Anfragen müssen")} geprüft werden`, href: "/dashboard/intake?status=NEW" });
@@ -37,8 +37,8 @@ export function buildAttention(input: { cases: CaseRecord[]; documents: CaseDocu
     items.push({
       id: "ready",
       tone: "success",
-      text: `${ready} ${plural(ready, "Fall ist", "Fälle sind")} vollständig und bereit zur Bearbeitung`,
-      href: "/dashboard/cases?status=READY_FOR_REVIEW",
+      text: `${ready} ${plural(ready, "Anfrage ist", "Anfragen sind")} vollständig – bitte prüfen`,
+      href: "/dashboard/intake",
     });
   }
 

@@ -86,7 +86,7 @@ export function InboxBoard({ threads, canWrite }: { threads: InboxThread[]; canW
         >
           Alle ({enriched.length})
         </button>
-        {MESSAGE_CHANNELS.filter((ch) => ch !== "website" || counts[ch] > 0).map((ch) => (
+        {MESSAGE_CHANNELS.filter((ch) => (ch !== "website" && ch !== "whatsapp") || counts[ch] > 0).map((ch) => (
           <button
             key={ch}
             type="button"
@@ -145,7 +145,7 @@ export function InboxBoard({ threads, canWrite }: { threads: InboxThread[]; canW
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold">{displayName(selected)}</h2>
                 <Link href={`/dashboard/cases/${selected.caseId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
-                  Fallakte öffnen <ExternalLink className="size-3.5" aria-hidden />
+                  Anfrage öffnen <ExternalLink className="size-3.5" aria-hidden />
                 </Link>
               </div>
               {selected.attention && (

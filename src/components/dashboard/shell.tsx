@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CalendarDays, FolderOpen, Globe, Inbox, LayoutDashboard, LogOut, Menu, Settings, Sparkles, Users, Workflow, X } from "lucide-react";
+import { Bell, CalendarDays, Globe, Inbox, LayoutDashboard, LogOut, Menu, Settings, Sparkles, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -18,17 +18,13 @@ interface NavItem {
 
 /** Kern: von der Anfrage zum fertigen Fall. Alles Weitere ist Konfiguration und bewusst zweitrangig. */
 const core: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/dashboard/intake", label: "Anfragen", icon: Workflow },
-  { href: "/dashboard/inbox", label: "Posteingang", icon: Inbox },
-  { href: "/dashboard/cases", label: "Fälle", icon: FolderOpen },
+  { href: "/dashboard", label: "Start", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard/intake", label: "Anfragen", icon: Inbox, prefix: "/dashboard/intake" },
   { href: "/dashboard/calendar", label: "Termine", icon: CalendarDays },
 ];
 const MOBILE_NAV: (NavItem & { short: string })[] = [
-  { href: "/dashboard", label: "Dashboard", short: "Start", icon: LayoutDashboard, exact: true },
-  { href: "/dashboard/intake", label: "Anfragen", short: "Anfragen", icon: Workflow },
-  { href: "/dashboard/inbox", label: "Posteingang", short: "Posteingang", icon: Inbox },
-  { href: "/dashboard/cases", label: "Fälle", short: "Fälle", icon: FolderOpen },
+  { href: "/dashboard", label: "Start", short: "Start", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard/intake", label: "Anfragen", short: "Anfragen", icon: Inbox },
   { href: "/dashboard/calendar", label: "Termine", short: "Termine", icon: CalendarDays },
 ];
 
@@ -55,7 +51,9 @@ export function DashboardShell({ companyName, userName, userEmail, openRequests,
   const [open, setOpen] = useState(false);
 
 
-  const isActive = (item: NavItem) => (item.exact ? pathname === item.href : pathname.startsWith(item.prefix ?? item.href));
+  // „Anfragen“ bleibt auch in einer einzelnen Anfrage (/dashboard/cases/…) und bei „Alle Nachrichten“ markiert.
+  const isActive = (item: NavItem) =>
+    item.exact ? pathname === item.href : pathname.startsWith(item.prefix ?? item.href) || (item.href === "/dashboard/intake" && /^\/dashboard\/(cases|inbox)/.test(pathname));
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -81,7 +79,7 @@ export function DashboardShell({ companyName, userName, userEmail, openRequests,
                 >
                   <item.icon className="size-4.5" />
                   {item.label}
-                  {item.href === "/dashboard/inbox" && attentionCount > 0 && (
+                  {item.href === "/dashboard/intake" && attentionCount > 0 && (
                     <span className="ml-auto rounded-full bg-warning px-2 py-0.5 text-xs font-semibold text-white" aria-label={`${attentionCount} benötigen Aufmerksamkeit`}>
                       {attentionCount}
                     </span>
@@ -137,7 +135,7 @@ export function DashboardShell({ companyName, userName, userEmail, openRequests,
             <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={cn("relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium", active ? "text-foreground" : "text-muted-foreground")}>
               <item.icon className={cn("size-5", active && "stroke-[2.4]")} aria-hidden />
               {item.short}
-              {item.href === "/dashboard/inbox" && attentionCount > 0 && (
+              {item.href === "/dashboard/intake" && attentionCount > 0 && (
                 <span className="absolute right-[22%] top-1.5 min-w-4 rounded-full bg-warning px-1 text-center text-[10px] font-semibold leading-4 text-white">{attentionCount}</span>
               )}
             </Link>
