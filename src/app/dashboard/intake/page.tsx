@@ -84,7 +84,10 @@ export default async function IntakePage({ searchParams }: PageProps<"/dashboard
   const done = byActivity(cases.filter((c) => c.status === "CONVERTED"));
 
   const todoNote = (c: CaseRecord) => {
-    if (c.status === "NEEDS_REPLY") return attentionOf(c.fields) ? `Ihre Antwort nötig: ${attentionOf(c.fields)}` : "Ihre Antwort nötig – der Kunde möchte von Ihnen persönlich hören.";
+    if (c.status === "NEEDS_REPLY") {
+      const why = attentionOf(c.fields).replace(/^Frage des Kunden:\s*/, "");
+      return why ? `Ihre Antwort nötig – ${why}${/[?.!]$/.test(why) ? "" : "?"}` : "Ihre Antwort nötig – der Kunde möchte von Ihnen persönlich hören.";
+    }
     if (proposedFor.has(c.id)) return "Terminvorschlag wartet auf Ihre Bestätigung.";
     return "Alle Angaben da – bitte prüfen und übernehmen.";
   };
