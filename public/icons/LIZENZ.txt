@@ -1,0 +1,2 @@
+Die Bilder in diesem Ordner stammen aus „Fluent Emoji“ von Microsoft (https://github.com/microsoft/fluentui-emoji).
+Lizenz: MIT License, Copyright (c) Microsoft Corporation.

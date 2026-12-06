@@ -14,7 +14,6 @@ import {
   Inbox,
   Languages,
   Mail,
-  MessageCircle,
   MessageCircleQuestion,
   Phone,
   Repeat,
@@ -103,23 +102,21 @@ export function MailFlowSection({ h1 = false }: { h1?: boolean } = {}) {
 }
 
 const simpleSteps = [
-  { icon: ClipboardCheck, title: "Ein paar Fragen beantworten", text: "In 5 Minuten erzählen Sie uns, was Ihr Betrieb macht. Wir richten alles ein – Leistungen, Rückfragen an Kunden, Texte – und prüfen es persönlich." },
-  { icon: Mail, title: "Postfach verbinden", text: "Sie bekommen Ihren fertigen Zugang per E-Mail und verbinden Ihr Postfach – gern gemeinsam mit uns am Telefon." },
-  { icon: MessageCircle, title: "Anfragen laufen von selbst", text: "Jeder Kunde bekommt in Minuten eine Antwort, fehlende Angaben und Fotos fordert FallFlow selbst an. Sie bekommen den fertigen Auftrag, Notfälle sofort aufs Handy." },
+  { img: "/icons/memo.png", title: "Ein paar Fragen beantworten", text: "In 5 Minuten erzählen Sie uns, was Ihr Betrieb macht. Wir richten alles ein – Leistungen, Rückfragen an Kunden, Texte – und prüfen es persönlich." },
+  { img: "/icons/e-mail.png", title: "Postfach verbinden", text: "Sie bekommen Ihren fertigen Zugang per E-Mail und verbinden Ihr Postfach – gern gemeinsam mit uns am Telefon." },
+  { img: "/icons/rocket.png", title: "Anfragen laufen von selbst", text: "Jeder Kunde bekommt in Minuten eine Antwort, fehlende Angaben und Fotos fordert FallFlow selbst an. Sie bekommen den fertigen Auftrag, Notfälle sofort aufs Handy." },
 ];
 
 /** Startseite: der ganze Ablauf in drei einfachen Schritten. */
 export function SimpleStepsSection() {
   return (
-    <Section id="so-funktioniert-es" tinted title="So einfach geht's." intro="Sie beantworten ein paar Fragen. Den Rest machen wir.">
+    <Section id="so-funktioniert-es" tinted title="So einfach geht’s." intro="Sie beantworten ein paar Fragen. Den Rest machen wir.">
       <ol className="grid gap-4 md:grid-cols-3">
-        {simpleSteps.map(({ icon: I, title, text }, i) => (
+        {simpleSteps.map(({ img, title, text }, i) => (
           <li key={title}>
             <Card className="h-full p-6">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                  <I className="size-5" />
-                </span>
+                <Image src={img} alt="" width={56} height={56} className="size-14" />
                 <span className="font-mono text-sm font-semibold text-muted-foreground">Schritt {i + 1}</span>
               </div>
               <h3 className="mt-4 text-lg font-semibold">{title}</h3>
@@ -165,21 +162,21 @@ export function AnswersSection() {
 }
 
 /** Startseite: Was FallFlow anders macht als normale E-Mail-Automatik (Autoresponder, Regeln, KI-Schreibhilfe) – je eine Gegenüberstellung. */
-const VS: { icon: Icon; title: string; others: string; ours: string }[] = [
+const VS: { img: string; title: string; others: string; ours: string }[] = [
   {
-    icon: Mail,
+    img: "/icons/envelope.png",
     title: "Eine echte Antwort statt „Wir melden uns“",
     others: "Ein Autoresponder schickt jedem dasselbe: „Danke für Ihre Nachricht, wir melden uns.“ Die eigentliche Arbeit bleibt bei Ihnen.",
     ours: "Versteht, worum es geht, und antwortet passend zur Leistung – mit Ihren Texten, in Ihrem Ton, aus Ihrem Postfach.",
   },
   {
-    icon: ClipboardCheck,
+    img: "/icons/magnifier.png",
     title: "Fragt nach – und bleibt dran",
     others: "Starre Formulare und Standard-Rückfragen: Der Kunde soll alles noch einmal angeben, auch was längst in seiner Mail steht.",
     ours: "Liest die Anfrage, erkennt Adresse, Maße und Wünsche und fragt nur nach dem, was noch fehlt – auch nach Fotos. Kommt nichts, erinnert FallFlow den Kunden.",
   },
   {
-    icon: Siren,
+    img: "/icons/alarm.png",
     title: "Erfindet nichts – und erkennt Notfälle",
     others: "Allgemeine KI-Tools formulieren gern etwas dazu – im schlimmsten Fall einen Preis oder eine Zusage, die Sie nie gemacht haben.",
     ours: "Nennt Preise nur wörtlich aus Ihrer Preisliste. Notfälle und Reklamationen kommen sofort aufs Handy und per E-Mail zu Ihnen.",
@@ -194,13 +191,11 @@ export function ComparisonSection() {
       intro="Andere E-Mail-Programme – Autoresponder, Outlook-Regeln, KI-Schreibhilfen – schicken eine Antwort, und die Arbeit bleibt bei Ihnen. FallFlow macht aus jeder Anfrage einen fertig vorbereiteten Auftrag."
     >
       <ul className="grid gap-4 lg:grid-cols-3">
-        {VS.map(({ icon: I, title, others, ours }) => (
+        {VS.map(({ img, title, others, ours }) => (
           <li key={title}>
             <Card className="p-5 sm:p-6">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                  <I className="size-5" />
-                </span>
+                <Image src={img} alt="" width={48} height={48} className="size-12 shrink-0" />
                 <h3 className="text-lg font-semibold leading-snug">{title}</h3>
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-1">
