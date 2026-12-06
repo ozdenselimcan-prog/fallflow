@@ -55,7 +55,7 @@ export function HeroChat() {
             </Link>
           </div>
           <p className="hero-reveal mt-5 text-sm text-zinc-500 [animation-delay:320ms]">
-            5 Minuten Fragebogen – den Rest machen wir. 7 Tage kostenlos, danach <strong className="font-semibold text-zinc-800">{price} € im Monat</strong>, monatlich kündbar.
+            5 Minuten Fragebogen – den Rest machen wir. 7 Tage kostenlos, danach <strong className="font-semibold text-zinc-800">{price} € im Monat</strong>, monatlich kündbar.
           </p>
           <p className="hero-reveal mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-zinc-600 [animation-delay:360ms] lg:justify-start">
             <span className="text-zinc-500">Funktioniert mit</span>

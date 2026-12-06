@@ -77,7 +77,7 @@ const morning = [
 export function HomeMorning() {
   return (
     <Block tinted title="Das sehen Sie morgens." intro="Alle Anfragen auf einen Blick – auf dem Handy oder am Rechner. Was fertig ist, bestätigen Sie mit einem Klick.">
-      <div className="grid items-center gap-10 md:grid-cols-2">
+      <div className="grid items-start gap-10 md:grid-cols-2">
         <div className="mx-auto w-full max-w-[320px] rounded-[2.2rem] border-[10px] border-zinc-900 bg-white shadow-xl" aria-label="Beispiel: Übersicht in FallFlow auf dem Handy">
           <div className="border-b border-border px-4 pb-3 pt-4">
             <p className="text-xs text-muted-foreground">Anfragen</p>
@@ -104,7 +104,7 @@ export function HomeMorning() {
           </ul>
           <p className="px-4 pb-4 pt-2 text-center text-[11px] text-muted-foreground">Beispielansicht</p>
         </div>
-        <ul className="space-y-4">
+        <ul className="space-y-6 md:pt-10">
           {[
             ["Fertige Aufträge", "Name, Adresse, Fotos und Wunschtermin – alles an einer Stelle, ohne Suchen im Postfach."],
             ["Ein Klick zum Termin", "Den vorgeschlagenen Termin bestätigen Sie mit einem Klick – die Bestätigung geht automatisch an den Kunden."],
@@ -219,8 +219,8 @@ export function HomePricing() {
       </Card>
       <div className="mx-auto mt-6 max-w-xl space-y-2 text-center text-sm text-muted-foreground">
         <p>
-          Mehr als {starter.caseLimit} Anfragen im Monat? <strong className="font-semibold text-foreground">{pro.name}</strong> ({pro.caseLimit} Anfragen) {pro.priceEur} € ·{" "}
-          <strong className="font-semibold text-foreground">{business.name}</strong> (unbegrenzt) {business.priceEur} € ·{" "}
+          Mehr als {starter.caseLimit} Anfragen im Monat? <strong className="font-semibold text-foreground">{pro.name}</strong> ({pro.caseLimit} Anfragen) {pro.priceEur} € ·{" "}
+          <strong className="font-semibold text-foreground">{business.name}</strong> (unbegrenzt) {business.priceEur} € ·{" "}
           <Link href="/preise" className="font-medium text-foreground underline underline-offset-2">
             alle Preise
           </Link>
