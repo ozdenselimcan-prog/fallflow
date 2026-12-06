@@ -5,7 +5,7 @@ export const faqs = [
   },
   {
     q: "Für welche Betriebe ist FallFlow geeignet?",
-    a: "Für jeden Betrieb, der Kundenanfragen per E-Mail bekommt – vom Handwerksbetrieb über Hausverwaltungen und Werkstätten bis zum Dienstleister. Bei der Einrichtung beschreiben Sie Ihren Betrieb in zwei, drei Sätzen (oder nennen Ihre Website). Die KI schlägt daraus Ihre Leistungen, die Angaben, die sie bei Kunden erfragen soll, und die typischen Unterlagen vor. Sie prüfen und ändern alles, bevor es losgeht.",
+    a: "Für Handwerksbetriebe, die Kundenanfragen per E-Mail bekommen – zum Beispiel Dachdecker, Maler, Elektriker, SHK, Schreiner oder Fliesenleger. Es funktioniert aber auch für andere Betriebe mit vielen E-Mail-Anfragen. Bei der Einrichtung beschreiben Sie Ihren Betrieb in zwei, drei Sätzen (oder nennen Ihre Website). Die KI schlägt daraus Ihre Leistungen, die Angaben, die sie bei Kunden erfragen soll, und die typischen Unterlagen vor. Sie prüfen und ändern alles, bevor es losgeht.",
   },
   {
     q: "Wie aufwendig ist die Einrichtung?",

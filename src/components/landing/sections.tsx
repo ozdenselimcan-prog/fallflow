@@ -113,11 +113,11 @@ export function SimpleStepsSection() {
       <ol className="grid gap-4 md:grid-cols-3">
         {simpleSteps.map(({ img, title, text }, i) => (
           <li key={title}>
-            <Card className="flex h-full gap-4 p-5 sm:p-6 md:block">
-              <Image src={img} alt="" width={900} height={600} className="h-20 w-28 shrink-0 object-contain mix-blend-multiply md:mb-5 md:h-40 md:w-full" />
+            <Card className="h-full p-5 sm:p-6">
+              <Image src={img} alt="" width={900} height={600} className="mb-4 h-44 w-full object-contain mix-blend-multiply md:mb-5 md:h-40" />
               <div>
               <div className="flex items-center gap-3">
-                <span className="font-mono text-sm font-semibold text-muted-foreground">Schritt {i + 1}</span>
+                <span className="text-sm font-semibold text-accent">Schritt {i + 1}</span>
               </div>
               <h3 className="mt-1 text-lg font-semibold md:mt-4">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>

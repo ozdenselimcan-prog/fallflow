@@ -4,6 +4,7 @@ import Link from "next/link";
 import { buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PILOT_OFFER, VAT_NOTE, getPlan } from "@/lib/config/pricing";
+import { STATUS_LABELS } from "@/lib/cases/fields";
 import { cn } from "@/lib/utils";
 
 /** Gemeinsamer Rahmen der Startseiten-Abschnitte (wie Section in sections.tsx, aber ohne großen Abstand nach unten). */
@@ -65,11 +66,12 @@ export function HomeCompare() {
 
 // ---------- So sieht FallFlow bei Ihnen aus (Handy-Ansicht der Übersicht) ----------
 
+/** Beispiel-Anfragen mit denselben Status-Bezeichnungen wie im echten Dashboard. */
 const morning = [
-  { name: "Thomas Weber", what: "Sturmschaden am Dach", status: "Termin Do. 10:00 – bitte bestätigen", tone: "ok" as const },
-  { name: "Sabine Krüger", what: "Dachrinne erneuern", status: "Fotos und Adresse da", tone: "ok" as const },
-  { name: "Familie Yilmaz", what: "Dachfenster undicht", status: "Notfall – bitte zurückrufen", tone: "alarm" as const },
-  { name: "Michael Braun", what: "Angebot Neueindeckung", status: "Wartet auf Fotos – erinnert", tone: "wait" as const },
+  { name: "Thomas Weber", what: "Sturmschaden am Dach", status: STATUS_LABELS.READY_FOR_REVIEW, detail: "Terminvorschlag Do. 10:00 – bitte bestätigen", tone: "ok" as const },
+  { name: "Familie Yilmaz", what: "Dachfenster undicht", status: STATUS_LABELS.NEEDS_REPLY, detail: "Notfall – sofort aufs Handy gemeldet", tone: "alarm" as const },
+  { name: "Sabine Krüger", what: "Dachrinne erneuern", status: STATUS_LABELS.WAITING_FOR_CUSTOMER, detail: "Fotos angefordert, Erinnerung läuft", tone: "wait" as const },
+  { name: "Michael Braun", what: "Neueindeckung", status: STATUS_LABELS.QUALIFYING, detail: "Adresse fehlt noch", tone: "wait" as const },
 ];
 
 export function HomeMorning() {
@@ -78,8 +80,8 @@ export function HomeMorning() {
       <div className="grid items-center gap-10 md:grid-cols-2">
         <div className="mx-auto w-full max-w-[320px] rounded-[2.2rem] border-[10px] border-zinc-900 bg-white shadow-xl" aria-label="Beispiel: Übersicht in FallFlow auf dem Handy">
           <div className="border-b border-border px-4 pb-3 pt-4">
-            <p className="text-xs text-muted-foreground">Guten Morgen 👋</p>
-            <p className="font-semibold">4 neue Anfragen seit gestern Abend</p>
+            <p className="text-xs text-muted-foreground">Anfragen</p>
+            <p className="font-semibold">4 neue seit gestern Abend</p>
           </div>
           <ul className="divide-y divide-border">
             {morning.map((m) => (
@@ -96,6 +98,7 @@ export function HomeMorning() {
                 >
                   {m.status}
                 </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">{m.detail}</p>
               </li>
             ))}
           </ul>
@@ -156,7 +159,7 @@ export function HomeAnswers() {
 const trust = [
   ["Nur Kundenanfragen", "FallFlow liest neue E-Mails, um Anfragen zu erkennen. Rechnungen, Werbung und private Mails beantwortet es nicht – und nichts wird gelöscht oder verschoben."],
   ["Sie entscheiden", "Antworten gehen in Ihrem Namen raus, mit Texten, die Sie vorher sehen und ändern. Auf Wunsch schlägt FallFlow nur vor und Sie schicken selbst ab."],
-  ["Daten in der EU", "Gespeichert wird in Rechenzentren in der EU, die Texte wertet OpenAI aus (Details in der Datenschutzerklärung). Den Zugang trennen Sie jederzeit mit einem Klick."],
+  ["Daten in der EU", "Gespeichert wird in Rechenzentren in der EU. Die Texte wertet die KI von OpenAI aus – über die Geschäftsschnittstelle: Ihre Daten werden dort nicht zum Training verwendet und nach spätestens 30 Tagen gelöscht. Den Zugang trennen Sie jederzeit mit einem Klick."],
 ];
 
 export function HomeTrust() {
@@ -213,14 +216,16 @@ export function HomePricing() {
         </Link>
         <p className="mt-3 text-center text-sm text-muted-foreground">7 Tage kostenlos · ohne Kreditkarte · monatlich kündbar</p>
       </Card>
-      <p className="mx-auto mt-6 max-w-xl text-center text-sm text-muted-foreground">
-        Mehr als {starter.caseLimit} Anfragen im Monat? {pro.name} mit {pro.caseLimit} Anfragen für {pro.priceEur} € · {business.name} ohne Grenze für {business.priceEur} €.{" "}
-        <Link href="/preise" className="font-medium text-foreground underline underline-offset-2">
-          Alle Preise
-        </Link>
-        <br />
-        {VAT_NOTE}
-      </p>
+      <div className="mx-auto mt-6 max-w-xl space-y-2 text-center text-sm text-muted-foreground">
+        <p>
+          Mehr als {starter.caseLimit} Anfragen im Monat? <strong className="font-semibold text-foreground">{pro.name}</strong> ({pro.caseLimit} Anfragen) {pro.priceEur} € ·{" "}
+          <strong className="font-semibold text-foreground">{business.name}</strong> (unbegrenzt) {business.priceEur} € ·{" "}
+          <Link href="/preise" className="font-medium text-foreground underline underline-offset-2">
+            alle Preise
+          </Link>
+        </p>
+        <p className="text-xs">{VAT_NOTE}</p>
+      </div>
     </Block>
   );
 }
