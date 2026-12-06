@@ -25,7 +25,7 @@ function sameKey(sub: PushSubscription, publicKey: string): boolean {
 
 type State = "loading" | "unsupported" | "unavailable" | "off" | "on" | "denied" | "ios-home";
 
-/** Benachrichtigungen auf diesem Gerät (Handy/Browser) ein- und ausschalten – Notfälle und gebuchte Termine. */
+/** Benachrichtigungen auf diesem Gerät (Handy/Browser) ein- und ausschalten – Notfälle und neue Terminvorschläge. */
 export function PushToggle() {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
@@ -92,7 +92,7 @@ export function PushToggle() {
       <p className="flex items-center gap-2 font-medium">
         <Bell className="size-4 text-accent" /> Benachrichtigungen auf diesem Gerät
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">Bei Notfällen und wenn ein Kunde einen Termin gebucht hat, meldet sich FallFlow sofort – auch wenn die Seite geschlossen ist.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Bei Notfällen meldet sich FallFlow sofort auf diesem Gerät – auch wenn die Seite geschlossen ist.</p>
       <div className="mt-3">
         {state === "loading" && <p className="text-xs text-muted-foreground">Wird geprüft …</p>}
         {state === "off" && (

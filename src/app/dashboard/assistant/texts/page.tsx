@@ -16,7 +16,7 @@ export default async function CustomerTextsPage() {
         <ArrowLeft className="size-4" /> KI-Assistent
       </Link>
       <PageHeader
-        title="Texte"
+        title="Alle weiteren Texte"
         description="Alle Sätze, die FallFlow automatisch an Ihre Kunden schickt – per E-Mail. Jeder lässt sich ändern oder abschalten."
       />
       <CustomerTextsEditor canEdit={can(session.role, "assistant:manage")} />

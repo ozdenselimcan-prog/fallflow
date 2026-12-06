@@ -35,25 +35,33 @@ export async function notifyOffice(store: Store, c: CaseRecord, kind: OfficeNoti
     const link = `${siteConfig.appUrl}/dashboard/cases/${c.id}`;
     const service = c.fields.service && c.fields.service !== "Sonstiges" ? c.fields.service : "";
     const subject =
-      kind === "attention" ? `FallFlow: ${name} wartet auf Ihre Antwort` : `FallFlow: Fall bereit zur Prüfung – ${name}${service ? ` (${service})` : ""}`;
+      kind === "attention" ? `FallFlow: ${name} wartet auf Ihre Antwort` : `FallFlow: Anfrage bereit – ${name}${service ? ` (${service})` : ""}`;
     const text =
       kind === "attention"
         ? [
             `${name}${c.fields.email && name !== c.fields.email ? ` (${c.fields.email})` : ""} hat Ihnen geschrieben.`,
             `Grund: ${attentionOf(c.fields) || "Aufmerksamkeit benötigt"}.`,
-            "Die KI hat bewusst nicht automatisch geantwortet – bitte antworten Sie dem Kunden selbst (direkt in FallFlow oder in Ihrem E-Mail-Programm).",
-            `Zum Fall: ${link}`,
+            "FallFlow hat bewusst nicht selbst geantwortet – bitte antworten Sie dem Kunden (direkt in FallFlow oder in Ihrem E-Mail-Programm).",
+            `Zur Anfrage: ${link}`,
           ].join("\n\n")
         : [
-            `Der Fall von ${name}${service ? ` (${service})` : ""} ist vollständig vorbereitet: Alle Angaben und Unterlagen liegen vor.`,
+            `Die Anfrage von ${name}${service ? ` (${service})` : ""} ist fertig vorbereitet: Alle Angaben und Unterlagen liegen vor.`,
             "Falls ein Termin vorgeschlagen wurde, bestätigen Sie ihn bitte im Kalender – erst dann erhält der Kunde die Terminbestätigung.",
-            `Zum Fall: ${link}`,
+            `Zur Anfrage: ${link}`,
           ].join("\n\n");
 
+    // Von FallFlow selbst (Resend), nicht über das eigene Postfach: sonst schreibt sich der Betrieb selbst, und FallFlow
+    // würde die eigene Benachrichtigung beim nächsten Mail-Abruf womöglich als neue Mail sehen.
     let sent = 0;
-    for (const email of to) {
-      const result = await deliverToCustomer({ companyId: c.companyId, channel: "email", email, subject, text });
-      if (result.delivered) sent++;
+    if (!isSimulating()) {
+      for (const email of to) {
+        try {
+          await sendResendMail({ fromName: "FallFlow", to: email, subject, text, ...(c.fields.email ? { replyTo: [c.fields.email] } : {}) });
+          sent++;
+        } catch (err) {
+          console.error("[notify] Versand an", email, "fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt");
+        }
+      }
     }
     if (sent) await store.addEvent(c.id, "note", `Benachrichtigung an das Büro gesendet (${to.join(", ")})`);
   } catch (err) {

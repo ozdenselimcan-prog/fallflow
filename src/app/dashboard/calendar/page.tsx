@@ -14,7 +14,7 @@ export default async function CalendarPage() {
 
   return (
     <>
-      <PageHeader title="Termine" description="Beratungstermine anlegen, verschieben und löschen." />
+      <PageHeader title="Termine" description="Ihre Termine mit Kunden – bestätigen, verschieben, absagen." />
       <Calendar appointments={appointments} canWrite={can(session.role, "appointments:write")} />
     </>
   );

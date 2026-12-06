@@ -1,4 +1,5 @@
 "use client";
+import { FEATURES } from "@/lib/config/features";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,10 +12,10 @@ import { apiFetch, useMutation } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 const TOGGLES: { key: keyof Pick<AssistantSettings, "autoReply" | "autoFollowUp" | "appointmentBooking" | "humanHandoff">; label: string; hint: string }[] = [
-  { key: "autoReply", label: "Automatische Antworten", hint: "An: Der Assistent antwortet selbstständig auf neue E-Mail-Anfragen. Aus: Ihre Kunden bekommen keine automatische E-Mail – FallFlow bereitet die Fälle aber trotzdem vor (Angaben, Formulare, Unterlagen), und Sie antworten selbst." },
-  { key: "autoFollowUp", label: "Automatische Rückfragen", hint: "Fehlende Unterlagen und Angaben fordert die KI per E-Mail automatisch beim Kunden an." },
-  { key: "appointmentBooking", label: "Termine vergeben", hint: "Sobald ein Fall vollständig ist, fragt FallFlow den Kunden nach seinen Wunschtagen und schlägt einen freien Termin vor. Aus: Sie vereinbaren Termine selbst." },
-  { key: "humanHandoff", label: "An Mitarbeiter übergeben", hint: "Auf Wunsch oder bei Unsicherheit wird an einen Mitarbeiter übergeben." },
+  { key: "autoReply", label: "Automatisch antworten", hint: "An: FallFlow beantwortet neue Anfragen selbst. Aus: FallFlow bereitet die Anfragen nur vor (Angaben, Formulare, Unterlagen) und Sie antworten selbst." },
+  { key: "autoFollowUp", label: "Fehlendes nachfragen", hint: "Fehlende Angaben und Unterlagen fragt FallFlow per E-Mail beim Kunden nach." },
+  { key: "appointmentBooking", label: "Termine vereinbaren", hint: "Sind alle Angaben da, fragt FallFlow nach den Wunschtagen des Kunden und schlägt einen freien Termin vor. Aus: Sie vereinbaren Termine selbst." },
+  { key: "humanHandoff", label: "Im Zweifel an Sie übergeben", hint: "Ist FallFlow unsicher oder möchte der Kunde persönlich mit Ihnen sprechen, antwortet FallFlow nicht selbst und gibt Ihnen Bescheid." },
 ];
 
 /** Reihenfolge Mo–So in der Anzeige, intern 0 (So) – 6 (Sa) wie JS Date.getDay(). */
@@ -37,7 +38,7 @@ export function AssistantForm({ initial, canEdit }: { initial: AssistantSettings
 
   return (
     <Card>
-      <CardHeader title="Einstellungen" description="Diese Angaben gelten für Ihre E-Mail-Antworten." />
+      <CardHeader title="Antworten & Termine" description="Wie FallFlow antwortet und wann Sie Termine anbieten." />
       <form
         className="space-y-5 p-5"
         onSubmit={async (e) => {
@@ -47,13 +48,17 @@ export function AssistantForm({ initial, canEdit }: { initial: AssistantSettings
         }}
       >
         <fieldset disabled={!canEdit || pending} className="space-y-5">
-          <Field label="Name des Assistenten">
-            <Input value={s.name} onChange={(e) => set("name", e.target.value)} maxLength={40} required />
-          </Field>
-          <Field label="Begrüßung">
-            <Textarea value={s.greeting} onChange={(e) => set("greeting", e.target.value)} maxLength={300} required />
-          </Field>
-          <Field label="Ton">
+          {FEATURES.websiteChat && (
+            <>
+              <Field label="Name des Assistenten">
+                <Input value={s.name} onChange={(e) => set("name", e.target.value)} maxLength={40} required />
+              </Field>
+              <Field label="Begrüßung">
+                <Textarea value={s.greeting} onChange={(e) => set("greeting", e.target.value)} maxLength={300} required />
+              </Field>
+            </>
+          )}
+          <Field label="Ton Ihrer Antworten">
             <Select value={s.tone} onChange={(e) => set("tone", e.target.value as AssistantSettings["tone"])}>
               {TONES.map((t) => (
                 <option key={t} value={t}>
@@ -75,10 +80,10 @@ export function AssistantForm({ initial, canEdit }: { initial: AssistantSettings
           </ul>
 
           {s.appointmentBooking && (
-            <div className="space-y-3 rounded-xl border border-border p-4">
-              <p className="text-sm font-medium">Verfügbarkeit für Terminvorschläge</p>
+            <div id="termine" className="scroll-mt-20 space-y-3 rounded-xl border border-border p-4">
+              <p className="text-sm font-medium">Termine: wann Sie Zeit haben</p>
               <p className="text-xs text-muted-foreground">
-                Die KI schlägt Termine nur an diesen Wochentagen und innerhalb dieser Uhrzeit vor – und nur an Tagen, die der Kunde selbst nennt (z. B. „Dienstag bis Sonntag“).
+                FallFlow schlägt Termine nur an diesen Wochentagen und in diesem Zeitfenster vor – passend zu den Wunschtagen, die der Kunde nennt.
               </p>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Verfügbare Wochentage">
                 {DISPLAY_ORDER.map((day) => {
@@ -126,21 +131,21 @@ export function AssistantForm({ initial, canEdit }: { initial: AssistantSettings
           <div className="space-y-3 rounded-xl border border-border p-4">
             <p className="text-sm font-medium">Benachrichtigungen per E-Mail</p>
             <p className="text-xs text-muted-foreground">
-              FallFlow schreibt Ihnen eine kurze E-Mail (über Ihr verbundenes Postfach), damit nichts im Dashboard liegen bleibt.
+              FallFlow schickt Ihnen eine kurze E-Mail, damit nichts liegen bleibt. Notfälle melden wir Ihnen immer.
             </p>
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm">Kunde hat eine Frage / Leistung unklar</p>
-                <p className="text-xs text-muted-foreground">Die KI antwortet dann bewusst nicht – Sie sollten zeitnah selbst antworten.</p>
+                <p className="text-xs text-muted-foreground">FallFlow antwortet dann bewusst nicht – Sie sollten zeitnah selbst antworten.</p>
               </div>
               <Switch checked={s.notifyAttention} onChange={(v) => set("notifyAttention", v)} label="Benachrichtigung bei Aufmerksamkeit benötigt" />
             </div>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm">Fall fertig vorbereitet</p>
+                <p className="text-sm">Anfrage fertig – alle Angaben da</p>
                 <p className="text-xs text-muted-foreground">Alle Angaben und Unterlagen liegen vor, ggf. wartet ein Terminvorschlag auf Ihre Bestätigung.</p>
               </div>
-              <Switch checked={s.notifyReady} onChange={(v) => set("notifyReady", v)} label="Benachrichtigung bei fertigem Fall" />
+              <Switch checked={s.notifyReady} onChange={(v) => set("notifyReady", v)} label="Benachrichtigung bei fertiger Anfrage" />
             </div>
             <Field label="Empfänger (optional)" hint="Leer lassen = an alle Inhaber und Admins Ihres Teams.">
               <Input type="email" value={s.notifyEmail} onChange={(e) => set("notifyEmail", e.target.value)} placeholder="z. B. buero@ihre-domain.de" maxLength={200} />
@@ -150,8 +155,7 @@ export function AssistantForm({ initial, canEdit }: { initial: AssistantSettings
           <div className="space-y-3 rounded-xl border border-border p-4">
             <p className="text-sm font-medium">Urlaub / Pause</p>
             <p className="text-xs text-muted-foreground">
-              In diesem Zeitraum schlägt die KI keine Termine vor (bei einem genannten Wunschdatum sagt sie klar, dass in dieser Zeit Urlaub ist, und sucht automatisch den nächsten freien Termin danach).
-              Anfragen werden trotzdem ganz normal weiter angenommen und bearbeitet.
+              In diesem Zeitraum schlägt FallFlow keine Termine vor, sondern den nächsten freien Termin danach. Anfragen werden ganz normal weiter beantwortet.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Von">
@@ -181,7 +185,7 @@ export function AssistantForm({ initial, canEdit }: { initial: AssistantSettings
           </div>
         </fieldset>
         <p className="rounded-xl bg-muted px-4 py-3 text-xs text-muted-foreground">
-          Der Assistent sammelt ausschließlich Angaben, ordnet Anliegen ein und bereitet Termine vor. Er gibt keine verbindlichen Preis-, Fach- oder Rechtsauskünfte und leitet bei Unsicherheit an Ihr Team weiter.
+          FallFlow nennt Preise nur wörtlich aus Ihrer Preisliste und gibt keine Fach- oder Rechtsauskünfte – solche Fragen landen bei Ihnen.
         </p>
         {error && <Notice tone="error">{error}</Notice>}
         {saved && <Notice tone="success">Gespeichert.</Notice>}

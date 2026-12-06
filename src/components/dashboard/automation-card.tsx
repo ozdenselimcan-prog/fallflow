@@ -76,7 +76,7 @@ export function AutomationCard({ canEdit }: { canEdit: boolean }) {
             <div>
               <Checkbox label="In der Sprache des Kunden antworten" checked={a.multilingual} disabled={!canEdit} onChange={(v) => toggle({ multilingual: v })} />
               <p className="mt-1.5 px-1 text-xs text-muted-foreground">
-                Schreibt ein Kunde z. B. auf Englisch, Türkisch oder Polnisch, gehen die automatischen Antworten übersetzt in seiner Sprache raus. Im Fall können Sie seine
+                Schreibt ein Kunde z. B. auf Englisch, Türkisch oder Polnisch, gehen die automatischen Antworten übersetzt in seiner Sprache raus. In der Anfrage können Sie seine
                 Nachrichten auf Deutsch anzeigen und selbst auf Deutsch antworten – FallFlow übersetzt.
               </p>
             </div>

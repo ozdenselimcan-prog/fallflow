@@ -2,11 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryStore } from "@/lib/data/memory";
 import type { Store } from "@/lib/data/store";
 import { deliverToCustomer } from "@/lib/integrations/outbound";
+import { sendResendMail } from "@/lib/integrations/resend";
 import { processIntakeMessage } from "./engine";
 
 vi.mock("@/lib/integrations/outbound", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/integrations/outbound")>();
   return { ...actual, deliverToCustomer: vi.fn(async () => ({ delivered: true, reason: "" })) };
+});
+
+vi.mock("@/lib/integrations/resend", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/integrations/resend")>();
+  return { ...actual, sendResendMail: vi.fn(async () => {}) };
 });
 
 function freshStore(): Store {
@@ -17,13 +23,15 @@ function freshStore(): Store {
 const email = (store: Store, text: string) =>
   processIntakeMessage(store, { companyId: "demo", sessionId: null, text, source: "email", channel: "email", identity: { email: "kunde@example.com", name: "Max Kunde" } });
 
-const officeMails = () => vi.mocked(deliverToCustomer).mock.calls.map(([input]) => input).filter((i) => i.subject?.startsWith("FallFlow:"));
+// Benachrichtigungen ans Büro gehen über FallFlow selbst (Resend), nicht über das eigene Postfach.
+const officeMails = () => vi.mocked(sendResendMail).mock.calls.map(([m]) => ({ email: m.to, subject: m.subject, text: m.text })).filter((i) => i.subject?.startsWith("FallFlow:"));
 
 describe("Benachrichtigung an das Büro", () => {
   let store: Store;
   beforeEach(() => {
     store = freshStore();
     vi.mocked(deliverToCustomer).mockClear();
+    vi.mocked(sendResendMail).mockClear();
   });
 
   it("bei 'Aufmerksamkeit benötigt' geht eine Mail an das Büro (eigene Empfänger-Adresse)", async () => {
@@ -47,7 +55,7 @@ describe("Benachrichtigung an das Büro", () => {
     await store.saveServiceMessage({ service: "Fördermittelberatung", body: "Danke!", appointmentNote: "", requiresFloorplan: false, requiresEnergyCertificate: false });
     await email(store, "Hallo, ich möchte eine Fördermittelberatung für mein Haus.");
     const mails = officeMails();
-    expect(mails.some((m) => m.subject === "FallFlow: Fall bereit zur Prüfung – Max Kunde (Fördermittelberatung)")).toBe(true);
+    expect(mails.some((m) => m.subject === "FallFlow: Anfrage bereit – Max Kunde (Fördermittelberatung)")).toBe(true);
   });
 });
 
