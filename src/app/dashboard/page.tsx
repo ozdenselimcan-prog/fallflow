@@ -8,6 +8,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { SetupVideoButton } from "@/components/ui/setup-video";
 import { listConnections } from "@/lib/integrations/connections-store";
 import { requireSession } from "@/lib/auth/session";
+import { pushConfigured, pushSubscriptionsOf } from "@/lib/push";
 import { getStore } from "@/lib/data";
 import { buildAttention } from "@/lib/intake/attention";
 import { buildCaseMeta } from "@/lib/intake/meta";
@@ -34,6 +35,9 @@ export default async function DashboardPage() {
   ]);
   // Noch kein Postfach verbunden: Hinweis mit Einrichtungs-Video (nicht im Demo-Modus).
   const mailboxConnected = session.demo || (await listConnections(session.companyId).catch(() => [])).some((c) => c.status === "connected");
+
+  // Kein Gerät für Benachrichtigungen angemeldet (oder die Anmeldung war veraltet und wurde entfernt): Hinweis zeigen.
+  const pushMissing = !session.demo && pushConfigured() && !pushSubscriptionsOf(company.businessProfile).some((s) => s.userId === session.userId);
 
   const tiles = [
     { label: "Neue Anfragen", value: stats.newRequests, icon: Inbox, href: "/dashboard/intake?status=NEW" },
@@ -71,6 +75,18 @@ export default async function DashboardPage() {
               Postfach verbinden
             </Link>
           </div>
+        </Card>
+      )}
+
+      {mailboxConnected && pushMissing && (
+        <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold">Benachrichtigungen aufs Handy einschalten</p>
+            <p className="mt-1 text-sm text-muted-foreground">Damit Sie Notfälle und neue Termine sofort mitbekommen – auch wenn FallFlow nicht offen ist. Am besten direkt auf Ihrem Handy einschalten.</p>
+          </div>
+          <Link href="/dashboard/assistant#benachrichtigungen" className={buttonStyles({ size: "sm", className: "shrink-0" })}>
+            Einschalten
+          </Link>
         </Card>
       )}
 

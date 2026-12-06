@@ -10,6 +10,8 @@ export async function sendResendMail(mail: {
   replyTo?: string[];
   subject: string;
   text: string;
+  /** Optional zusätzlich gestaltete Fassung (z. B. mit Knopf); die Text-Fassung wird immer mitgeschickt. */
+  html?: string;
   headers?: Record<string, string>;
   attachments?: InboundAttachment[];
 }): Promise<void> {
@@ -24,6 +26,7 @@ export async function sendResendMail(mail: {
       ...(mail.replyTo?.length ? { reply_to: mail.replyTo } : {}),
       subject: mail.subject,
       text: mail.text,
+      ...(mail.html ? { html: mail.html } : {}),
       ...(mail.headers ? { headers: mail.headers } : {}),
       attachments: mail.attachments?.map((a) => ({ filename: a.filename, content: Buffer.from(a.bytes).toString("base64"), content_type: a.mime })),
     }),

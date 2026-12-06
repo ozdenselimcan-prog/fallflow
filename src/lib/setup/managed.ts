@@ -12,6 +12,7 @@ import type { ManagedSetup } from "@/lib/data/types";
 import { saveBusinessProfile } from "@/lib/intake/business-profile";
 import { applyInterviewAnswer, generateServiceTexts } from "@/lib/intake/interview-answers";
 import { sendResendMail } from "@/lib/integrations/resend";
+import { simpleMailHtml } from "@/lib/integrations/mail-html";
 import { createAdminClient } from "@/lib/supabase/clients";
 
 /**
@@ -215,7 +216,18 @@ export async function sendSetupConfirmation(input: Pick<ManagedSetupInput, "emai
     "Selimcan Özden",
     "FallFlow",
   ].join("\n");
-  await sendResendMail({ fromName: "FallFlow", to: input.email, replyTo: [siteConfig.supportEmail], subject: `Ihre Angaben sind angekommen – ${input.company}`, text }).catch((err) =>
+  const html = simpleMailHtml({
+    greeting: `Guten Tag ${input.firstName} ${input.lastName},`,
+    paragraphs: [`vielen Dank – wir haben Ihre Angaben für ${input.company} erhalten.`, "So geht es weiter:"],
+    steps: [
+      "Wir richten FallFlow für Ihren Betrieb ein und prüfen alles persönlich.",
+      "Innerhalb eines Werktags bekommen Sie eine zweite E-Mail mit Ihrem Zugang – von dieser Absenderadresse. Bitte schauen Sie zur Sicherheit auch im Spam-Ordner nach.",
+      "Danach verbinden wir Ihr E-Mail-Postfach – am einfachsten gemeinsam am Telefon, das dauert etwa 10 Minuten.",
+    ],
+    afterButton: [`Fragen? Antworten Sie einfach auf diese E-Mail oder rufen Sie an: ${siteConfig.phone}`],
+    signature: ["Viele Grüße", "Selimcan Özden", "FallFlow"],
+  });
+  await sendResendMail({ fromName: "FallFlow", to: input.email, replyTo: [siteConfig.supportEmail], subject: `Ihre Angaben sind angekommen – ${input.company}`, text, html }).catch((err) =>
     console.error("[managed-setup] Bestätigung an den Kunden fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt"),
   );
 }
@@ -289,7 +301,18 @@ export async function releaseManagedSetup(companyId: string): Promise<{ ok: true
     "Selimcan Özden",
     "FallFlow",
   ].join("\n");
-  await sendResendMail({ fromName: "FallFlow", to: s.email, replyTo: [siteConfig.supportEmail], subject: `Ihr FallFlow ist eingerichtet – ${company.name}`, text });
+  const html = simpleMailHtml({
+    greeting: `Guten Tag ${s.contactName},`,
+    paragraphs: [`Ihr FallFlow für ${company.name} ist eingerichtet: Ihre Leistungen, die Angaben, nach denen gefragt wird, und die Texte für Ihre Antworten sind fertig.`, "Als Erstes legen Sie Ihr Passwort fest:"],
+    button: { label: "Passwort festlegen", url: link },
+    afterButton: [
+      "Danach verbinden Sie Ihr E-Mail-Postfach – ab dann beantwortet FallFlow neue Anfragen automatisch. Bei Gmail braucht man dafür ein sogenanntes App-Passwort; am einfachsten machen wir das zusammen am Telefon (etwa 10 Minuten).",
+      `${s.trialUsedBefore ? "Sie können FallFlow direkt nutzen." : `Sie können FallFlow ${trialDays} Tage kostenlos testen.`} Alle Texte und Einstellungen können Sie jederzeit selbst ändern.`,
+      `Rufen Sie einfach an (${siteConfig.phone}) oder antworten Sie mit einer Uhrzeit, die Ihnen passt – dann melden wir uns und verbinden das Postfach zusammen.`,
+    ],
+    signature: ["Viele Grüße", "Selimcan Özden", "FallFlow"],
+  });
+  await sendResendMail({ fromName: "FallFlow", to: s.email, replyTo: [siteConfig.supportEmail], subject: `Ihr FallFlow ist eingerichtet – ${company.name}`, text, html });
 
   await store.updateCompany({ onboardingCompleted: true, businessProfile: { ...company.businessProfile, managedSetup: { ...s, status: "released", releasedAt: new Date().toISOString() } } });
   return { ok: true };

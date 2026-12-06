@@ -14,6 +14,15 @@ function keyBytes(base64: string): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
+/** Wurde die Browser-Anmeldung mit genau diesem Schlüssel erstellt? (Nach einem Schlüsselwechsel muss neu angemeldet werden.) */
+function sameKey(sub: PushSubscription, publicKey: string): boolean {
+  const used = sub.options?.applicationServerKey;
+  if (!used || !publicKey) return true;
+  const a = new Uint8Array(used);
+  const b = keyBytes(publicKey);
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
 type State = "loading" | "unsupported" | "unavailable" | "off" | "on" | "denied" | "ios-home";
 
 /** Benachrichtigungen auf diesem Gerät (Handy/Browser) ein- und ausschalten – Notfälle und gebuchte Termine. */
@@ -34,7 +43,7 @@ export function PushToggle() {
       setPublicKey(info.publicKey);
       if (!info.available) return setState("unavailable");
       if (Notification.permission === "denied") return setState("denied");
-      setState(info.subscribed ? "on" : "off");
+      setState(info.subscribed && (!sub || sameKey(sub, info.publicKey)) ? "on" : "off");
     })().catch(() => setState("unsupported"));
   }, []);
 
@@ -49,7 +58,11 @@ export function PushToggle() {
         setState(permission === "denied" ? "denied" : "off");
         return;
       }
-      const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) as BufferSource }));
+      // Alte Anmeldung mit einem anderen Schlüssel (z. B. von vor einem Serverwechsel) verwerfen – sonst lehnt der Push-Dienst ab.
+      const existing = await reg.pushManager.getSubscription();
+      if (existing && !sameKey(existing, publicKey)) await existing.unsubscribe();
+      const current = existing && sameKey(existing, publicKey) ? existing : null;
+      const sub = current ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) as BufferSource }));
       await apiFetch("POST", "/api/push", sub.toJSON());
       setState("on");
     } catch (e) {
@@ -75,7 +88,7 @@ export function PushToggle() {
   };
 
   return (
-    <div className="rounded-xl border border-border p-4">
+    <div id="benachrichtigungen" className="scroll-mt-20 rounded-xl border border-border p-4">
       <p className="flex items-center gap-2 font-medium">
         <Bell className="size-4 text-accent" /> Benachrichtigungen auf diesem Gerät
       </p>

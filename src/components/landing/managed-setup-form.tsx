@@ -191,7 +191,7 @@ export function ManagedSetupForm({ pilot = false }: { pilot?: boolean } = {}) {
         </div>
         <h2 className="mt-4 text-2xl font-semibold tracking-tight">Vielen Dank, {firstName}!</h2>
         <p className="mt-3 text-muted-foreground">
-          Wir richten FallFlow jetzt für {company} ein und prüfen alles persönlich. Sie bekommen innerhalb eines Werktags eine E-Mail an <strong className="text-foreground">{email}</strong> mit Ihrem Zugang.
+          Wir richten FallFlow jetzt für {company} ein und prüfen alles persönlich. Sie bekommen innerhalb eines Werktags eine E-Mail an <strong className="break-all text-foreground">{email}</strong> mit Ihrem Zugang.
         </p>
         <p className="mt-3 text-sm text-muted-foreground">Eine Bestätigung ist schon unterwegs. Falls Sie nichts finden: bitte auch im Spam-Ordner nachsehen.</p>
         <p className="mt-3 text-sm text-muted-foreground">Danach legen Sie nur noch ein Passwort fest und verbinden Ihr E-Mail-Postfach – am einfachsten gemeinsam mit uns am Telefon.</p>

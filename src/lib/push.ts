@@ -46,7 +46,9 @@ export async function sendPush(store: Store, message: { title: string; body: str
         sent++;
       } catch (err) {
         const status = (err as { statusCode?: number }).statusCode;
-        if (status === 404 || status === 410) gone.push(s.endpoint);
+        // 404/410: Gerät abgemeldet. 401/403: Anmeldung passt nicht mehr zum Schlüssel (z. B. nach Serverwechsel) – auch entfernen,
+        // das Gerät muss sich neu anmelden (der Schalter zeigt dann wieder „aus“).
+        if (status === 404 || status === 410 || status === 401 || status === 403) gone.push(s.endpoint);
         else console.error("[push] Versand fehlgeschlagen:", status ?? (err instanceof Error ? err.message : "unbekannt"));
       }
     }),
