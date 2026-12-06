@@ -41,7 +41,7 @@ const kategorien: { titel: string; was: string; gut: string; grenzen: string }[]
   {
     titel: "Anfragen-Automatik für das E-Mail-Postfach",
     was: "Arbeitet direkt in Ihrem vorhandenen Postfach: beantwortet neue Anfragen mit Ihren Texten, fragt fehlende Angaben und Fotos nach, schlägt Termine vor und legt Ihnen den vorbereiteten Auftrag hin.",
-    gut: "Kleine und mittlere Betriebe, die viele Anfragen per E-Mail (und WhatsApp) bekommen und keine Zeit für schnelle Antworten haben.",
+    gut: "Kleine und mittlere Betriebe, die viele Anfragen per E-Mail bekommen und keine Zeit für schnelle Antworten haben.",
     grenzen: "Nimmt keine Anrufe an. Lässt sich aber gut mit einem Telefon-Assistenten kombinieren, wenn der seine Zusammenfassungen per E-Mail schickt.",
   },
 ];

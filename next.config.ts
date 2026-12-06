@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
       { source: "/start", destination: "/", permanent: true },
       { source: "/pilot", destination: "/einrichtung", permanent: true },
       { source: "/pilot/:slug", destination: "/einrichtung", permanent: true },
+      { source: "/so-funktioniert-es", destination: "/demo", permanent: true },
     ];
   },
   async headers() {

@@ -9,7 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/demo", priority: 0.8, changeFrequency: "monthly" },
     { path: "/einrichtung", priority: 0.7, changeFrequency: "monthly" },
     { path: "/funktionen", priority: 0.8, changeFrequency: "monthly" },
-    { path: "/so-funktioniert-es", priority: 0.8, changeFrequency: "monthly" },
     { path: "/preise", priority: 0.8, changeFrequency: "monthly" },
     { path: "/faq", priority: 0.6, changeFrequency: "monthly" },
     { path: "/ratgeber", priority: 0.7, changeFrequency: "weekly" },

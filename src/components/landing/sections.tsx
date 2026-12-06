@@ -236,7 +236,7 @@ export function DemoSection() {
 }
 
 const features: { icon: Icon; title: string; text: string; soon?: boolean }[] = [
-  { icon: Workflow, title: "Alle Anfragen im Blick", text: "Alle laufenden Anfragen mit klarem Status – von „Neu“ bis „Bereit zur Prüfung“." },
+  { icon: Workflow, title: "Alle Anfragen im Blick", text: "Alle laufenden Anfragen mit klarem Stand – von „Neu“ bis „Bereit zur Prüfung“." },
   { icon: CalendarCheck, title: "Termine ohne Hin und Her", text: "Sind alle Angaben da, fragt FallFlow nach Wunschtagen und schlägt einen freien Termin vor – belegte Zeiten aus Ihrem Outlook-Kalender bleiben frei." },
   { icon: FileText, title: "Angebot per Klick", text: "Die KI entwirft den Kostenvoranschlag aus Anfrage und Ihrer Preisliste. Sie prüfen, ergänzen und senden ihn als PDF." },
   { icon: BellRing, title: "Automatische Erinnerungen", text: "Fehlen Angaben, erinnert FallFlow den Kunden. Am Vortag eines Termins kommt eine kurze Terminerinnerung." },
@@ -244,14 +244,14 @@ const features: { icon: Icon; title: string; text: string; soon?: boolean }[] = 
   { icon: Camera, title: "Foto-Einschätzung", text: "Die KI schaut sich die Fotos des Kunden an und notiert, was zu sehen ist – nur für Sie, als Vorbereitung für vor Ort." },
   { icon: Languages, title: "In der Sprache des Kunden", text: "Schreibt ein Kunde Englisch, Türkisch oder Polnisch, antwortet FallFlow in seiner Sprache. Sie lesen und schreiben weiter Deutsch." },
   { icon: Star, title: "Google-Bewertungen", text: "Nach dem Termin bittet FallFlow zufriedene Kunden um eine Bewertung – mit Ihrem Link, einmal und freundlich." },
-  { icon: MessageCircleQuestion, title: "Aufmerksamkeit benötigt", text: "Stellt ein Kunde eine Frage oder ist die Leistung unklar, antwortet nicht die KI, sondern Sie – FallFlow sagt Ihnen Bescheid." },
-  { icon: ClipboardCheck, title: "Vollständigkeit in %", text: "Jeder Fall zeigt auf einen Blick, was vorliegt und was noch fehlt." },
+  { icon: MessageCircleQuestion, title: "Wenn Sie gefragt sind", text: "Stellt ein Kunde eine Fachfrage oder ist die Leistung unklar, antwortet nicht die KI, sondern Sie – FallFlow sagt Ihnen Bescheid." },
+  { icon: ClipboardCheck, title: "Was fehlt noch?", text: "Bei jedem Auftrag sehen Sie auf einen Blick, was schon da ist und was noch fehlt." },
   { icon: FileText, title: "Alles zum Auftrag", text: "Kunde, Angaben zum Auftrag, Unterlagen, Kommunikation und eine kurze KI-Zusammenfassung an einem Ort." },
   { icon: FileUp, title: "Ausgefüllte PDFs auslesen", text: "Was der Kunde ins Formular einträgt, landet automatisch beim Auftrag – die PDF selbst natürlich auch." },
-  { icon: Inbox, title: "Posteingang", text: "Alle Mails und Telefonnotizen, automatisch dem richtigen Kunden und Fall zugeordnet." },
-  { icon: Mail, title: "E-Mail-Anbindung", text: "Per IMAP/SMTP verbunden – funktioniert mit Gmail, Outlook, IONOS, Strato, T-Online und praktisch jedem Postfach." },
+  { icon: Inbox, title: "Alles an einem Ort", text: "Alle Mails und Telefonnotizen, automatisch dem richtigen Kunden und Auftrag zugeordnet." },
+  { icon: Mail, title: "Ihr bestehendes Postfach", text: "Funktioniert mit Gmail, Outlook, GMX, web.de, IONOS, Strato, T-Online und praktisch jedem anderen Postfach." },
   { icon: Sparkles, title: "Wissen & Preise", text: "Hinterlegen Sie Preise und häufige Fragen – die KI beantwortet sie, erfindet aber nie selbst einen Preis." },
-  { icon: Building2, title: "Für Ihre Branche eingerichtet", text: "Beschreiben Sie Ihren Betrieb in zwei Sätzen – die KI schlägt Leistungen, Angaben und Unterlagen vor. Sie entscheiden." },
+  { icon: Building2, title: "Für Ihren Betrieb eingerichtet", text: "Wir richten Leistungen, Rückfragen und Texte passend zu Ihrem Betrieb ein – Sie prüfen und ändern, was Sie möchten." },
   { icon: Mail, title: "Alles bearbeitbar", text: "Jeder Text, den FallFlow an Kunden schickt, lässt sich ändern. Mit der Testmail sehen Sie vorher genau, was ankommt." },
 ];
 

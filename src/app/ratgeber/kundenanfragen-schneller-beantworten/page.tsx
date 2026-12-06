@@ -53,8 +53,8 @@ const tips: { title: string; text: ReactNode }[] = [
     text: "Mit zwei, drei Handyfotos können Sie oft schon abschätzen, worum es geht – und fahren nur noch zu den Aufträgen, die wirklich passen.",
   },
   {
-    title: "Termine per Link statt Telefon-Pingpong",
-    text: "Ein Link mit Ihren freien Zeiten, aus denen der Kunde selbst wählt, spart die „Wann passt es Ihnen?“-Runden am Telefon.",
+    title: "Wunschtage abfragen statt Telefon-Pingpong",
+    text: "Fragen Sie gleich nach zwei, drei Tagen, die dem Kunden passen, und schlagen Sie daraus einen festen Termin vor. Das spart die „Wann passt es Ihnen?“-Runden am Telefon – genau so macht es auch FallFlow.",
   },
   {
     title: "Ansage auf der Mailbox",

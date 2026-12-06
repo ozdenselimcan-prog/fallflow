@@ -40,8 +40,8 @@ export function Article({ path, title, intro, published, children }: { path: str
             <Link href="/einrichtung" className={buttonStyles({ className: "bg-white text-black hover:bg-white" })}>
               Kostenlos einrichten lassen
             </Link>
-            <Link href="/signup" className={buttonStyles({ variant: "secondary" })}>
-              Selbst einrichten
+            <Link href="/demo" className={buttonStyles({ variant: "ghost", className: "border border-white/40 text-white hover:bg-white/10" })}>
+              Demo ansehen
             </Link>
           </div>
         </aside>

@@ -8,7 +8,7 @@ import { SetupVideoPlayer } from "@/components/ui/setup-video";
 
 export const metadata: Metadata = {
   title: "Anleitung: FallFlow einrichten",
-  description: "Im Video: So richten Sie FallFlow in wenigen Minuten ein – Konto, Leistungen, Vorlagen & Nachrichten, Termine und E-Mail-Postfach.",
+  description: "Am einfachsten richten wir FallFlow für Sie ein. Lieber selbst? Im Video sehen Sie jeden Schritt – Konto, Leistungen, Texte, Termine und E-Mail-Postfach.",
   alternates: { canonical: "/anleitung" },
 };
 
@@ -26,9 +26,17 @@ export default function AnleitungPage() {
     <>
       <Navbar />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">So richten Sie FallFlow ein</h1>
-        <p className="mt-3 text-muted-foreground">In etwa 10 Minuten startklar – hier sehen Sie jeden Schritt in unter 2 Minuten.</p>
-        <SetupVideoPlayer className="mt-8" />
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">So richten Sie FallFlow ein</h1>
+        <div className="mt-6 rounded-2xl bg-zinc-900 p-6 text-white sm:p-8">
+          <p className="text-xl font-bold">Am einfachsten: Wir machen das für Sie.</p>
+          <p className="mt-2 text-zinc-300">Sie beantworten ein paar Fragen zu Ihrem Betrieb (etwa 5 Minuten) – wir richten alles ein, prüfen es persönlich und schicken Ihnen den fertigen Zugang.</p>
+          <Link href="/einrichtung" className={buttonStyles({ size: "lg", className: "mt-5 bg-white text-black hover:bg-white" })}>
+            Kostenlos einrichten lassen
+          </Link>
+        </div>
+        <h2 className="mt-12 text-2xl font-bold tracking-tight">Lieber selbst? So geht’s.</h2>
+        <p className="mt-2 text-muted-foreground">In etwa 10 Minuten startklar – im Video sehen Sie jeden Schritt in unter 2 Minuten.</p>
+        <SetupVideoPlayer className="mt-6" />
         <ol className="mt-10 grid gap-4 sm:grid-cols-2">
           {steps.map(([title, text], i) => (
             <li key={title} className="rounded-xl border border-border bg-card p-5">
@@ -39,8 +47,8 @@ export default function AnleitungPage() {
           ))}
         </ol>
         <div className="mt-10 flex flex-wrap items-center gap-4">
-          <Link href="/signup" className={buttonStyles({ size: "lg" })}>
-            7 Tage kostenlos testen
+          <Link href="/signup" className={buttonStyles({ variant: "ghost", size: "lg", className: "border border-border bg-card" })}>
+            Selbst einrichten – 7 Tage kostenlos
           </Link>
           <span className="text-sm text-muted-foreground">Fragen? support@fallflow.eu</span>
         </div>

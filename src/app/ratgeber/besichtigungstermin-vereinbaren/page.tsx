@@ -36,7 +36,8 @@ export default function Page() {
           <strong>Feste Besichtigungszeiten.</strong> Zum Beispiel immer dienstags und donnerstags nachmittags. Das bündelt die Fahrten und macht die Planung einfacher.
         </li>
         <li>
-          <strong>Ein Buchungslink.</strong> Der Kunde sieht Ihre freien Zeiten und wählt selbst – ohne dass Sie zurückschreiben müssen.
+          <strong>Ein Buchungslink.</strong> Der Kunde sieht Ihre freien Zeiten und wählt selbst – ohne dass Sie zurückschreiben müssen. (FallFlow geht einen anderen
+          Weg: Der Kunde antwortet einfach mit seinen Wunschtagen, FallFlow gleicht sie mit Ihren freien Zeiten ab – ganz ohne Link.)
         </li>
       </ul>
 
