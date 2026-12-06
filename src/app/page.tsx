@@ -5,7 +5,7 @@ import { Navbar } from "@/components/landing/navbar";
 import type { Metadata } from "next";
 import { faqs } from "@/lib/config/faq";
 import { faqLd, ldJson, organizationLd, softwareLd } from "@/lib/seo";
-import { AnswersSection, ComparisonSection, ControlSection, FaqSection, FinalCta, MailFlowSection, PersonalSection, PricingSection, SimpleStepsSection } from "@/components/landing/sections";
+import { AnswersSection, ComparisonSection, ControlSection, FaqSection, FinalCta, MailFlowSection, PricingSection, SimpleStepsSection } from "@/components/landing/sections";
 
 export const metadata: Metadata = {
   title: { absolute: "FallFlow – Kundenanfragen automatisch beantworten für Handwerker" },
@@ -35,7 +35,6 @@ export default function HomePage() {
         <BeforeAfterSection />
         <AnswersSection />
         <ControlSection />
-        <PersonalSection />
         <PricingSection />
         <FaqSection only={HOME_FAQS} />
         <FinalCta />
