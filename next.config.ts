@@ -8,11 +8,15 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Die Branchenseiten gibt es seit Dezember 2026 nicht mehr – alte Links und Google-Treffer landen auf der Startseite.
+  // Entfernte Seiten (Dezember 2026): alte Links und Google-Treffer landen auf der passenden aktuellen Seite.
   async redirects() {
     return [
       { source: "/branchen", destination: "/", permanent: true },
       { source: "/branchen/:slug", destination: "/", permanent: true },
+      // Alte Werbe-Landingpage und alte Pilot-Seiten (frühere Briefe/QR-Codes) – ersetzt durch Startseite und /einrichtung.
+      { source: "/start", destination: "/", permanent: true },
+      { source: "/pilot", destination: "/einrichtung", permanent: true },
+      { source: "/pilot/:slug", destination: "/einrichtung", permanent: true },
     ];
   },
   async headers() {
