@@ -352,7 +352,7 @@ export function AudienceSection() {
 
 export function PricingSection({ h1 = false }: { h1?: boolean } = {}) {
   return (
-    <Section id="preise" h1={h1} title="Einfache, monatliche Preise." intro="Alle Pakete können dasselbe – sie unterscheiden sich nur in der Zahl der Anfragen. Die Einrichtung durch uns ist immer dabei.">
+    <Section id="preise" h1={h1} title="Einfache, monatliche Preise." intro="Alle Pakete können dasselbe – sie unterscheiden sich vor allem in der Zahl der Anfragen. Die Einrichtung durch uns ist immer dabei.">
       <div className="grid gap-4 md:grid-cols-3">
         {plans.map((p) => {
           const pilot = pilotPriceFor(p.id);
