@@ -101,9 +101,9 @@ export function MailFlowSection({ h1 = false }: { h1?: boolean } = {}) {
 }
 
 const simpleSteps = [
-  { img: "/illustrations/fragen.svg", title: "Ein paar Fragen beantworten", text: "In 5 Minuten erzählen Sie uns, was Ihr Betrieb macht. Wir richten alles ein – Leistungen, Rückfragen an Kunden, Texte – und prüfen es persönlich." },
-  { img: "/illustrations/postfach.svg", title: "Postfach verbinden", text: "Sie bekommen Ihren fertigen Zugang per E-Mail und verbinden Ihr Postfach – gern gemeinsam mit uns am Telefon." },
-  { img: "/illustrations/feierabend.svg", title: "Anfragen laufen von selbst", text: "Jeder Kunde bekommt in Minuten eine Antwort, fehlende Angaben und Fotos fordert FallFlow selbst an. Sie bekommen den fertigen Auftrag, Notfälle sofort aufs Handy." },
+  { img: "/illustrations/schritt1.webp", title: "Ein paar Fragen beantworten", text: "In 5 Minuten erzählen Sie uns, was Ihr Betrieb macht. Wir richten alles ein – Leistungen, Rückfragen an Kunden, Texte – und prüfen es persönlich." },
+  { img: "/illustrations/schritt2.webp", title: "Postfach verbinden", text: "Sie bekommen Ihren fertigen Zugang per E-Mail und verbinden Ihr Postfach – gern gemeinsam mit uns am Telefon." },
+  { img: "/illustrations/schritt3.webp", title: "Anfragen laufen von selbst", text: "Jeder Kunde bekommt in Minuten eine Antwort, fehlende Angaben und Fotos fordert FallFlow selbst an. Sie bekommen den fertigen Auftrag, Notfälle sofort aufs Handy." },
 ];
 
 /** Startseite: der ganze Ablauf in drei einfachen Schritten. */
@@ -114,7 +114,7 @@ export function SimpleStepsSection() {
         {simpleSteps.map(({ img, title, text }, i) => (
           <li key={title}>
             <Card className="flex h-full gap-4 p-5 sm:p-6 md:block">
-              <Image src={img} alt="" width={320} height={160} className="h-20 w-24 shrink-0 object-contain md:mb-5 md:h-32 md:w-full" />
+              <Image src={img} alt="" width={900} height={600} className="h-20 w-28 shrink-0 object-contain md:mb-5 md:h-40 md:w-full" />
               <div>
               <div className="flex items-center gap-3">
                 <span className="font-mono text-sm font-semibold text-muted-foreground">Schritt {i + 1}</span>
