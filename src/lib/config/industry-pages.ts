@@ -17,7 +17,7 @@ export interface IndustryPage {
   pains: { title: string; text: string }[];
   /** Beispiel-Nachricht eines Kunden */
   example: string;
-  /** Was der Betrieb am Ende in der Fallakte hat */
+  /** Was der Betrieb am Ende beim Auftrag hat */
   result: string;
   faq: { q: string; a: string }[];
 }
@@ -37,11 +37,11 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
       { title: "Sie stehen auf dem Dach, nicht am Schreibtisch", text: "Rückrufe und Mails bleiben bis abends liegen – manche Kunden fragen inzwischen woanders an." },
     ],
     example: "Hallo, nach dem Sturm fehlen bei uns Ziegel, es tropft schon in den Dachboden. Können Sie vorbeikommen?",
-    result: "Fallakte mit Adresse, Dachart, ungefährer Fläche, Fotos vom Schaden – und als Notfall markiert, weil Wasser eintritt.",
+    result: "Fertiger Auftrag mit Adresse, Dachart, ungefährer Fläche, Fotos vom Schaden – und als Notfall markiert, weil Wasser eintritt.",
     faq: [
       { q: "Erkennt die KI echte Notfälle?", a: "Ja. Dringt Wasser ein oder ist das Dach offen, antwortet die KI nicht automatisch, sondern markiert die Anfrage sofort als „Aufmerksamkeit benötigt“ – Sie entscheiden, wie es weitergeht." },
       { q: "Nennt die KI Preise?", a: "Nein. Preis- und Kostenfragen beantworten immer Sie selbst. Die KI sammelt nur die Angaben, die Sie für ein Angebot brauchen." },
-      { q: "Können Kunden Fotos schicken?", a: "Ja – einfach als Anhang an die E-Mail. Die Fotos landen automatisch in der Fallakte." },
+      { q: "Können Kunden Fotos schicken?", a: "Ja – einfach als Anhang an die E-Mail. Die Fotos landen automatisch beim Auftrag." },
     ],
   },
   {
@@ -58,7 +58,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
       { title: "Störungen kommen zur falschen Zeit", text: "Zwischen zwei Baustellen fehlt die Zeit, Mails zu sortieren und Dringendes von Anfragen zu trennen." },
     ],
     example: "Guten Tag, wir möchten eine Wallbox in unserer Garage installieren lassen, 11 kW. Was brauchen Sie von uns?",
-    result: "Fallakte mit Gebäude, gewünschter Ladeleistung, Adresse und Fotos von Zählerschrank und Installationsort.",
+    result: "Fertiger Auftrag mit Gebäude, gewünschter Ladeleistung, Adresse und Fotos von Zählerschrank und Installationsort.",
     faq: [
       { q: "Was passiert bei Stromausfall oder Brandgeruch?", a: "Solche Anfragen beantwortet die KI nicht selbst. Sie werden sofort als „Aufmerksamkeit benötigt“ markiert, damit Sie direkt reagieren können." },
       { q: "Fragt die KI bei jeder Leistung dasselbe?", a: "Nein. Sie legen fest, welche Angaben für welche Leistung gebraucht werden – zum Beispiel Ladeleistung nur bei der Wallbox." },
@@ -72,14 +72,14 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     metaTitle: "KI für Maler: Anfragen mit Fläche und Fotos automatisch vorbereitet",
     metaDescription: "Innenanstrich, Fassade, Tapezieren: Die KI beantwortet Anfragen für Malerbetriebe, fragt Fläche, Räume und Zustand ab und sammelt Fotos – für schnelle Angebote.",
     headline: "Angebote schreiben statt Angaben jagen.",
-    intro: "Für ein Angebot brauchen Sie Fläche, Räume, den Zustand der Wände und am besten ein paar Fotos. Die KI fragt das ab, sobald die Anfrage reinkommt – Sie bekommen eine Fallakte, mit der Sie direkt kalkulieren können.",
+    intro: "Für ein Angebot brauchen Sie Fläche, Räume, den Zustand der Wände und am besten ein paar Fotos. Die KI fragt das ab, sobald die Anfrage reinkommt – Sie bekommen einen Auftrag, mit dem Sie direkt kalkulieren können.",
     pains: [
       { title: "„Was kostet das Streichen?“", text: "Ohne Quadratmeter und Zustand der Wände lässt sich nichts sagen. Bis die Angaben da sind, vergehen Tage." },
       { title: "Besichtigungstermine für Kleinigkeiten", text: "Viele Termine vor Ort wären mit guten Fotos überflüssig." },
       { title: "Anfragen kommen abends und am Wochenende", text: "Wer am Montag antwortet, ist oft schon zu spät." },
     ],
     example: "Hallo, wir möchten Wohnzimmer und Flur neu streichen lassen, zusammen ungefähr 45 m² Wandfläche.",
-    result: "Fallakte mit Fläche, Räumen, Zustand der Wände, Adresse und Fotos der Räume.",
+    result: "Fertiger Auftrag mit Fläche, Räumen, Zustand der Wände, Adresse und Fotos der Räume.",
     faq: [
       { q: "Kann ich die Fragen selbst festlegen?", a: "Ja. Die KI schlägt typische Angaben für Malerbetriebe vor, Sie ändern, löschen oder ergänzen sie." },
       { q: "Beantwortet die KI Preisfragen?", a: "Nein, Preise nennen immer Sie. Die KI sorgt nur dafür, dass Sie alle Angaben fürs Angebot haben." },
@@ -100,7 +100,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
       { title: "Badanfragen ohne Grundriss", text: "Für ein Bad-Angebot brauchen Sie Größe, Fotos und Wünsche – meist in mehreren Runden." },
     ],
     example: "Unsere Gasheizung müsste mal wieder gewartet werden, Baujahr 2009. Wann hätten Sie Zeit?",
-    result: "Fallakte mit Heizungsart, Alter, Adresse, Foto vom Typenschild – und ein Terminvorschlag zur Freigabe.",
+    result: "Fertiger Auftrag mit Heizungsart, Alter, Adresse, Foto vom Typenschild – und ein Terminvorschlag zur Freigabe.",
     faq: [
       { q: "Wie erkennt die KI einen Notfall?", a: "Heizungsausfall, kein Warmwasser, Rohrbruch oder Gasgeruch werden erkannt und nicht automatisch beantwortet, sondern sofort Ihnen gemeldet." },
       { q: "Fragt die KI bei der Badsanierung nach der Heizung?", a: "Nein. Jede Angabe gilt nur für die Leistungen, bei denen Sie sie wirklich brauchen." },
@@ -121,7 +121,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
       { title: "Zeit in der Werkstatt", text: "Jede Unterbrechung für Rückfragen kostet Zeit an der Maschine." },
     ],
     example: "Hallo, wir suchen einen Einbauschrank für unsere Dachschräge im Schlafzimmer.",
-    result: "Fallakte mit Maßen, Material- und Oberflächenwünschen, Adresse und Fotos der Einbausituation.",
+    result: "Fertiger Auftrag mit Maßen, Material- und Oberflächenwünschen, Adresse und Fotos der Einbausituation.",
     faq: [
       { q: "Kann ich eigene Formulare verwenden?", a: "Ja. Ihre PDF-Formulare gehen per E-Mail automatisch mit, und die KI liest die ausgefüllten Formulare wieder aus." },
       { q: "Was ist mit Preisfragen?", a: "Die beantworten Sie selbst – die KI markiert solche Fragen für Sie." },
@@ -142,7 +142,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
       { title: "Gefährliche Bäume", text: "Ein angebrochener Ast über dem Carport muss schneller erkannt werden als eine Rasenanfrage." },
     ],
     example: "Guten Tag, unsere Hecke ist etwa 30 Meter lang und 2 Meter hoch und müsste geschnitten werden.",
-    result: "Fallakte mit Heckenlänge und -höhe, Zufahrt, Adresse, Fotos – und ein Terminvorschlag.",
+    result: "Fertiger Auftrag mit Heckenlänge und -höhe, Zufahrt, Adresse, Fotos – und ein Terminvorschlag.",
     faq: [
       { q: "Werden Gefahrensituationen erkannt?", a: "Ja. Umsturzgefährdete Bäume oder herabgefallene Äste werden als Notfall markiert und Ihnen direkt gemeldet." },
       { q: "Kann ich Angaben pro Leistung festlegen?", a: "Ja – Baumhöhe zum Beispiel nur bei Baumfällung, Fläche bei Pflasterarbeiten." },
@@ -162,7 +162,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
       { title: "Viele kleine Anfragen", text: "Jede einzelne braucht Zeit, bevor klar ist, ob sie sich lohnt." },
     ],
     example: "Hallo, wir suchen eine Büroreinigung für etwa 250 m², zweimal pro Woche abends.",
-    result: "Fallakte mit Fläche, Reinigungsrhythmus, Adresse und Fotos der Räume – bereit für Ihr Angebot.",
+    result: "Fertiger Auftrag mit Fläche, Reinigungsrhythmus, Adresse und Fotos der Räume – bereit für Ihr Angebot.",
     faq: [
       { q: "Nennt die KI Preise?", a: "Nein. Die KI sammelt die Angaben, Ihr Angebot schreiben Sie selbst." },
       { q: "Kann ich auf meine bestehende Preisliste verweisen?", a: "Ja. Eine Preisliste können Sie als „nur zur Info“-PDF automatisch mitschicken lassen." },
@@ -176,14 +176,14 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
     metaTitle: "KI für Hausverwaltungen: Schadensmeldungen automatisch erfassen",
     metaDescription: "Schadensmeldungen, Fragen zur Nebenkostenabrechnung, Mietinteressenten: Die KI erfasst Meldungen von Mietern per E-Mail vollständig und erkennt Notfälle wie Wasserschäden.",
     headline: "Schadensmeldungen vollständig – beim ersten Mal.",
-    intro: "Welche Wohnung, welche Etage, was genau ist kaputt? Die KI fragt bei jeder Meldung nach, sammelt Fotos und legt eine saubere Fallakte an. Wasserschäden und Heizungsausfälle gehen sofort an Sie.",
+    intro: "Welche Wohnung, welche Etage, was genau ist kaputt? Die KI fragt bei jeder Meldung nach, sammelt Fotos und legt einen sauberen Auftrag an. Wasserschäden und Heizungsausfälle gehen sofort an Sie.",
     pains: [
       { title: "„Bei mir tropft es“", text: "Welches Objekt, welche Wohnung, seit wann? Die Hälfte der Meldungen braucht Rückfragen." },
       { title: "Notfälle zwischen Routine", text: "Ein Rohrbruch im Keller darf nicht hinter zehn Fragen zur Nebenkostenabrechnung landen." },
       { title: "Viele Kanäle", text: "Mieter schreiben per Mail und rufen an – alles muss irgendwo landen." },
     ],
     example: "Guten Tag, in meiner Wohnung im 2. OG tropft seit gestern der Wasserhahn in der Küche ununterbrochen.",
-    result: "Fallakte mit Objekt, Wohnung, Beschreibung des Schadens und Fotos – bereit zur Beauftragung des Handwerkers.",
+    result: "Fertiger Auftrag mit Objekt, Wohnung, Beschreibung des Schadens und Fotos – bereit zur Beauftragung des Handwerkers.",
     faq: [
       { q: "Werden Notfälle erkannt?", a: "Ja. Wasser im Keller, Rohrbruch, Heizungs- oder Stromausfall werden nicht automatisch beantwortet, sondern sofort Ihnen gemeldet." },
       { q: "Beantwortet die KI Fragen zur Nebenkostenabrechnung?", a: "Nein. Solche Fragen markiert die KI für Sie – die Antwort kommt von Ihrem Team." },
@@ -204,7 +204,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
       { title: "Reklamationen", text: "Beschädigte Möbel brauchen eine schnelle, persönliche Antwort." },
     ],
     example: "Hallo, wir ziehen am 15. November von Neukölln nach Potsdam, 2-Zimmer-Wohnung im 3. OG ohne Aufzug.",
-    result: "Fallakte mit Termin, Start- und Zieladresse, Etagen, Aufzug, Umfang und Fotos der Möbel.",
+    result: "Fertiger Auftrag mit Termin, Start- und Zieladresse, Etagen, Aufzug, Umfang und Fotos der Möbel.",
     faq: [
       { q: "Was passiert bei Schadensmeldungen?", a: "Reklamationen beantwortet die KI nicht selbst – sie werden Ihnen sofort gemeldet." },
       { q: "Kann ich eine Inventarliste anfordern?", a: "Ja. Legen Sie die Liste als Unterlage fest, die KI bittet den Kunden darum." },
@@ -225,7 +225,7 @@ export const INDUSTRY_PAGES: IndustryPage[] = [
       { title: "Unfallschäden ohne Fotos", text: "Für eine erste Einschätzung fehlen fast immer die Bilder." },
     ],
     example: "Hallo, mein VW Golf 7, Baujahr 2016, 120.000 km, braucht die große Inspektion.",
-    result: "Fallakte mit Fahrzeug, Kilometerstand, Kontakt und einem Terminvorschlag zur Freigabe.",
+    result: "Fertiger Auftrag mit Fahrzeug, Kilometerstand, Kontakt und einem Terminvorschlag zur Freigabe.",
     faq: [
       { q: "Muss der Kunde seine Adresse angeben?", a: "Nein. Bei Werkstätten kommt der Kunde zu Ihnen – Sie legen fest, dass keine Adresse gefragt wird." },
       { q: "Was ist mit Reklamationen?", a: "Die beantwortet die KI nicht selbst, sondern meldet sie Ihnen sofort." },

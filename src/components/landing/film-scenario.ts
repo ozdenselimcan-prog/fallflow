@@ -20,7 +20,7 @@ export interface FilmScenario {
   template: string;
   /** Kurzbezeichnung der Leistung (Benachrichtigung, Betreff) */
   service: string;
-  /** Text für Szene 2 ("… wandern automatisch in die Fallakte") */
+  /** Text für Szene 2 ("… wandern automatisch in den Auftrag") */
   recognizes: string;
   question: { from: string; subject: string; text: string; ask: string };
 }
@@ -59,6 +59,6 @@ export const DEFAULT_FILM: FilmScenario = {
   attachments: ["Auftragsformular_ausgefuellt.pdf", "Schaden.jpg", "Hausansicht.jpg"],
   template: "Auftragsformular",
   service: "Dachreparatur",
-  recognizes: "Leistung, Dach, Schadensfläche & Co. wandern automatisch in die Fallakte.",
+  recognizes: "Leistung, Dach, Schadensfläche & Co. wandern automatisch in den Auftrag.",
   question: { from: "Max Muster", subject: "Dachfenster", text: "Hallo, wir möchten zwei Dachfenster einbauen lassen. ", ask: "Was kostet das bei Ihnen?" },
 };

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { ArrowDown, Check, Mail, Phone, Sparkles } from "lucide-react";
-import Link from "next/link";
-import { buttonStyles } from "@/components/ui/button";
+import { Check, Phone } from "lucide-react";
 import { Footer } from "@/components/landing/footer";
+import { CustomerAvatar, RooferLogo } from "@/components/landing/example-avatars";
+import { MailCard } from "@/components/landing/hero-chat";
+import { GmailLogo, OutlookLogo } from "@/components/landing/mail-logos";
 import { ManagedSetupForm } from "@/components/landing/managed-setup-form";
 import { Navbar } from "@/components/landing/navbar";
 import { SetupRequestForm } from "@/components/landing/setup-request-form";
@@ -10,63 +11,52 @@ import { siteConfig } from "@/lib/config/site";
 import { PILOT_OFFER, plans } from "@/lib/config/pricing";
 
 const regular = plans.find((p) => p.id === "starter")?.priceEur ?? 99;
-
-/** Kurzes Beispiel für alle, die FallFlow noch nicht kennen (z. B. über den QR-Code im Brief). */
-function Example() {
-  return (
-    <div className="mt-6 space-y-2.5 rounded-2xl border border-border bg-muted/50 p-4 text-sm leading-relaxed">
-      <p className="text-xs font-semibold tracking-wider text-muted-foreground">SO ARBEITET FALLFLOW</p>
-      <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-zinc-200 bg-white px-3.5 py-2.5">
-        <p className="mb-0.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-500">
-          <Mail className="size-3.5" /> Kunde · 21:07
-        </p>
-        Hallo, nach dem Sturm fehlen bei uns Ziegel. Können Sie sich das anschauen?
-      </div>
-      <div className="ml-auto max-w-[92%] rounded-2xl rounded-br-md bg-zinc-900 px-3.5 py-2.5 text-white">
-        <p className="mb-0.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
-          <Sparkles className="size-3.5" /> FallFlow für Ihren Betrieb · 21:09
-        </p>
-        Guten Abend Herr Weber, danke für Ihre Nachricht! Schicken Sie uns bitte 2–3 Fotos vom Schaden und Ihre Adresse – dann melden wir uns mit einem Termin.
-      </div>
-      <p className="text-muted-foreground">Jeder Kunde bekommt in wenigen Minuten eine Antwort – mit Ihren Worten, aus Ihrem Postfach. Sie bekommen den fertig vorbereiteten Auftrag.</p>
-    </div>
-  );
-}
+const price = PILOT_OFFER.active ? PILOT_OFFER.priceEur : regular;
 
 export const metadata: Metadata = {
   title: "Wir richten FallFlow für Sie ein",
-  description: "Ein paar Fragen zu Ihrem Betrieb beantworten – wir richten FallFlow komplett für Sie ein und schicken Ihnen den fertigen Zugang. Kostenlos.",
+  description: "Ein paar Fragen zu Ihrem Betrieb beantworten – wir richten FallFlow komplett für Sie ein und schicken Ihnen den fertigen Zugang. 7 Tage kostenlos.",
   alternates: { canonical: "/einrichtung" },
 };
 
 const points = [
   "Ein paar Fragen zu Ihrem Betrieb – dauert etwa 5 Minuten",
-  "Wir richten Leistungen, Rückfragen und Texte für jede Leistung ein",
-  "Wir prüfen alles persönlich, bevor es losgeht",
-  "Sie bekommen den fertigen Zugang per E-Mail und testen 7 Tage kostenlos",
+  "Wir richten Leistungen, Rückfragen und Texte ein und prüfen alles persönlich",
+  "Sie bekommen den fertigen Zugang per E-Mail und verbinden Ihr Postfach – gern mit uns am Telefon",
 ];
 
+const trust = [
+  "FallFlow beantwortet nur Kundenanfragen – Rechnungen, Werbung und private Mails nicht.",
+  "Nichts wird gelöscht oder verschoben. Den Zugang trennen Sie jederzeit.",
+  "Nach den 7 Tagen pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen.",
+];
+
+/**
+ * Seite für die Einrichtung durch uns (Ziel des QR-Codes in den Briefen). Am Handy kommt der Fragebogen direkt nach
+ * Überschrift und Preis; Beispiel, Ablauf und Vertrauen stehen darunter. Am Rechner: links Infos, rechts der Fragebogen.
+ */
 export default function SetupPage() {
   return (
     <>
       <Navbar />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
-          <div>
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:gap-10">
+          {/* Oben: worum es geht und was es kostet */}
+          <div className="lg:col-start-1">
             <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Wir richten FallFlow für Sie ein.</h1>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Keine Lust auf Einstellungen? Erzählen Sie uns kurz von Ihrem Betrieb – den Rest machen wir.</p>
-            <a href="#fragebogen" className={buttonStyles({ size: "lg", className: "mt-5 w-full lg:hidden" })}>
-              Jetzt starten <ArrowDown className="size-4" />
-            </a>
-            <Example />
-            <ul className="mt-6 space-y-3">
-              {points.map((p) => (
-                <li key={p} className="flex items-start gap-3">
-                  <Check className="mt-0.5 size-5 shrink-0 text-accent" />
-                  {p}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              Beantworten Sie ein paar Fragen zu Ihrem Betrieb – danach beantwortet FallFlow Ihre E-Mail-Anfragen automatisch, in Ihrem Namen.
+            </p>
+            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+              Funktioniert mit
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                <GmailLogo className="size-5" /> Gmail
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                <OutlookLogo className="size-5" /> Outlook
+              </span>
+              und GMX, web.de, T-Online &amp; Co.
+            </p>
             <div className="mt-6 grid grid-cols-3 overflow-hidden rounded-xl border border-border text-center text-sm">
               <div className="p-3">
                 <p className="text-lg font-bold">7 Tage</p>
@@ -74,16 +64,56 @@ export default function SetupPage() {
               </div>
               <div className="border-x border-border bg-muted/60 p-3">
                 <p className="text-lg font-bold">
-                  {PILOT_OFFER.active ? PILOT_OFFER.priceEur : regular} €{PILOT_OFFER.active && <s className="ml-1 text-xs font-normal text-muted-foreground">{regular} €</s>}
+                  {price} €{PILOT_OFFER.active && <s className="ml-1 text-xs font-normal text-muted-foreground">{regular} €</s>}
                 </p>
-                <p className="text-xs text-muted-foreground">{PILOT_OFFER.active ? `pro Monat, dauerhaft für die ersten ${PILOT_OFFER.slots} Betriebe` : "pro Monat"}</p>
+                <p className="text-xs text-muted-foreground">{PILOT_OFFER.active ? `im Monat, dauerhaft für die ersten ${PILOT_OFFER.slots} Betriebe` : "im Monat"}</p>
               </div>
               <div className="p-3">
                 <p className="text-lg font-bold">monatlich</p>
                 <p className="text-xs text-muted-foreground">kündbar</p>
               </div>
             </div>
-            <a href={`tel:${siteConfig.phone.replace(/ /g, "")}`} className="mt-6 flex items-center gap-3 rounded-xl border border-border p-4 hover:bg-muted/60">
+          </div>
+
+          {/* Fragebogen: am Handy direkt hier, am Rechner rechts über die ganze Höhe */}
+          <div id="fragebogen" className="scroll-mt-20 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+            <ManagedSetupForm />
+          </div>
+
+          {/* Darunter: Beispiel, Ablauf, Vertrauen, Telefon */}
+          <div className="space-y-8 lg:col-start-1">
+            <div className="space-y-3" aria-label="Beispiel: Kunden-E-Mail und Antwort von FallFlow">
+              <p className="text-xs font-semibold tracking-wider text-muted-foreground">SO ANTWORTET FALLFLOW FÜR SIE</p>
+              <MailCard from="Thomas Weber" subject="Sturmschaden am Dach" time="21:07" avatar={<CustomerAvatar className="size-10" />} delay={0}>
+                Hallo, nach dem Sturm fehlen bei uns Ziegel. Können Sie sich das anschauen?
+              </MailCard>
+              <MailCard from="Dachdeckerei Ziegler" subject="Re: Sturmschaden am Dach" time="21:09" ours avatar={<RooferLogo className="size-10" />} delay={300}>
+                Guten Abend Herr Weber, danke für Ihre Nachricht! Schicken Sie uns bitte 2–3 Fotos vom Schaden und Ihre Adresse – einfach als Antwort auf diese E-Mail.
+              </MailCard>
+            </div>
+            <div>
+              <h2 className="font-semibold">So geht es weiter</h2>
+              <ul className="mt-3 space-y-3">
+                {points.map((p) => (
+                  <li key={p} className="flex items-start gap-3">
+                    <Check className="mt-0.5 size-5 shrink-0 text-success" />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2 className="font-semibold">Ihr Postfach bleibt Ihr Postfach</h2>
+              <ul className="mt-3 space-y-3 text-sm text-muted-foreground">
+                {trust.map((t) => (
+                  <li key={t} className="flex items-start gap-3">
+                    <Check className="mt-0.5 size-4 shrink-0 text-success" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <a href={`tel:${siteConfig.phone.replace(/ /g, "")}`} className="flex items-center gap-3 rounded-xl border border-border p-4 hover:bg-muted/60">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
                 <Phone className="size-5" />
               </span>
@@ -92,15 +122,6 @@ export default function SetupPage() {
                 <span className="text-lg font-bold">{siteConfig.phone}</span>
               </span>
             </a>
-            <p className="mt-8 text-sm text-muted-foreground">
-              Lieber gleich selbst loslegen?{" "}
-              <Link href="/signup" className="font-medium text-foreground underline underline-offset-2">
-                7 Tage kostenlos testen
-              </Link>
-            </p>
-          </div>
-          <div id="fragebogen" className="scroll-mt-20 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-            <ManagedSetupForm />
           </div>
         </div>
         <details className="mx-auto mt-12 max-w-xl rounded-2xl border border-border bg-card p-6">

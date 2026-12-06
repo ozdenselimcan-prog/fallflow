@@ -32,7 +32,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
 import { faqs } from "@/lib/config/faq";
 import { siteConfig } from "@/lib/config/site";
-import { PILOT_NOTE, pilotPriceFor, plans, VAT_NOTE } from "@/lib/config/pricing";
+import { COMMON_FEATURES, PILOT_OFFER, pilotPriceFor, plans, VAT_NOTE } from "@/lib/config/pricing";
 import { cn } from "@/lib/utils";
 
 type Icon = ComponentType<{ className?: string }>;
@@ -200,8 +200,8 @@ export function ProblemSection() {
 const steps = [
   { n: "01", title: "KI versteht die Anfrage", text: "„Sturmschaden, Satteldach, ca. 10 m², Gräfelfing“ – Leistung, Angaben und Adresse werden sofort erkannt und übernommen." },
   { n: "02", title: "Ihre Antwort, automatisch", text: "Die KI schickt Ihre eigene Nachricht zur Leistung samt Ihren PDF-Formularen und sagt dem Kunden genau, welche Unterlagen noch fehlen." },
-  { n: "03", title: "Unterlagen kommen per Mail", text: "Ausgefüllte Formulare, Fotos und andere Unterlagen schickt der Kunde einfach als Antwort – FallFlow prüft sie, liest die Angaben aus und legt alles in der Fallakte ab." },
-  { n: "04", title: "Fertige Fallakte", text: "Sie erhalten eine Fallakte mit Vollständigkeit, Dokumenten, Verlauf, Zusammenfassung und Terminvorschlag. Fragen von Kunden beantworten Sie selbst – die KI erfindet keine Antworten." },
+  { n: "03", title: "Unterlagen kommen per Mail", text: "Ausgefüllte Formulare, Fotos und andere Unterlagen schickt der Kunde einfach als Antwort – FallFlow prüft sie, liest die Angaben aus und legt alles beim Auftrag ab." },
+  { n: "04", title: "Fertiger Auftrag", text: "Sie erhalten einen Auftrag mit Vollständigkeit, Dokumenten, Verlauf, Zusammenfassung und Terminvorschlag. Fragen von Kunden beantworten Sie selbst – die KI erfindet keine Antworten." },
 ];
 
 export function SolutionSection() {
@@ -224,7 +224,7 @@ export function SolutionSection() {
 
 export function DemoSection() {
   return (
-    <Section id="demo" title="Probieren Sie den Ablauf selbst aus." intro="Links der E-Mail-Verlauf zwischen Kunde und KI, rechts entsteht die Fallakte. Schritt für Schritt, ohne Anmeldung.">
+    <Section id="demo" title="Probieren Sie den Ablauf selbst aus." intro="Links der E-Mail-Verlauf zwischen Kunde und KI, rechts entsteht der Auftrag. Schritt für Schritt, ohne Anmeldung.">
       <MailDemo />
       <div className="mt-6">
         <Link href="/demo" className={buttonStyles({ variant: "secondary" })}>
@@ -246,8 +246,8 @@ const features: { icon: Icon; title: string; text: string; soon?: boolean }[] = 
   { icon: Star, title: "Google-Bewertungen", text: "Nach dem Termin bittet FallFlow zufriedene Kunden um eine Bewertung – mit Ihrem Link, einmal und freundlich." },
   { icon: MessageCircleQuestion, title: "Aufmerksamkeit benötigt", text: "Stellt ein Kunde eine Frage oder ist die Leistung unklar, antwortet nicht die KI, sondern Sie – FallFlow sagt Ihnen Bescheid." },
   { icon: ClipboardCheck, title: "Vollständigkeit in %", text: "Jeder Fall zeigt auf einen Blick, was vorliegt und was noch fehlt." },
-  { icon: FileText, title: "Fallakte", text: "Kunde, Angaben zum Auftrag, Unterlagen, Kommunikation und eine kurze KI-Zusammenfassung an einem Ort." },
-  { icon: FileUp, title: "Ausgefüllte PDFs auslesen", text: "Was der Kunde ins Formular einträgt, landet automatisch in der Fallakte – die PDF selbst natürlich auch." },
+  { icon: FileText, title: "Alles zum Auftrag", text: "Kunde, Angaben zum Auftrag, Unterlagen, Kommunikation und eine kurze KI-Zusammenfassung an einem Ort." },
+  { icon: FileUp, title: "Ausgefüllte PDFs auslesen", text: "Was der Kunde ins Formular einträgt, landet automatisch beim Auftrag – die PDF selbst natürlich auch." },
   { icon: Inbox, title: "Posteingang", text: "Alle Mails und Telefonnotizen, automatisch dem richtigen Kunden und Fall zugeordnet." },
   { icon: Mail, title: "E-Mail-Anbindung", text: "Per IMAP/SMTP verbunden – funktioniert mit Gmail, Outlook, IONOS, Strato, T-Online und praktisch jedem Postfach." },
   { icon: Sparkles, title: "Wissen & Preise", text: "Hinterlegen Sie Preise und häufige Fragen – die KI beantwortet sie, erfindet aber nie selbst einen Preis." },
@@ -300,15 +300,15 @@ export function FeaturesSection({ h1 = false }: { h1?: boolean } = {}) {
   );
 }
 
-const focus = ["Intake", "Qualifizierung", "Datensammlung", "Dokumente", "Fallerstellung"];
+const focus = ["Anfrage beantworten", "Nachfragen", "Fotos & Formulare", "Termin", "Fertiger Auftrag"];
 
 export function NoCrmSection() {
   return (
     <section className="py-16 sm:py-20">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-        <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Kein CRM. Kein ERP. Kein Allzweck-Chatbot.</h2>
+        <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Kein neues Programm, das Sie lernen müssen.</h2>
         <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          FallFlow versucht nicht, Ihre Branchensoftware zu ersetzen. Es übernimmt genau den Teil zwischen erster Kundenanfrage und fertig vorbereitetem Auftrag – und übergibt dann.
+          Ihre Handwerkersoftware und Ihr Postfach bleiben, wie sie sind. FallFlow übernimmt nur den Teil zwischen der ersten Kunden-E-Mail und dem fertigen Auftrag – und gibt ihn dann an Sie.
         </p>
         <ul className="mt-8 flex flex-wrap justify-center gap-2">
           {focus.map((f) => (
@@ -352,47 +352,61 @@ export function AudienceSection() {
 
 export function PricingSection({ h1 = false }: { h1?: boolean } = {}) {
   return (
-    <Section id="preise" h1={h1} title="Einfache, monatliche Preise." intro="Wählen Sie den Plan, der zur Größe Ihres Betriebs passt. Die Einrichtung durch uns ist bei jedem Plan kostenlos dabei.">
-      <div className="grid gap-4 lg:grid-cols-3">
-        {plans.map((p) => (
-          <Card key={p.id} className={cn("flex flex-col p-6", p.highlighted && "border-accent ring-1 ring-accent")}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">{p.name}</h3>
-              {p.highlighted && <Badge tone="accent">Empfohlen zum Start</Badge>}
-            </div>
-            <p className="mt-4">
-              <span className="text-4xl font-semibold tracking-tight">{p.priceEur} €</span>
-              <span className="text-muted-foreground">/Monat</span>
-            </p>
-            {pilotPriceFor(p.id) !== null && <p className="mt-2 text-sm font-semibold text-accent">{PILOT_NOTE}</p>}
-            <p className="mt-1 text-xs text-muted-foreground">
-              {p.trial ? "7 Tage kostenlos testen, ohne Kreditkarte – oder direkt starten." : "Direkt abonnieren – die kostenlose Testphase gibt es mit Starter."} Monatlich kündbar. {VAT_NOTE}
-            </p>
-            <ul className="mt-6 flex-1 space-y-2.5 text-sm">
-              {p.features.map((f) => (
-                <li key={f} className={cn("flex items-start gap-2", p.extras.includes(f) && "font-semibold")}>
-                  <Check className="mt-0.5 size-4 shrink-0 text-accent" />
-                  {f}
+    <Section id="preise" h1={h1} title="Einfache, monatliche Preise." intro="Alle Pakete können dasselbe – sie unterscheiden sich nur in der Zahl der Anfragen. Die Einrichtung durch uns ist immer dabei.">
+      <div className="grid gap-4 md:grid-cols-3">
+        {plans.map((p) => {
+          const pilot = pilotPriceFor(p.id);
+          return (
+            <Card key={p.id} className={cn("flex flex-col p-6", p.highlighted && "border-accent ring-1 ring-accent")}>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-lg font-semibold">{p.name}</h3>
+                {p.highlighted && <Badge tone="accent">Empfohlen zum Start</Badge>}
+              </div>
+              <p className="mt-4 flex items-baseline gap-2">
+                <span className="text-4xl font-bold tracking-tight">{pilot ?? p.priceEur} €</span>
+                <span className="text-muted-foreground">im Monat</span>
+                {pilot !== null && <s className="text-muted-foreground">{p.priceEur} €</s>}
+              </p>
+              {pilot !== null && <p className="mt-1 text-sm text-muted-foreground">Einführungspreis – dauerhaft für die ersten {PILOT_OFFER.slots} Betriebe</p>}
+              <ul className="mt-5 flex-1 space-y-2 text-sm">
+                {p.extras.map((f) => (
+                  <li key={f} className="flex items-start gap-2 font-semibold">
+                    <Check className="mt-0.5 size-4 shrink-0 text-success" />
+                    {f}
+                  </li>
+                ))}
+                <li className="flex items-start gap-2 text-muted-foreground">
+                  <Check className="mt-0.5 size-4 shrink-0 text-success" />
+                  {p.trial ? "7 Tage kostenlos testen, ohne Kreditkarte" : "Direkt starten, monatlich kündbar"}
                 </li>
-              ))}
-            </ul>
-            {p.trial ? (
-              <>
-                <Link href="/einrichtung" className={buttonStyles({ variant: p.highlighted ? "primary" : "secondary", className: "mt-6" })}>
+              </ul>
+              {p.trial ? (
+                <Link href="/einrichtung" className={buttonStyles({ className: "mt-6" })}>
                   Kostenlos einrichten lassen
                 </Link>
-                <Link href={`/signup?plan=${p.id}`} className={buttonStyles({ variant: "ghost", className: "mt-2 border border-border" })}>
-                  Selbst einrichten & 7 Tage testen
+              ) : (
+                <Link href={`/signup?plan=${p.id}&buy=1`} className={buttonStyles({ variant: "ghost", className: "mt-6 border border-border bg-card" })}>
+                  {p.name} abonnieren
                 </Link>
-              </>
-            ) : (
-              <Link href={`/signup?plan=${p.id}&buy=1`} className={buttonStyles({ variant: p.highlighted ? "primary" : "secondary", className: "mt-6" })}>
-                Jetzt abonnieren
-              </Link>
-            )}
-          </Card>
-        ))}
+              )}
+            </Card>
+          );
+        })}
       </div>
+      <Card className="mt-4 p-6">
+        <p className="font-semibold">In jedem Paket enthalten</p>
+        <ul className="mt-4 grid gap-2.5 text-sm sm:grid-cols-2">
+          {COMMON_FEATURES.map((f) => (
+            <li key={f} className="flex items-start gap-2">
+              <Check className="mt-0.5 size-4 shrink-0 text-success" />
+              {f}
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <p className="mt-4 text-center text-sm text-muted-foreground">
+        Nach dem Test pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen. {VAT_NOTE}
+      </p>
     </Section>
   );
 }

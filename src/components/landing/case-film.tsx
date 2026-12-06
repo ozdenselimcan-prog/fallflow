@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 const SCENES = [
   { start: 0, title: "Kundenmail kommt rein", text: "Eine ganz normale Anfrage landet in Ihrem Postfach." },
-  { start: 4200, title: "KI erkennt die Angaben", text: "Leistung, Dach, Schadensfläche & Co. wandern automatisch in die Fallakte." },
+  { start: 4200, title: "KI erkennt die Angaben", text: "Leistung, Dach, Schadensfläche & Co. wandern automatisch in den Auftrag." },
   { start: 8200, title: "Antwort mit Ihrer Vorlage", text: "Ihre eigene Nachricht samt PDF-Formular – und was noch fehlt." },
   { start: 12600, title: "Unterlagen kommen zurück", text: "Formular und Fotos: geprüft, ausgelesen, abgelegt." },
   { start: 16800, title: "Fall fertig – Termin steht", text: "Sie bekommen Bescheid und bestätigen nur noch den Termin." },
@@ -181,7 +181,7 @@ export function CaseFilm({ scenario = DEFAULT_FILM }: { scenario?: FilmScenario 
         <div className="flex gap-1.5 border-b border-border px-4 py-2 md:hidden" aria-hidden>
           {(["mail", "case"] as const).map((k) => (
             <span key={k} className={cn("rounded-full px-3 py-1 text-xs font-medium transition-colors duration-300", mobilePanel === k ? "bg-foreground text-background" : "bg-muted text-muted-foreground")}>
-              {k === "mail" ? "Postfach" : "Fallakte"}
+              {k === "mail" ? "Postfach" : "Auftrag"}
             </span>
           ))}
         </div>

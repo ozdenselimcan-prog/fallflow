@@ -27,7 +27,7 @@ const HOW = [
   "Antwort in wenigen Minuten – auch abends und am Wochenende",
   "Fragt nur, was noch fehlt – nach Ihren Vorgaben",
   "Notfälle, Preisfragen und Reklamationen gehen sofort an Sie",
-  "Fertige Fallakte mit allen Angaben, Fotos und Terminvorschlag",
+  "Fertiger Auftrag mit allen Angaben, Fotos und Terminvorschlag",
 ];
 
 

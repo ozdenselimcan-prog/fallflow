@@ -40,7 +40,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Auftragsformular_ausgefuellt.pdf", "Zaehlerschrank.jpg", "Garage.jpg"],
     template: "Auftragsformular",
     service: "Wallbox",
-    recognizes: "Leistung, Gebäude, Ladeleistung & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Leistung, Gebäude, Ladeleistung & Co. wandern automatisch in den Auftrag.",
     question: { from: "Max Muster", subject: "E-Check", text: "Hallo, wir brauchen einen E-Check für drei Wohnungen. ", ask: "Was kostet das ungefähr?" },
   },
   maler: {
@@ -77,7 +77,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Wohnzimmer.jpg", "Flur.jpg", "Risse.jpg"],
     template: "Angebotsanfrage",
     service: "Innenanstrich",
-    recognizes: "Leistung, Räume, Fläche & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Leistung, Räume, Fläche & Co. wandern automatisch in den Auftrag.",
     question: { from: "Klaus Meier", subject: "Fassade", text: "Guten Tag, unsere Fassade müsste gestrichen werden. ", ask: "Was kostet das ungefähr?" },
   },
   "heizung-sanitaer": {
@@ -114,7 +114,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Typenschild.jpg", "Heizung.jpg", "Letzte_Wartung.pdf"],
     template: "Wartungsauftrag",
     service: "Heizungswartung",
-    recognizes: "Leistung, Heizungsart, Baujahr & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Leistung, Heizungsart, Baujahr & Co. wandern automatisch in den Auftrag.",
     question: { from: "Max Muster", subject: "Wärmepumpe", text: "Hallo, wir überlegen auf eine Wärmepumpe umzusteigen. ", ask: "Was würde das bei uns kosten?" },
   },
   tischler: {
@@ -151,7 +151,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Dachschraege.jpg", "Skizze.pdf", "Beispiel.jpg"],
     template: "Maßanfrage",
     service: "Einbauschrank",
-    recognizes: "Leistung, Einbauort, Maße & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Leistung, Einbauort, Maße & Co. wandern automatisch in den Auftrag.",
     question: { from: "Max Muster", subject: "Küche", text: "Hallo, wir planen eine neue Küche. ", ask: "Was kostet so etwas ungefähr?" },
   },
   "garten-landschaftsbau": {
@@ -188,7 +188,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Hecke_vorn.jpg", "Hecke_seite.jpg", "Zufahrt.jpg"],
     template: "Pflegeauftrag",
     service: "Heckenschnitt",
-    recognizes: "Leistung, Länge, Zufahrt & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Leistung, Länge, Zufahrt & Co. wandern automatisch in den Auftrag.",
     question: { from: "Maria Stein", subject: "Pflasterarbeiten", text: "Hallo, wir möchten unsere Terrasse neu pflastern. ", ask: "Was kostet der Quadratmeter?" },
   },
   reinigung: {
@@ -225,7 +225,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Grundriss.pdf", "Buero.jpg", "Kueche.jpg"],
     template: "Objektaufnahme",
     service: "Büroreinigung",
-    recognizes: "Leistung, Fläche, Rhythmus & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Leistung, Fläche, Rhythmus & Co. wandern automatisch in den Auftrag.",
     question: { from: "Herr Vogel", subject: "Fensterreinigung", text: "Guten Tag, wir haben ca. 20 Fenster. ", ask: "Was kostet die Reinigung?" },
   },
   hausverwaltung: {
@@ -262,7 +262,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Wasserhahn.jpg", "Armatur.jpg", "Mietvertrag.pdf"],
     template: "Schadensmeldung",
     service: "Schadensmeldung",
-    recognizes: "Objekt, Wohnung, Schaden & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Objekt, Wohnung, Schaden & Co. wandern automatisch in den Auftrag.",
     question: { from: "Martin Becker", subject: "Nebenkostenabrechnung", text: "Hallo, ich soll 480 € nachzahlen. ", ask: "Warum ist das so viel?" },
   },
   umzug: {
@@ -299,7 +299,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Moebelliste.pdf", "Wohnzimmer.jpg", "Schlafzimmer.jpg"],
     template: "Umzugsauftrag",
     service: "Privatumzug",
-    recognizes: "Termin, Umfang, Etage & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Termin, Umfang, Etage & Co. wandern automatisch in den Auftrag.",
     question: { from: "Markus Fischer", subject: "Schaden beim Umzug", text: "Hallo, beim Umzug wurde unser Glastisch beschädigt. ", ask: "Wie gehen wir jetzt vor?" },
   },
   "kfz-werkstatt": {
@@ -336,7 +336,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Fahrzeugschein.jpg", "Serviceheft.pdf", "Tacho.jpg"],
     template: "Werkstattauftrag",
     service: "Inspektion",
-    recognizes: "Fahrzeug, Baujahr, Kilometer & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Fahrzeug, Baujahr, Kilometer & Co. wandern automatisch in den Auftrag.",
     question: { from: "Lisa Wagner", subject: "Bremsen quietschen", text: "Hallo, die neuen Bremsen quietschen schon wieder. ", ask: "Ist das normal?" },
   },
   friseur: {
@@ -373,7 +373,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Aktuell.jpg", "Beispiel.jpg", "Allergien.pdf"],
     template: "Beratungsbogen",
     service: "Strähnen",
-    recognizes: "Leistung, Haarlänge, Wunschtermin & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Leistung, Haarlänge, Wunschtermin & Co. wandern automatisch in den Auftrag.",
     question: { from: "Sarah", subject: "Brautstyling", text: "Hi, ich heirate im Juni. ", ask: "Was kostet ein Brautstyling bei euch?" },
   },
   kosmetikstudio: {
@@ -410,7 +410,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Fragebogen_ausgefuellt.pdf", "Einwilligung.pdf", "Beispiel.jpg"],
     template: "Fragebogen",
     service: "Wimpernverlängerung",
-    recognizes: "Behandlung, Wunsch, Termin & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Behandlung, Wunsch, Termin & Co. wandern automatisch in den Auftrag.",
     question: { from: "Jana", subject: "Maniküre", text: "Hi, ich hätte gern Maniküre mit Shellac. ", ask: "Was kostet das bei euch?" },
   },
   tierarzt: {
@@ -447,7 +447,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Impfpass.jpg", "Vorbefund.pdf", "Einverstaendnis.pdf"],
     template: "Anmeldebogen",
     service: "Impfung",
-    recognizes: "Tier, Alter, Beschwerden & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Tier, Alter, Beschwerden & Co. wandern automatisch in den Auftrag.",
     question: { from: "Sophie Lang", subject: "Katze frisst nicht", text: "Meine Katze frisst seit gestern nichts und erbricht. ", ask: "Was soll ich tun?" },
   },
   energieberater: {
@@ -484,7 +484,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Datenerfassung_ausgefuellt.pdf", "Grundriss.pdf", "Hausansicht.jpg"],
     template: "Datenerfassungsbogen",
     service: "Sanierungsfahrplan",
-    recognizes: "Gebäudeart, Baujahr, Wohnfläche & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Gebäudeart, Baujahr, Wohnfläche & Co. wandern automatisch in den Auftrag.",
     question: { from: "Familie Weber", subject: "Förderung Wärmepumpe", text: "Hallo, wir planen eine Wärmepumpe. ", ask: "Wie viel Förderung bekommen wir dafür?" },
   },
   photovoltaik: {
@@ -521,7 +521,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Dach.jpg", "Zaehlerschrank.jpg", "Stromrechnung.pdf"],
     template: "Projektbogen",
     service: "PV-Anlage",
-    recognizes: "Dach, Ausrichtung, Verbrauch & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Dach, Ausrichtung, Verbrauch & Co. wandern automatisch in den Auftrag.",
     question: { from: "Herr Krause", subject: "Rendite", text: "Hallo, wir überlegen noch. ", ask: "Ab wann rechnet sich so eine Anlage?" },
   },
   fliesenleger: {
@@ -558,7 +558,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Bad1.jpg", "Skizze.pdf", "Fliese.jpg"],
     template: "Aufmaßbogen",
     service: "Bad fliesen",
-    recognizes: "Fläche, alter Belag, PLZ & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Fläche, alter Belag, PLZ & Co. wandern automatisch in den Auftrag.",
     question: { from: "Frau Arslan", subject: "Fliesenauswahl", text: "Hallo, wir sind unsicher. ", ask: "Welche Fliesen empfehlen Sie für eine Fußbodenheizung?" },
   },
   fotograf: {
@@ -595,7 +595,7 @@ export const INDUSTRY_FILMS: Record<string, FilmScenario> = {
     attachments: ["Ablauf.pdf", "Moodboard.jpg", "Location.jpg"],
     template: "Hochzeitsfragebogen",
     service: "Hochzeit",
-    recognizes: "Datum, Ort, Umfang & Co. wandern automatisch in die Fallakte.",
+    recognizes: "Datum, Ort, Umfang & Co. wandern automatisch in den Auftrag.",
     question: { from: "Max & Anna", subject: "Rohdaten", text: "Hallo, kurze Frage zu den Bildern. ", ask: "Bekommen wir auch alle Rohdaten und dürfen wir die Bilder online stellen?" },
   },
 };

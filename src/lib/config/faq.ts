@@ -21,7 +21,7 @@ export const faqs = [
   },
   {
     q: "Was unterscheidet FallFlow von einem KI-Chatbot?",
-    a: "Ein Chatbot beantwortet nur Fragen. FallFlow bearbeitet dagegen Ihre E-Mail-Anfragen von Anfang bis Ende: FallFlow erkennt Angaben in der Anfrage, fordert nur Fehlendes an, fordert Unterlagen an, prüft die Vollständigkeit und legt die fertige Fallakte an. Es erfindet keine Angaben und nennt Preise nur wörtlich aus Ihrer Preisliste.",
+    a: "Ein Chatbot beantwortet nur Fragen. FallFlow bearbeitet dagegen Ihre E-Mail-Anfragen von Anfang bis Ende: FallFlow erkennt Angaben in der Anfrage, fordert nur Fehlendes an, fordert Unterlagen an, prüft die Vollständigkeit und legt den fertigen Auftrag an. Es erfindet keine Angaben und nennt Preise nur wörtlich aus Ihrer Preisliste.",
   },
   {
     q: "Ich habe schon einen KI-Telefon-Assistenten oder eine Handwerkersoftware – passt FallFlow dazu?",
@@ -33,7 +33,7 @@ export const faqs = [
   },
   {
     q: "Was passiert mit den Unterlagen der Kunden?",
-    a: "Kunden schicken ausgefüllte Formulare, Fotos oder andere Unterlagen einfach als Antwort auf die E-Mail. FallFlow ordnet sie dem richtigen Fall zu, prüft ausgefüllte Formulare und übernimmt die eingetragenen Angaben in die Fallakte. Übernommen werden PDF, JPG, PNG und WebP bis 10 MB; bei anderen Dateien (z. B. iPhone-Fotos im HEIC-Format) zeigt die Fallakte einen Hinweis. Die Dateien liegen in einem privaten Speicher und sind nur für Mitarbeiter Ihres Betriebs abrufbar – es gibt keine öffentlichen Datei-Links.",
+    a: "Kunden schicken ausgefüllte Formulare, Fotos oder andere Unterlagen einfach als Antwort auf die E-Mail. FallFlow ordnet sie dem richtigen Fall zu, prüft ausgefüllte Formulare und übernimmt die eingetragenen Angaben in den Auftrag. Übernommen werden PDF, JPG, PNG und WebP bis 10 MB; bei anderen Dateien (z. B. iPhone-Fotos im HEIC-Format) zeigt der Auftrag einen Hinweis. Die Dateien liegen in einem privaten Speicher und sind nur für Mitarbeiter Ihres Betriebs abrufbar – es gibt keine öffentlichen Datei-Links.",
   },
   {
     q: "Kann FallFlow automatisch antworten?",

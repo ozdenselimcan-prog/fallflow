@@ -23,7 +23,7 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 30, color: "#5c5c5c" }}>KI-Assistent für Betriebe jeder Branche: beantwortet Kunden-E-Mails, vereinbart Termine, bereitet Aufträge vor.</div>
         </div>
         <div style={{ display: "flex", gap: 14 }}>
-          {["E-Mail-Antworten", "Termine", "Angebote", "Fallakte"].map((t) => (
+          {["E-Mail-Antworten", "Termine", "Angebote", "Fertige Aufträge"].map((t) => (
             <div key={t} style={{ fontSize: 24, padding: "10px 20px", borderRadius: 999, background: "#f2f2f2", color: "#0a0a0a" }}>
               {t}
             </div>

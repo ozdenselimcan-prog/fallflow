@@ -10,7 +10,7 @@ import { PILOT_OFFER, plans } from "@/lib/config/pricing";
 const price = PILOT_OFFER.active ? PILOT_OFFER.priceEur : Math.min(...plans.map((p) => p.priceEur));
 
 /** Eine E-Mail im Beispiel-Postfach: Absender, Betreff, Text – damit sofort klar ist, dass es um E-Mails geht. */
-function MailCard({ from, subject, time, ours, avatar, delay, children }: { from: string; subject: string; time: string; ours?: boolean; avatar: ReactNode; delay: number; children: ReactNode }) {
+export function MailCard({ from, subject, time, ours, avatar, delay, children }: { from: string; subject: string; time: string; ours?: boolean; avatar: ReactNode; delay: number; children: ReactNode }) {
   return (
     <div className={`hero-reveal rounded-xl border bg-white text-left shadow-sm ${ours ? "border-accent/40 ring-1 ring-accent/15" : "border-zinc-200"}`} style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-start gap-3 border-b border-zinc-100 px-4 py-3">

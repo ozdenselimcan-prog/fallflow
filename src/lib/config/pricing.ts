@@ -13,13 +13,13 @@ export interface Plan {
 }
 
 /** In jedem Plan enthalten – überall vollständig aufgeführt, damit kein Plan "kleiner" wirkt. */
-const COMMON_FEATURES = [
-  "Automatische E-Mail-Antworten mit Ihren Texten & PDF-Vorlagen",
-  "Fallakte mit Vollständigkeit in %",
-  "Ausgefüllte PDFs werden automatisch ausgelesen",
+export const COMMON_FEATURES = [
+  "Automatische Antworten in Ihrem Namen, mit Ihren Texten & PDF-Formularen",
+  "Übersicht je Auftrag: was schon da ist und was noch fehlt",
+  "Ausgefüllte Formulare werden automatisch ausgelesen",
   "Terminvereinbarung per E-Mail & Terminerinnerungen",
-  "Angebote als PDF mit KI-Entwurf",
-  "Mehrere Mitarbeiter",
+  "Angebote als PDF – die KI macht einen Entwurf",
+  "Für Ihr ganzes Team",
   "Monatlich kündbar",
 ];
 
@@ -34,7 +34,6 @@ export const plans: Plan[] = [
     priceEur: 149,
     trial: false,
     caseLimit: 500,
-   
     extras: ["500 Kundenanfragen/Monat"],
   }),
   plan({
@@ -43,7 +42,6 @@ export const plans: Plan[] = [
     priceEur: 249,
     trial: false,
     caseLimit: null,
-   
     extras: ["Unbegrenzte Kundenanfragen", "Prioritätssupport"],
   }),
 ];
