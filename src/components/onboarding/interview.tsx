@@ -357,7 +357,7 @@ export function Interview({ profile, onProfile, company, firstName, initial, onD
               <Plus className="size-4" /> <span className="hidden sm:inline">Hinzufügen</span>
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">Später jederzeit änderbar unter KI-Assistent → Wissen & Preise.</p>
+          <p className="text-xs text-muted-foreground">Später jederzeit änderbar unter KI-Assistent → Preise & häufige Fragen.</p>
         </div>
       );
       break;

@@ -22,7 +22,7 @@ export default async function BusinessProfilePage() {
         <ArrowLeft className="size-4" /> KI-Assistent
       </Link>
       <PageHeader
-        title="Ihr Betrieb"
+        title="Leistungen & Betrieb"
         description="Branche, Leistungen, die Angaben, die der Assistent erfragt, die Unterlagen, die Kunden schicken sollen, und die Themen, bei denen Sie selbst antworten."
       />
       <BusinessProfileCard

@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/card";
 import { can } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Wissen & Preise" };
+export const metadata: Metadata = { title: "Preise & häufige Fragen" };
 
 export default async function KnowledgePage() {
   const session = await requireSession();
@@ -16,8 +16,8 @@ export default async function KnowledgePage() {
         <ArrowLeft className="size-4" /> KI-Assistent
       </Link>
       <PageHeader
-        title="Wissen & Preise"
-        description="Feste Preise und Antworten auf häufige Fragen – damit beantwortet die KI einfache Fragen Ihrer Kunden selbst, statt sie an Sie weiterzugeben."
+        title="Preise & häufige Fragen"
+        description="Feste Preise und Antworten auf häufige Fragen – damit beantwortet FallFlow einfache Fragen Ihrer Kunden selbst, statt sie an Sie weiterzugeben."
       />
       <KnowledgeEditor canEdit={can(session.role, "assistant:manage")} />
     </>

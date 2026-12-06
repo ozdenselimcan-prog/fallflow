@@ -4,7 +4,7 @@ import { FEATURES } from "@/lib/config/features";
 import { Check, Copy, Download, FileText, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import type { Plan } from "@/lib/config/pricing";
+import { pilotPriceFor, PILOT_OFFER, type Plan } from "@/lib/config/pricing";
 import { ConnectionsPanel } from "@/components/dashboard/connections-panel";
 import { CompanyForm, ProfileForm } from "@/components/dashboard/settings-forms";
 import { CalendarCard } from "@/components/dashboard/calendar-card";
@@ -233,10 +233,29 @@ export function SettingsBoard({ data, initialTab, integrationNotice }: Props) {
             <Card>
               <CardHeader title="Aktueller Plan" action={<Badge tone="accent">{SUB_STATUS_LABELS[subscription.status]}</Badge>} />
               <div className="space-y-4 p-5">
-                <p>
+                <p className="flex flex-wrap items-baseline gap-x-2">
                   <span className="text-2xl font-semibold">{plan.name}</span>
-                  <span className="ml-2 text-muted-foreground">{plan.priceEur} €/Monat</span>
+                  {pilotPriceFor(plan.id) !== null ? (
+                    <>
+                      <span className="font-semibold">{pilotPriceFor(plan.id)} €/Monat</span>
+                      <s className="text-muted-foreground">{plan.priceEur} €</s>
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">{plan.priceEur} €/Monat</span>
+                  )}
                 </p>
+                {pilotPriceFor(plan.id) !== null && <p className="-mt-2 text-sm text-muted-foreground">Einführungspreis – dauerhaft für die ersten {PILOT_OFFER.slots} Betriebe.</p>}
+                {!hasStripeCustomer && canManageBilling && (
+                  <div className="rounded-xl border border-border bg-muted/50 p-4">
+                    <p className="text-sm font-medium">
+                      {subscription.currentPeriodEnd ? `Ihre kostenlose Testphase läuft bis ${formatDate(subscription.currentPeriodEnd)}.` : "Sie testen FallFlow gerade kostenlos."}
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">Danach pausiert FallFlow, bis Sie weitermachen. Abgebucht wird erst nach Ende der Testphase.</p>
+                    <Link href="/dashboard/payment" className={buttonStyles({ className: "mt-3" })}>
+                      Weiter mit FallFlow – {pilotPriceFor(plan.id) ?? plan.priceEur} €/Monat
+                    </Link>
+                  </div>
+                )}
                 <ul className="space-y-1.5 text-sm">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-center gap-2">
@@ -244,7 +263,7 @@ export function SettingsBoard({ data, initialTab, integrationNotice }: Props) {
                     </li>
                   ))}
                 </ul>
-                {subscription.currentPeriodEnd && <p className="text-sm text-muted-foreground">Aktuelle Periode bis {formatDate(subscription.currentPeriodEnd)}</p>}
+                {hasStripeCustomer && subscription.currentPeriodEnd && <p className="text-sm text-muted-foreground">Bezahlt bis {formatDate(subscription.currentPeriodEnd)}</p>}
                 {cancelAtPeriodEnd && (
                   <Notice tone="info">
                     Gekündigt{subscription.currentPeriodEnd ? ` zum ${formatDate(subscription.currentPeriodEnd)}` : ""}. Bis dahin stehen alle Funktionen weiterhin zur Verfügung. 30 Tage nach Vertragsende werden alle Daten gelöscht – laden Sie sie vorher unten herunter.
@@ -260,11 +279,14 @@ export function SettingsBoard({ data, initialTab, integrationNotice }: Props) {
                 {upgrades.length > 0 && canManageBilling && (
                   <div className="space-y-2">
                     <Button
+                      variant="ghost"
+                      size="sm"
+                      className="border border-border bg-card"
                       disabled={!stripeReady || billingBusy}
                       title={stripeReady ? undefined : "Stripe ist noch nicht konfiguriert"}
                       onClick={() => goToStripe("/api/billing/checkout", { plan: upgrades[0].id })}
                     >
-                      Auf {upgrades[0].name} upgraden
+                      Mehr Anfragen nötig? Auf {upgrades[0].name} wechseln
                     </Button>
                     {!stripeReady && <p className="text-xs text-muted-foreground">Die Zahlungsabwicklung (Stripe) ist vorbereitet, aber noch nicht aktiviert: STRIPE_SECRET_KEY und STRIPE_WEBHOOK_SECRET fehlen.</p>}
                   </div>

@@ -103,13 +103,13 @@ export function KnowledgeEditor({ canEdit }: { canEdit: boolean }) {
       {error && <Notice tone="error">{error}</Notice>}
 
       <Card>
-        <CardHeader title="Preisliste" description={`Feste Preise, die die KI nennen darf (${filledPrices} ausgefüllt). Z. B. „Herrenschnitt – 25 €“ oder „Anfahrt – 39 €“.`} />
+        <CardHeader title="Preisliste" description={`Feste Preise, die FallFlow nennen darf (${filledPrices} ausgefüllt). Z. B. „Anfahrt – 39 €“ oder „Dachrinnenreinigung – ab 120 €“.`} />
         <div className="space-y-2 p-5">
           {prices.map((p, i) => (
             <div key={i} className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1.4fr_0.8fr_1.6fr_auto] sm:items-center sm:border-0 sm:p-0">
-              <Input value={p.item} disabled={!canEdit} placeholder="Leistung, z. B. Herrenschnitt" aria-label="Leistung" onChange={(e) => { setPrices(prices.map((x, k) => (k === i ? { ...x, item: e.target.value } : x))); touch(); }} />
-              <Input value={p.price} disabled={!canEdit} placeholder="Preis, z. B. 25 € oder ab 299 €" aria-label="Preis" onChange={(e) => { setPrices(prices.map((x, k) => (k === i ? { ...x, price: e.target.value } : x))); touch(); }} />
-              <Input value={p.note} disabled={!canEdit} placeholder="Hinweis (optional), z. B. inkl. Waschen" aria-label="Hinweis" onChange={(e) => { setPrices(prices.map((x, k) => (k === i ? { ...x, note: e.target.value } : x))); touch(); }} />
+              <Input value={p.item} disabled={!canEdit} placeholder="Leistung, z. B. Anfahrt" aria-label="Leistung" onChange={(e) => { setPrices(prices.map((x, k) => (k === i ? { ...x, item: e.target.value } : x))); touch(); }} />
+              <Input value={p.price} disabled={!canEdit} placeholder="Preis, z. B. 39 € oder ab 120 €" aria-label="Preis" onChange={(e) => { setPrices(prices.map((x, k) => (k === i ? { ...x, price: e.target.value } : x))); touch(); }} />
+              <Input value={p.note} disabled={!canEdit} placeholder="Hinweis (optional), z. B. pro m², zzgl. Material" aria-label="Hinweis" onChange={(e) => { setPrices(prices.map((x, k) => (k === i ? { ...x, note: e.target.value } : x))); touch(); }} />
               {canEdit && (
                 <button type="button" onClick={() => { setPrices(prices.filter((_, k) => k !== i)); touch(); }} className="justify-self-end rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-danger" aria-label="Zeile löschen">
                   <X className="size-4" />

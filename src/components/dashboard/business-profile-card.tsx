@@ -36,6 +36,7 @@ export function BusinessProfileCard({ initial, website, canEdit }: { initial: Pr
             setSaved(false);
           }}
           website={website}
+          existing
         />
       </fieldset>
       <div className="mt-6 space-y-3">

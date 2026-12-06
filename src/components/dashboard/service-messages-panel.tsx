@@ -277,7 +277,7 @@ export function ServiceMessagesPanel({
                   </div>
                   <div>
                     <p className="mb-1 text-xs font-medium text-muted-foreground">
-                      Nachricht – Tipp: Schreiben Sie hier, was Sie vom Kunden brauchen (z. B. „Bitte senden Sie uns Ihre Telefonnummer und E-Mail-Adresse“). Das zählt per E-Mail automatisch als benötigte Angabe. Den Hinweis auf angehängte Formulare und benötigte Unterlagen ergänzt FallFlow automatisch.
+                      Nachricht an den Kunden
                     </p>
                     <Textarea rows={3} disabled={!canEdit} placeholder={BODY_PLACEHOLDER(row)} value={bodies[row] ?? ""} onChange={(e) => setBodies({ ...bodies, [row]: e.target.value })} />
                   </div>

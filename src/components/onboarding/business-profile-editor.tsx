@@ -60,7 +60,12 @@ function ChipList({ label, hint, items, onChange, placeholder }: { label: string
  * Einrichtung "Ihr Betrieb": Der Betrieb beschreibt sich (oder nennt seine Website), die KI schlägt Branche, Leistungen,
  * Angaben, Unterlagen und Themen für den Menschen vor – alles bleibt frei änderbar.
  */
-export function BusinessProfileEditor({ value, onChange, website }: { value: ProfileDraft; onChange: (v: ProfileDraft) => void; website: string }) {
+/** Handwerke zuerst, die übrigen Branchen danach. */
+const HANDWERK = ["dachdecker", "elektriker", "maler", "shk", "tischler", "fliesen", "garten", "photovoltaik"];
+const PRESETS_SORTED = [...INDUSTRY_PRESETS].sort((a, b) => Number(!HANDWERK.includes(a.id)) - Number(!HANDWERK.includes(b.id)));
+
+/** existing = Betrieb ist schon eingerichtet: Schnellstart nur eingeklappt und mit Warnung (er ersetzt die Einrichtung). */
+export function BusinessProfileEditor({ value, onChange, website, existing = false }: { value: ProfileDraft; onChange: (v: ProfileDraft) => void; website: string; existing?: boolean }) {
   const [description, setDescription] = useState(value.description);
   const [useWebsite, setUseWebsite] = useState(Boolean(website));
   const [pending, setPending] = useState(false);
@@ -84,11 +89,15 @@ export function BusinessProfileEditor({ value, onChange, website }: { value: Pro
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-sm font-medium">Schnellstart: Ihre Branche wählen</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">Fertige Vorlage mit typischen Leistungen, Angaben und Unterlagen – danach können Sie alles anpassen.</p>
+      <details open={!existing} className={existing ? "rounded-xl border border-border p-4" : ""}>
+        <summary className={existing ? "cursor-pointer text-sm font-medium" : "list-none text-sm font-medium [&::-webkit-details-marker]:hidden"}>
+          {existing ? "Komplett neu mit einer Branchen-Vorlage beginnen" : "Schnellstart: Ihre Branche wählen"}
+        </summary>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {existing ? "Achtung: Eine Vorlage ersetzt Ihre aktuellen Leistungen, Angaben und Unterlagen (erst beim Speichern)." : "Fertige Vorlage mit typischen Leistungen, Angaben und Unterlagen – danach können Sie alles anpassen."}
+        </p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {INDUSTRY_PRESETS.map((p) => (
+          {PRESETS_SORTED.map((p) => (
             <button
               key={p.id}
               type="button"
@@ -115,7 +124,7 @@ export function BusinessProfileEditor({ value, onChange, website }: { value: Pro
             </button>
           ))}
         </div>
-      </div>
+      </details>
       <div className="space-y-3">
         <p className="text-xs text-muted-foreground">Andere Branche oder lieber individuell? Beschreiben Sie Ihren Betrieb – die KI macht einen passenden Vorschlag.</p>
         <Field label="Beschreiben Sie Ihren Betrieb in 2–3 Sätzen" hint="Was bieten Sie an, für wen, und welche Anfragen bekommen Sie typischerweise?">
@@ -151,7 +160,7 @@ export function BusinessProfileEditor({ value, onChange, website }: { value: Pro
 
           <div>
             <p className="text-sm font-medium">Angaben, die der Assistent erfragt</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">Name, E-Mail, Telefon und Leistung fragt er immer ab. „Pflicht“ = ohne diese Angabe gilt der Fall nicht als vollständig.</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Name, E-Mail, Telefon und Leistung fragt er immer ab. „Pflicht“ = ohne diese Angabe gilt die Anfrage nicht als vollständig.</p>
             <label className="mt-2 flex items-start gap-2 rounded-xl border border-border bg-card p-3 text-sm">
               <input
                 type="checkbox"

@@ -27,7 +27,7 @@ export default async function AssistantTemplatesPage() {
       <Link href="/dashboard/assistant" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> KI-Assistent
       </Link>
-      <PageHeader title="Antworten je Leistung" description="Für jede Leistung: der Text, den FallFlow dem Kunden schickt, und die PDF-Formulare, die mitgehen. Bei jeder PDF legen Sie fest, ob der Kunde sie ausgefüllt zurückschicken soll oder ob sie nur zur Info ist." />
+      <PageHeader title="Antworten je Leistung" description="Für jede Leistung: der Text, den FallFlow dem Kunden schickt, und die PDF-Formulare, die mitgehen. Tipp: Schreiben Sie in die Nachricht, was Sie vom Kunden brauchen (z. B. „Bitte schicken Sie uns Ihre Telefonnummer“) – FallFlow fragt das dann nach. Den Hinweis auf angehängte Formulare und Fotos ergänzt FallFlow selbst." />
       <ServiceMessagesPanel
         services={company.services}
         initialMessages={serviceMessages.map((m) => ({
