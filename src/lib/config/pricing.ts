@@ -27,7 +27,7 @@ const plan = (p: Omit<Plan, "features">): Plan => ({ ...p, features: [...p.extra
 
 /** Zentrale Preiskonfiguration – Landingpage und Billing lesen ausschließlich hieraus. */
 export const plans: Plan[] = [
-  plan({ id: "starter", name: "Starter", priceEur: 99, trial: true, caseLimit: 100, extras: ["100 Kundenanfragen/Monat"] }),
+  plan({ id: "starter", name: "Starter", priceEur: 99, trial: true, highlighted: true, caseLimit: 100, extras: ["100 Kundenanfragen/Monat"] }),
   plan({
     id: "pro",
     name: "Pro",
@@ -35,7 +35,6 @@ export const plans: Plan[] = [
     trial: false,
     caseLimit: 500,
    
-    highlighted: true,
     extras: ["500 Kundenanfragen/Monat"],
   }),
   plan({

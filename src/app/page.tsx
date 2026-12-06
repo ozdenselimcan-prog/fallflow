@@ -1,6 +1,6 @@
 import { Footer } from "@/components/landing/footer";
 import { MobileCta } from "@/components/landing/mobile-cta";
-import { BeforeAfterSection, EveningSection, HeroChat, QuickPoints } from "@/components/landing/hero-chat";
+import { BeforeAfterSection, HeroChat } from "@/components/landing/hero-chat";
 import { Navbar } from "@/components/landing/navbar";
 import type { Metadata } from "next";
 import { faqs } from "@/lib/config/faq";
@@ -17,6 +17,7 @@ const HOME_FAQS = [
   "Wie aufwendig ist die Einrichtung?",
   "Schreibt die KI meinen Kunden eigene Texte?",
   "Erfindet die KI Preise?",
+  "Liest FallFlow alle meine E-Mails?",
   "Für welche Betriebe ist FallFlow geeignet?",
   "Wo werden Kundendaten gespeichert?",
 ];
@@ -28,13 +29,11 @@ export default function HomePage() {
       <Navbar />
       <main>
         <HeroChat />
-        <QuickPoints />
+        <SimpleStepsSection />
         <ComparisonSection />
         <MailFlowSection />
         <BeforeAfterSection />
         <AnswersSection />
-        <EveningSection />
-        <SimpleStepsSection />
         <ControlSection />
         <PersonalSection />
         <PricingSection />

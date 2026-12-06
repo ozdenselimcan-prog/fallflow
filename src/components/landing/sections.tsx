@@ -96,7 +96,7 @@ export function FlowSection() {
  * selbsterklärendes "Kurzvideo" ohne echte Videodatei, direkt unter dem Hero. */
 export function MailFlowSection({ h1 = false }: { h1?: boolean } = {}) {
   return (
-    <Section h1={h1} title="So sieht ein echter Fall aus – in Echtzeit." intro="Von der ersten Kundenmail bis zum bestätigten Termin – in 25 Sekunden. Links Ihr Postfach, rechts die Übersicht zum Auftrag, die FallFlow dabei automatisch füllt.">
+    <Section h1={h1} title="So läuft eine Anfrage ab." intro="Von der ersten Kunden-E-Mail bis zum Termin – im Zeitraffer. Links Ihr Postfach, rechts die Übersicht zum Auftrag.">
       <IndustryFilm />
     </Section>
   );
@@ -174,39 +174,15 @@ const VS: { icon: Icon; title: string; others: string; ours: string }[] = [
   },
   {
     icon: ClipboardCheck,
-    title: "Fragt nur, was wirklich fehlt",
+    title: "Fragt nach – und bleibt dran",
     others: "Starre Formulare und Standard-Rückfragen: Der Kunde soll alles noch einmal angeben, auch was längst in seiner Mail steht.",
-    ours: "Liest die Anfrage, erkennt Adresse, Maße und Wünsche und fragt gezielt nur nach dem, was noch fehlt – auch nach Fotos.",
-  },
-  {
-    icon: Repeat,
-    title: "Bleibt dran, bis alles da ist",
-    others: "Nach der ersten Antwort ist Schluss. Ob Fotos oder Formular je kommen, müssen Sie selbst im Blick behalten.",
-    ours: "Erinnert den Kunden, nimmt Fotos und ausgefüllte Formulare entgegen, prüft sie und zeigt Ihnen, wie vollständig der Auftrag ist.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Termin ohne Hin und Her",
-    others: "Für den Termin geht das Mail-Pingpong los: „Wann passt es Ihnen?“ – „Dienstag?“ – „Da kann ich nicht …“",
-    ours: "Ist alles da, nennt der Kunde einfach seine Wunschtage – FallFlow gleicht sie mit Ihren freien Zeiten ab und schlägt einen passenden Termin vor. Verschieben oder Absagen klärt FallFlow auch.",
-  },
-  {
-    icon: MessageCircleQuestion,
-    title: "Beantwortet auch die Fragen zwischendurch",
-    others: "„Kommen Sie nach Dachau?“, „Wann kommen Sie denn?“ – solche Mails landen wieder bei Ihnen.",
-    ours: "Beantwortet sie aus Ihren Angaben und dem Stand des Auftrags. Nur was wirklich Sie braucht, landet bei Ihnen.",
+    ours: "Liest die Anfrage, erkennt Adresse, Maße und Wünsche und fragt nur nach dem, was noch fehlt – auch nach Fotos. Kommt nichts, erinnert FallFlow den Kunden.",
   },
   {
     icon: Siren,
     title: "Erfindet nichts – und erkennt Notfälle",
     others: "Allgemeine KI-Tools formulieren gern etwas dazu – im schlimmsten Fall einen Preis oder eine Zusage, die Sie nie gemacht haben.",
     ours: "Nennt Preise nur wörtlich aus Ihrer Preisliste. Notfälle und Reklamationen kommen sofort aufs Handy und per E-Mail zu Ihnen.",
-  },
-  {
-    icon: Sparkles,
-    title: "Wir richten es für Sie ein",
-    others: "Regeln bauen, Vorlagen schreiben, Schnittstellen verbinden – das bleibt bei den meisten Programmen an Ihnen hängen.",
-    ours: "Sie beantworten ein paar Fragen, wir richten alles ein und prüfen alles persönlich. Sie verbinden nur noch Ihr Postfach.",
   },
 ];
 
@@ -217,7 +193,7 @@ export function ComparisonSection() {
       title="Mehr als eine automatische Antwort."
       intro="Andere E-Mail-Programme – Autoresponder, Outlook-Regeln, KI-Schreibhilfen – schicken eine Antwort, und die Arbeit bleibt bei Ihnen. FallFlow macht aus jeder Anfrage einen fertig vorbereiteten Auftrag."
     >
-      <ul className="grid gap-4">
+      <ul className="grid gap-4 lg:grid-cols-3">
         {VS.map(({ icon: I, title, others, ours }) => (
           <li key={title}>
             <Card className="p-5 sm:p-6">
@@ -227,7 +203,7 @@ export function ComparisonSection() {
                 </span>
                 <h3 className="text-lg font-semibold leading-snug">{title}</h3>
               </div>
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-1">
                 <div className="rounded-lg border border-border bg-muted/50 p-4">
                   <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground">
                     <X className="size-3.5 text-danger" aria-hidden /> ANDERE PROGRAMME
@@ -251,18 +227,18 @@ export function ComparisonSection() {
 }
 
 const control = [
-  "Die KI erfindet keine Preise – Fragen zu Preisen und Sonderfällen gehen an Sie.",
-  "Sie entscheiden: FallFlow antwortet selbst – oder bereitet nur vor und schlägt Ihnen eine Antwort vor, die Sie prüfen und abschicken.",
-  "Jeder Text, den Ihre Kunden bekommen, lässt sich ändern.",
-  "Kein neues Programm: Kunden schreiben wie gewohnt per E-Mail.",
-  "Server in Deutschland, DSGVO-konform. Monatlich kündbar.",
-  "Einrichtung inklusive: Wir richten FallFlow für Ihren Betrieb ein und prüfen alles persönlich, bevor es losgeht.",
+  "FallFlow liest neue E-Mails, um Kundenanfragen zu erkennen. Rechnungen, Werbung und private Mails beantwortet es nicht.",
+  "Nichts wird gelöscht oder verschoben – alle E-Mails bleiben in Ihrem Postfach, wie bisher.",
+  "Antworten gehen in Ihrem Namen aus Ihrem Postfach, mit Texten, die Sie vorher sehen und jederzeit ändern können.",
+  "Sie entscheiden: FallFlow antwortet selbst – oder schlägt nur eine Antwort vor, die Sie prüfen und abschicken.",
+  "Preise nennt FallFlow nur aus Ihrer Preisliste. Fachfragen, Reklamationen und Sonderfälle gehen an Sie.",
+  "Ihre Daten liegen in Rechenzentren in der EU. Zur Auswertung der Texte nutzen wir OpenAI – Einzelheiten in der Datenschutzerklärung. Den Zugang zum Postfach trennen Sie jederzeit mit einem Klick.",
 ];
 
-/** Startseite: die häufigsten Bedenken („Was schreibt die KI meinen Kunden?“) direkt beantworten. */
+/** Startseite: die wichtigste Sorge („Was macht FallFlow mit meinen E-Mails?“) ehrlich beantworten – nur belegbare Aussagen. */
 export function ControlSection() {
   return (
-    <Section title="Sie behalten die Kontrolle.">
+    <Section title="Ihr Postfach bleibt Ihr Postfach." intro="Die wichtigste Frage zuerst: Was macht FallFlow mit Ihren E-Mails?">
       <ul className="grid max-w-4xl gap-3 sm:grid-cols-2">
         {control.map((t) => (
           <li key={t} className="flex items-start gap-3 rounded-lg border border-border bg-card p-4 text-sm leading-relaxed">
@@ -503,7 +479,7 @@ export function PricingSection({ h1 = false }: { h1?: boolean } = {}) {
           <Card key={p.id} className={cn("flex flex-col p-6", p.highlighted && "border-accent ring-1 ring-accent")}>
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">{p.name}</h3>
-              {p.highlighted && <Badge tone="accent">Beliebt</Badge>}
+              {p.highlighted && <Badge tone="accent">Empfohlen zum Start</Badge>}
             </div>
             <p className="mt-4">
               <span className="text-4xl font-semibold tracking-tight">{p.priceEur} €</span>

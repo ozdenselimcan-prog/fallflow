@@ -7,7 +7,9 @@ import { INDUSTRY_FILMS } from "@/lib/config/industry-films";
 import { INDUSTRY_PAGES } from "@/lib/config/industry-pages";
 import { cn } from "@/lib/utils";
 
-const CHOICES = INDUSTRY_PAGES.filter((p) => INDUSTRY_FILMS[p.slug]);
+/** Startseite: nur Handwerksbetriebe zur Auswahl (die übrigen Branchen stehen weiter unter /branchen). */
+const HANDWERK = ["dachdecker", "elektriker", "maler", "heizung-sanitaer", "tischler", "fliesenleger", "garten-landschaftsbau", "photovoltaik"];
+const CHOICES = INDUSTRY_PAGES.filter((p) => INDUSTRY_FILMS[p.slug] && HANDWERK.includes(p.slug));
 
 /** Fall-Film auf der Startseite mit Branchenauswahl: Jeder Besucher sieht ein Beispiel aus seiner eigenen Branche. */
 export function IndustryFilm() {

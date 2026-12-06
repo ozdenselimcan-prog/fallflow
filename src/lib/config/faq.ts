@@ -1,5 +1,9 @@
 export const faqs = [
   {
+    q: "Liest FallFlow alle meine E-Mails?",
+    a: "FallFlow schaut sich neue E-Mails an, um Kundenanfragen zu erkennen. Rechnungen, Werbung, Lieferanten und private Mails beantwortet es nicht und legt dafür auch keinen Auftrag an. Nichts wird gelöscht oder verschoben – Ihr Postfach bleibt, wie es ist. Den Zugang trennen Sie jederzeit in den Einstellungen.",
+  },
+  {
     q: "Für welche Betriebe ist FallFlow geeignet?",
     a: "Für jeden Betrieb, der Kundenanfragen per E-Mail bekommt – vom Handwerksbetrieb über Hausverwaltungen und Werkstätten bis zum Dienstleister. Bei der Einrichtung beschreiben Sie Ihren Betrieb in zwei, drei Sätzen (oder nennen Ihre Website). Die KI schlägt daraus Ihre Leistungen, die Angaben, die sie bei Kunden erfragen soll, und die typischen Unterlagen vor. Sie prüfen und ändern alles, bevor es losgeht.",
   },

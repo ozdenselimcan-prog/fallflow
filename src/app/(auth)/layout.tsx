@@ -14,7 +14,7 @@ const benefits = [
 ];
 
 const trust = [
-  { icon: ShieldCheck, text: "Server in Deutschland · DSGVO" },
+  { icon: ShieldCheck, text: "Daten in der EU gespeichert" },
   { icon: CreditCard, text: "Testen ohne Kreditkarte" },
   { icon: Clock, text: "In 10 Minuten eingerichtet" },
 ];
