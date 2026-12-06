@@ -1,8 +1,9 @@
-import { ArrowRight, Check, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { GmailLogo, OutlookLogo } from "@/components/landing/mail-logos";
+import { CustomerAvatar, RooferLogo } from "@/components/landing/example-avatars";
 import { Card } from "@/components/ui/card";
 import { PILOT_OFFER, plans } from "@/lib/config/pricing";
 
@@ -10,13 +11,11 @@ import { PILOT_OFFER, plans } from "@/lib/config/pricing";
 const price = PILOT_OFFER.active ? PILOT_OFFER.priceEur : Math.min(...plans.map((p) => p.priceEur));
 
 /** Eine E-Mail im Beispiel-Postfach: Absender, Betreff, Text – damit sofort klar ist, dass es um E-Mails geht. */
-function MailCard({ from, subject, time, ours, delay, children }: { from: string; subject: string; time: string; ours?: boolean; delay: number; children: ReactNode }) {
+function MailCard({ from, subject, time, ours, avatar, delay, children }: { from: string; subject: string; time: string; ours?: boolean; avatar: ReactNode; delay: number; children: ReactNode }) {
   return (
     <div className={`hero-reveal rounded-xl border bg-white text-left shadow-sm ${ours ? "border-accent/40 ring-1 ring-accent/15" : "border-zinc-200"}`} style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-start gap-3 border-b border-zinc-100 px-4 py-3">
-        <span className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${ours ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600"}`}>
-          {ours ? <Sparkles className="size-4" /> : from.charAt(0)}
-        </span>
+        <span className="shrink-0">{avatar}</span>
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline justify-between gap-2 text-sm">
             <span className="truncate font-semibold text-zinc-900">{from}</span>
@@ -76,10 +75,10 @@ export function HeroChat() {
             <GmailLogo className="size-3.5" />
             <OutlookLogo className="size-3.5" /> IHR POSTFACH
           </p>
-          <MailCard from="Thomas Weber" subject="Sturmschaden am Dach" time="21:07" delay={420}>
+          <MailCard from="Thomas Weber" subject="Sturmschaden am Dach" time="21:07" avatar={<CustomerAvatar className="size-10" />} delay={420}>
             Hallo, bei uns fehlen nach dem Sturm ein paar Ziegel, es tropft schon ins Dachfenster. Können Sie sich das anschauen?
           </MailCard>
-          <MailCard from="Dachdeckerei Ziegler" subject="Re: Sturmschaden am Dach" time="21:09" ours delay={1100}>
+          <MailCard from="Dachdeckerei Ziegler" subject="Re: Sturmschaden am Dach" time="21:09" ours avatar={<RooferLogo className="size-10" />} delay={1100}>
             Guten Abend Herr Weber, danke für Ihre Nachricht! Damit wir das schnell einschätzen können: Schicken Sie uns bitte 2–3 Fotos vom Schaden und Ihre Adresse – einfach als Antwort auf diese E-Mail.
           </MailCard>
           <p className="hero-reveal text-center text-xs text-zinc-500 [animation-delay:1500ms]">Automatisch beantwortet von FallFlow – 2 Minuten nach der Anfrage</p>
