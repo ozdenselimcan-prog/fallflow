@@ -49,6 +49,28 @@ function TranslateButton({ caseId, messageId, onText }: { caseId: string; messag
   );
 }
 
+/** Trennt den neuen Text einer Mail von der zitierten alten Nachricht darunter (Antwort-Verlauf). */
+function splitQuote(text: string): [string, string] {
+  const m = /\n(?:Am [^\n]*(?:\n[^\n]*)?schrieb|On [^\n]*wrote|-{2,}\s*(?:Ursprüngliche|Original)|>)/.exec(text);
+  if (!m || m.index < 1) return [text, ""];
+  return [text.slice(0, m.index).trimEnd(), text.slice(m.index + 1)];
+}
+
+/** Neuer Text sichtbar, zitierte frühere Nachricht eingeklappt. */
+function MessageText({ text }: { text: string }) {
+  const [main, quoted] = splitQuote(text);
+  if (!quoted) return <>{text}</>;
+  return (
+    <>
+      {main}
+      <details className="mt-1 text-xs opacity-80">
+        <summary className="cursor-pointer select-none">… frühere Nachricht anzeigen</summary>
+        <span className="mt-1 block whitespace-pre-line">{quoted}</span>
+      </details>
+    </>
+  );
+}
+
 /** Chronologischer Gesprächsverlauf über alle Kanäle mit Zustellstatus – nichts wird als „gesendet“ gezeigt, was nicht versendet wurde. */
 export function MessageThread({
   messages,
@@ -84,7 +106,7 @@ export function MessageThread({
               m.role === "user" ? "bg-accent text-white" : m.role === "staff" ? "border border-dashed border-border bg-card" : "bg-muted",
             )}
           >
-            {m.content}
+            <MessageText text={m.content} />
             {german[m.id] && <span className="mt-2 block border-t border-current/20 pt-2 text-xs opacity-90">Deutsch: {german[m.id]}</span>}
           </span>
         </div>

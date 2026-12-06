@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { caseIdSchema } from "@/lib/validation";
 import { ArrowLeft, Download, Eye } from "lucide-react";
-import { ReadinessBadge, StatusBadge } from "@/components/dashboard/badges";
+import { StatusBadge } from "@/components/dashboard/badges";
 import { CaseActions } from "@/components/dashboard/case-actions";
 import { CaseEditor } from "@/components/dashboard/case-editor";
 import { AiStatusCard, CompletenessCard, PreparedCard, SummaryCard } from "@/components/dashboard/case-file";
@@ -17,6 +17,7 @@ import { PhotoCard } from "@/components/dashboard/photo-card";
 import { QuoteCard } from "@/components/dashboard/quote-card";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
 import { Badge, Card, CardHeader } from "@/components/ui/card";
+import { buttonStyles } from "@/components/ui/button";
 import { Notice } from "@/components/ui/states";
 import { can } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/auth/session";
@@ -28,14 +29,13 @@ import { FORM_ENTRIES_KEY, parseFormEntries } from "@/lib/cases/form-entries";
 import { attentionOf } from "@/lib/cases/attention";
 import { getStore } from "@/lib/data";
 import { publicDocument } from "@/lib/documents/public";
-import { currentUploadLink, SKIPPED_ATTACHMENTS_KEY } from "@/lib/intake/case-ops";
+import { SKIPPED_ATTACHMENTS_KEY } from "@/lib/intake/case-ops";
 import { buildChecklist, documentRequirements, readinessOf } from "@/lib/intake/checklist";
 import { formatDateTime, timeAgo } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Anfrage" };
 
 const KNOWN_KEYS = new Set([...FIELD_GROUPS.flatMap((g) => g.fields.map((f) => f.key)), "appointmentWish"]);
-const SOURCE_LABELS = { widget: "Website-Chat", email: "E-Mail", phone: "Telefon", whatsapp: "WhatsApp", manual: "Manuell angelegt", demo: "Demo" } as const;
 
 export default async function CaseDetailPage({ params }: PageProps<"/dashboard/cases/[id]">) {
   const { id } = await params;
@@ -45,7 +45,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
   const store = await getStore(session);
   // Keine dieser Abfragen hängt vom Ergebnis der anderen ab, alle brauchen nur die id – parallel statt
   // nacheinander (spart eine Datenbank-Runde beim Öffnen einer Fallakte).
-  const [c, events, messages, documents, questions, company, templateDocs, templates, subscription, serviceMessages] = await Promise.all([
+  const [c, events, messages, documents, questions, company, templateDocs, templates, subscription, serviceMessages, appointments] = await Promise.all([
     store.getCase(id).catch(() => null),
     store.listEvents(id),
     store.listMessages(id),
@@ -56,6 +56,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
     store.listDocumentTemplates(),
     store.getSubscription(),
     store.listServiceMessages(),
+    store.listAppointments(),
   ]);
   if (!c) notFound();
   const canWrite = can(session.role, "cases:write");
@@ -94,44 +95,76 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
       return { td, title, files: [...new Map(files.map((f) => [f.id, f])).values()] };
     });
 
+  // Was der Betrieb jetzt tun soll – genau eine Hauptaufgabe.
+  const nowIso = new Date().toISOString();
+  const proposed = appointments.find((a) => a.caseId === c.id && a.status === "proposed" && a.startsAt >= nowIso);
+  const reason = attentionOf(c.fields);
+  const isQuestion = /^Frage des Kunden:\s*/.test(reason);
+  const todo: { title: string; detail?: string; button?: string; href?: string } | null =
+    c.status === "NEEDS_REPLY"
+      ? {
+          title: isQuestion ? `Der Kunde fragt: „${reason.replace(/^Frage des Kunden:\s*/, "")}?“` : reason || "Der Kunde möchte persönlich von Ihnen hören.",
+          detail: "FallFlow hat hier bewusst nicht selbst geantwortet. Der Kunde hat eine Eingangsbestätigung bekommen.",
+          button: "Kunden antworten",
+          href: "#antworten",
+        }
+      : proposed
+        ? { title: `Terminvorschlag: ${formatDateTime(proposed.startsAt)}`, detail: "Bitte bestätigen oder einen anderen Termin wählen – der Kunde bekommt dann automatisch Bescheid.", button: "Termin bestätigen", href: "/dashboard/calendar" }
+        : c.status === "READY_FOR_REVIEW" || c.status === "COMPLETE"
+          ? { title: "Alle Angaben sind da.", detail: "Schauen Sie kurz drüber und übernehmen Sie den Auftrag (Knopf unten)." }
+          : null;
+  // Verlauf ohne technische Einträge
+  const history = events.filter((e) => !/^(Status:|Benachrichtigung an das Büro)/.test(e.text));
+
   return (
     <div className="space-y-6">
       <LiveRefresh active={c.status === "NEW" || c.status === "QUALIFYING"} everyMs={10000} />
-      <Link href="/dashboard/cases" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Alle Fälle
+      <Link href="/dashboard/intake" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> Alle Anfragen
       </Link>
 
-      <header className="space-y-4">
+      <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{c.customerName && c.customerName !== "Unbekannt" ? c.customerName : (c.fields.email ?? c.customerName)}</h1>
           <StatusBadge status={c.status} />
-          <ReadinessBadge readiness={readiness} />
         </div>
         <p className="text-sm text-muted-foreground">
-          Anfrage · {SOURCE_LABELS[c.source]} · eingegangen am {formatDateTime(c.createdAt)} · zuletzt aktiv {timeAgo(c.updatedAt)}
+          {c.service ? `${c.service} · ` : ""}eingegangen am {formatDateTime(c.createdAt)} · zuletzt aktiv {timeAgo(c.updatedAt)}
         </p>
-        <CaseActions caseId={c.id} customerName={c.customerName} email={c.fields.email ?? ""} status={c.status} canWrite={canWrite} />
       </header>
+
+      {/* Das ist zu tun: eine klare Hauptaufgabe, die übrigen Aktionen darunter */}
+      <Card className={todo ? "border-warning/40 bg-warning-soft/40 p-5" : "p-5"}>
+        {todo ? (
+          <>
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground">DAS IST ZU TUN</p>
+            <p className="mt-1 font-semibold">{todo.title}</p>
+            {todo.detail && <p className="mt-1 text-sm text-muted-foreground">{todo.detail}</p>}
+            {todo.href && (
+              <a href={todo.href} className={buttonStyles({ size: "lg", className: "mt-4 w-full sm:w-auto" })}>
+                {todo.button}
+              </a>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {c.status === "CONVERTED" ? "Erledigt – Sie haben den Auftrag übernommen." : "Hier müssen Sie gerade nichts tun – FallFlow kümmert sich um die Anfrage."}
+          </p>
+        )}
+        <div className="mt-4 border-t border-border pt-4">
+          <CaseActions caseId={c.id} customerName={c.customerName} email={c.fields.email ?? ""} status={c.status} canWrite={canWrite} />
+        </div>
+      </Card>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <aside className="space-y-4 lg:order-2">
-          {attentionOf(c.fields) && (
-            <Notice>
-              <span className="font-medium">Aufmerksamkeit benötigt: </span>
-              {attentionOf(c.fields)}. Die KI hat nicht automatisch geantwortet – bitte antworten Sie dem Kunden selbst. Danach im{" "}
-              <Link href="/dashboard/inbox" className="font-medium underline">
-                Posteingang
-              </Link>{" "}
-              auf „Erledigt“ klicken (passiert automatisch, wenn Sie aus FallFlow antworten).
-            </Notice>
-          )}
-          <CompletenessCard checklist={checklist} readiness={readiness} />
+          {checklist.missing.length > 0 && <CompletenessCard checklist={checklist} readiness={readiness} />}
           {showPrepared && <PreparedCard checklist={checklist} fields={c.fields} summary={c.summary} />}
-          <Card>
-            <CardHeader title="Verlauf & KI-Aktivitäten" />
-            <ol className="space-y-4 px-5 py-4">
-              {events.length === 0 && <li className="text-sm text-muted-foreground">Noch keine Ereignisse.</li>}
-              {events.map((e) => (
+          <details className="rounded-2xl border border-border bg-card">
+            <summary className="cursor-pointer px-5 py-3 text-sm font-semibold">Verlauf</summary>
+            <ol className="space-y-4 border-t border-border px-5 py-4">
+              {history.length === 0 && <li className="text-sm text-muted-foreground">Noch nichts passiert.</li>}
+              {history.map((e) => (
                 <li key={e.id} className="flex gap-3">
                   <span className="mt-1.5 size-2 shrink-0 rounded-full bg-accent" />
                   <div>
@@ -141,12 +174,15 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
                 </li>
               ))}
             </ol>
-          </Card>
+          </details>
         </aside>
 
         <div className="space-y-6 lg:order-1 lg:col-span-2">
           {c.fields[AI_PAUSED_KEY] === "1" && <AiPauseNotice caseId={c.id} canWrite={canWrite} />}
-          <AiStatusCard checklist={checklist} status={c.status} />
+          <div id="antworten" className="scroll-mt-20">
+            <CommunicationPanel caseId={c.id} messages={messages} canWrite={canWrite} hasEmail={Boolean(c.fields.email) || (c.source === "whatsapp" && Boolean(c.fields.phone))} whatsapp={c.source === "whatsapp"} title="Nachrichten" language={c.fields.lang && c.fields.lang !== "de" ? (LANGUAGE_NAMES[c.fields.lang] ?? c.fields.lang) : undefined} />
+          </div>
+          {["NEW", "QUALIFYING", "WAITING_FOR_CUSTOMER"].includes(c.status) && <AiStatusCard checklist={checklist} status={c.status} />}
           <SummaryCard summary={c.summary} />
           {returnForms.length > 0 && (
             <Card>
@@ -212,13 +248,11 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
             requirements={documentRequirements(c.fields, foerderOverrides).map((r) => ({ kind: r.kind, required: r.required }))}
             customerName={c.customerName}
             email={c.fields.email ?? ""}
-            uploadLink={currentUploadLink(c)}
             canWrite={canWrite}
           />
           {profiled && <PhotoCard caseId={c.id} canWrite={canWrite} />}
           {profiled && <QuoteCard caseId={c.id} canWrite={canWrite} />}
           {!profiled && <KiToolsCard caseId={c.id} events={events} yearBuilt={c.fields.yearBuilt} hasEmail={Boolean(c.fields.email)} canWrite={canWrite} locked={!hasAiTools(subscription.plan)} />}
-          <CommunicationPanel caseId={c.id} messages={messages} canWrite={canWrite} hasEmail={Boolean(c.fields.email) || (c.source === "whatsapp" && Boolean(c.fields.phone))} whatsapp={c.source === "whatsapp"} language={c.fields.lang && c.fields.lang !== "de" ? (LANGUAGE_NAMES[c.fields.lang] ?? c.fields.lang) : undefined} />
         </div>
       </div>
     </div>

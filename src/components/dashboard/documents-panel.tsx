@@ -31,8 +31,6 @@ interface Props {
   requirements: DocRequirementView[];
   customerName: string;
   email: string;
-  /** Gültiger Upload-Link des Falls (falls schon erzeugt) */
-  uploadLink: string | null;
   canWrite: boolean;
 }
 
@@ -52,7 +50,7 @@ interface RequestResult {
   reason: string;
 }
 
-export function DocumentsPanel({ caseId, documents, requirements, customerName, email, uploadLink, canWrite }: Props) {
+export function DocumentsPanel({ caseId, documents, requirements, customerName, email, canWrite }: Props) {
   const { pending, error, run } = useMutation();
   const [result, setResult] = useState<RequestResult | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -78,8 +76,7 @@ export function DocumentsPanel({ caseId, documents, requirements, customerName, 
     }
   }
 
-  const link = result?.url ?? uploadLink;
-  const mailto = result && email ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Unterlagen für Ihren Beratungstermin")}&body=${encodeURIComponent(result.message)}` : undefined;
+  const mailto = result && email ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Unterlagen zu Ihrer Anfrage")}&body=${encodeURIComponent(result.message)}` : undefined;
 
   return (
     <Card>
@@ -156,14 +153,6 @@ export function DocumentsPanel({ caseId, documents, requirements, customerName, 
           })}
         </ul>
 
-        {link && canWrite && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-            <span>Sicherer Upload-Link des Kunden:</span>
-            <Button variant="ghost" size="sm" onClick={() => copy("link", link)}>
-              {copied === "link" ? <Check className="size-3.5" /> : <Clipboard className="size-3.5" />} Link kopieren
-            </Button>
-          </div>
-        )}
       </div>
     </Card>
   );

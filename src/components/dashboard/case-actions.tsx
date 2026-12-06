@@ -43,7 +43,7 @@ export function CaseActions({ caseId, customerName, email, status, canWrite }: P
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => patch({ assign: true })} loading={pending} disabled={!canWrite || status === "CONVERTED"} variant={ready ? "primary" : "secondary"}>
-          <UserCheck className="size-4" /> {status === "CONVERTED" ? "Fall übernommen" : "Fall übernehmen"}
+          <UserCheck className="size-4" /> {status === "CONVERTED" ? "Auftrag übernommen" : "Auftrag übernehmen"}
         </Button>
         <Button variant="secondary" onClick={() => setOpen(true)} disabled={!canWrite}>
           <CalendarPlus className="size-4" /> Termin vorschlagen
