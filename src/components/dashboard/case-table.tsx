@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ListChecks } from "lucide-react";
 import { EmptyState } from "@/components/ui/states";
-import { buildingLabel } from "@/lib/cases/fields";
 import type { CaseRecord } from "@/lib/data/types";
 import type { CaseMeta } from "@/lib/intake/meta";
 import { formatDate, timeAgo } from "@/lib/utils";
@@ -10,6 +9,12 @@ import { Completeness, StatusBadge } from "./badges";
 /** Solange kein Name bekannt ist (z. B. bei E-Mail-Anfragen ohne erkannten Absendernamen), die
  * E-Mail-Adresse statt "Unbekannt" anzeigen – besser als Platzhalter. */
 const displayName = (c: Pick<CaseRecord, "customerName" | "fields">) => (c.customerName && c.customerName !== "Unbekannt" ? c.customerName : c.fields.email || c.customerName);
+
+/** Ort des Kunden für die Übersicht (PLZ/Ort) – leer, wenn unbekannt (kein „–“). */
+function placeLabel(f: Record<string, string>): string {
+  const fromStreet = (f.street ?? "").match(/\b\d{5}\s+[^,]+/)?.[0] ?? "";
+  return [f.postalCode, f.city].filter(Boolean).join(" ") || fromStreet;
+}
 
 /** Nur solange FallFlow noch Angaben sammelt, ist ein Prozentwert sinnvoll – danach zählt der Stand. */
 const IN_PROGRESS = new Set<CaseRecord["status"]>(["NEW", "QUALIFYING", "WAITING_FOR_CUSTOMER"]);
@@ -61,7 +66,7 @@ export function CaseTable({ cases, meta = {}, emptyDescription }: { cases: CaseR
                   <Link href={`/dashboard/cases/${c.id}`} className="font-medium hover:text-accent hover:underline">
                     {displayName(c)}
                   </Link>
-                  <p className="text-xs text-muted-foreground">{buildingLabel(c.fields)}</p>
+                  {placeLabel(c.fields) && <p className="text-xs text-muted-foreground">{placeLabel(c.fields)}</p>}
                 </td>
                 <td className="px-4 py-3">{c.service || "–"}</td>
                 <td className="px-4 py-3">
@@ -89,7 +94,7 @@ export function CaseTable({ cases, meta = {}, emptyDescription }: { cases: CaseR
                 <StatusBadge status={c.status} />
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                {c.service || "–"} · {buildingLabel(c.fields)}
+                {[c.service, placeLabel(c.fields)].filter(Boolean).join(" · ") || "Anliegen noch unklar"}
               </p>
               <div className="mt-3 flex items-center justify-between">
                 {IN_PROGRESS.has(c.status) ? <Completeness value={meta[c.id]?.percent ?? c.completeness} /> : <span />}

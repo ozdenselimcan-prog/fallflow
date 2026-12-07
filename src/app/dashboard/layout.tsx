@@ -24,7 +24,6 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       companyName={company.name}
       userName={[session.firstName, session.lastName].filter(Boolean).join(" ") || session.email}
       userEmail={session.email}
-      openRequests={stats.newRequests}
       attentionCount={stats.needsAttention}
       demo={session.demo}
     >

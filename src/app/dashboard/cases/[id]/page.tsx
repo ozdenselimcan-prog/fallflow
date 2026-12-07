@@ -1,4 +1,5 @@
 import { LANGUAGE_NAMES } from "@/lib/ai/language";
+import { friendlyEvent } from "@/lib/intake/event-text";
 import type { Metadata } from "next";
 import { AiPauseNotice } from "@/components/dashboard/ai-pause-notice";
 import { AI_PAUSED_KEY } from "@/lib/intake/engine";
@@ -168,7 +169,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
                 <li key={e.id} className="flex gap-3">
                   <span className="mt-1.5 size-2 shrink-0 rounded-full bg-accent" />
                   <div>
-                    <p className="text-sm font-medium">{e.type === "assessment" ? "KI-Voreinschätzung erstellt (siehe unten)" : e.text}</p>
+                    <p className="text-sm font-medium">{e.type === "assessment" ? "KI-Voreinschätzung erstellt (siehe unten)" : friendlyEvent(e.text)}</p>
                     <p className="text-xs text-muted-foreground">{formatDateTime(e.createdAt)}</p>
                   </div>
                 </li>

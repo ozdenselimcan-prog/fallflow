@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CalendarDays, Globe, Inbox, LayoutDashboard, LogOut, Menu, Settings, Sparkles, Users, X } from "lucide-react";
+import { CalendarDays, Globe, Inbox, LayoutDashboard, LogOut, Menu, Settings, Sparkles, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -39,14 +39,13 @@ interface Props {
   companyName: string;
   userName: string;
   userEmail: string;
-  openRequests: number;
   /** Anzahl "Aufmerksamkeit benötigt" – als Zahl am Posteingang */
   attentionCount?: number;
   demo: boolean;
   children: ReactNode;
 }
 
-export function DashboardShell({ companyName, userName, userEmail, openRequests, attentionCount = 0, demo, children }: Props) {
+export function DashboardShell({ companyName, userName, userEmail, attentionCount = 0, demo, children }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -90,7 +89,14 @@ export function DashboardShell({ companyName, userName, userEmail, openRequests,
           </div>
         ))}
       </nav>
-      <div className="border-t border-border p-4 text-xs text-muted-foreground">{demo ? "Demo-Modus · Daten nur im Arbeitsspeicher" : companyName}</div>
+      <div className="flex items-center justify-between gap-2 border-t border-border p-4 text-xs text-muted-foreground">
+        <span className="min-w-0 truncate">{demo ? "Demo-Modus · Daten nur im Arbeitsspeicher" : companyName}</span>
+        <form action={signOutAction} className="lg:hidden">
+          <button type="submit" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-foreground hover:bg-muted">
+            <LogOut className="size-4" /> Abmelden
+          </button>
+        </form>
+      </div>
     </div>
   );
 
@@ -111,15 +117,12 @@ export function DashboardShell({ companyName, userName, userEmail, openRequests,
             <Menu className="size-5" />
           </button>
           <p className="min-w-0 flex-1 truncate text-sm font-medium">{companyName}</p>
-          <Link href="/dashboard/intake?status=NEW" aria-label={`Benachrichtigungen: ${openRequests} neue Anfragen`} className="relative rounded-xl p-2 hover:bg-muted">
-            <Bell className="size-5" />
-            {openRequests > 0 && <span className="absolute right-0.5 top-0.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white">{openRequests}</span>}
-          </Link>
           <div className="hidden text-right leading-tight sm:block">
             <p className="text-sm font-medium">{userName}</p>
             <p className="text-xs text-muted-foreground">{userEmail}</p>
           </div>
-          <form action={signOutAction}>
+          {/* Am Handy nicht oben neben dem Daumen (versehentlich abgemeldet = neu einloggen) – dort steht es im Menü. */}
+          <form action={signOutAction} className="hidden lg:block">
             <button type="submit" aria-label="Abmelden" title="Abmelden" className="rounded-xl p-2 hover:bg-muted">
               <LogOut className="size-5" />
             </button>
