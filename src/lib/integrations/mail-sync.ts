@@ -4,13 +4,14 @@ import { CaseLimitReachedError } from "@/lib/intake/engine";
 import { findCaseByIdentity } from "@/lib/intake/identity";
 import { needsPaymentSetup } from "@/lib/billing/access";
 import { listActiveConnections, saveConnection } from "./connections-store";
-import { friendlyMailError, type InboundEmail, type MailSyncProvider } from "./email";
+import type { InboundEmail, MailSyncProvider } from "./email";
 import type { Store } from "@/lib/data/store";
 import { unwrapForwardedMail } from "./forwarded";
 import { runAsReplyTo } from "./outbound";
 import { handleInboundMail } from "./inbound-mail";
 import { resolveAnsweredElsewhere } from "@/lib/intake/answered-elsewhere";
 import { getValidTokens } from "./tokens";
+import { healthyMetadata, recordMailboxFailure } from "./mailbox-health";
 
 /** Zuletzt verarbeitete Mail-IDs je Verbindung, um keine Mail doppelt zu bearbeiten (z. B. Gmails `after:`-Suche
  * ist nur tagesgenau und kann dieselbe Mail im nächsten Abruf erneut liefern; zusätzlich schützt das gegen
@@ -32,8 +33,9 @@ function parseFromHeader(raw: string): { email: string; name: string } {
  * dieselbe Pipeline wie der Website-Chat (Kunde/Fall erkennen, KI reagiert). Wird vom Cron aufgerufen
  * (kein Push-Webhook für IMAP-Postfächer).
  */
-export async function syncMailbox(provider: MailSyncProvider): Promise<{ connections: number; messages: number; skipped: number; errors: number }> {
-  const connections = await listActiveConnections(provider.id);
+export async function syncMailbox(provider: MailSyncProvider, opts: { includeErrored?: boolean } = {}): Promise<{ connections: number; messages: number; skipped: number; errors: number }> {
+  // Gestörte Postfächer (siehe mailbox-health.ts) einmal pro Stunde mit abrufen – klappt es wieder, sind sie automatisch zurück.
+  const connections = await listActiveConnections(provider.id, opts.includeErrored);
   let messages = 0;
   let skipped = 0;
   let errors = 0;
@@ -46,7 +48,7 @@ export async function syncMailbox(provider: MailSyncProvider): Promise<{ connect
 
   async function processConnection(connection: (typeof connections)[number]) {
     try {
-      const found = await getValidTokens(provider, connection.companyId);
+      const found = await getValidTokens(provider, connection.companyId, { allowErrored: opts.includeErrored });
       if (!found) return;
       const store = await getPublicStore(connection.companyId);
       if (!store) return;
@@ -68,7 +70,8 @@ export async function syncMailbox(provider: MailSyncProvider): Promise<{ connect
           status: "connected",
           lastSyncedAt: new Date().toISOString(),
           lastError: "",
-          metadata: { ...connection.metadata, seenMailIds: cappedSeenIds },
+          // Abruf geklappt: Fehlerzähler zurück auf null (siehe mailbox-health.ts).
+          metadata: { ...healthyMetadata(connection.metadata), seenMailIds: cappedSeenIds },
         });
       };
 
@@ -107,10 +110,9 @@ export async function syncMailbox(provider: MailSyncProvider): Promise<{ connect
       errors++;
       const message = err instanceof Error ? err.message : "Abruf fehlgeschlagen";
       console.error(`[${provider.id}] Abruf fehlgeschlagen für Büro ${connection.companyId}:`, message);
-      // Status auf "error" setzen (nicht nur lastError speichern): sonst zeigt die Oberfläche weiterhin
-      // "Verbunden" an, obwohl jeder Abruf fehlschlägt (z. B. veraltete Zugangsdaten von vor der
-      // IMAP-Umstellung) – das Büro bekommt den Fehler sonst nie zu sehen.
-      await saveConnection({ companyId: connection.companyId, provider: provider.id, status: "error", lastError: friendlyMailError(message) }).catch(() => {});
+      // Nicht beim ersten Fehler aufgeben: mitzählen, erst nach mehreren Fehlschlägen als gestört markieren und den Betrieb
+      // per E-Mail informieren (siehe mailbox-health.ts).
+      await recordMailboxFailure(connection.companyId, provider.id, message).catch(() => {});
     }
   }
   return { connections: connections.length, messages, skipped, errors };

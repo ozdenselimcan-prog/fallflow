@@ -36,8 +36,10 @@ export default async function DashboardPage() {
     store.listDocumentTemplates(),
     store.listServiceMessages(),
   ]);
-  // Noch kein Postfach verbunden: Hinweis mit Einrichtungs-Video (nicht im Demo-Modus).
-  const mailboxConnected = session.demo || (await listConnections(session.companyId).catch(() => [])).some((c) => c.status === "connected");
+  // Postfach: nicht verbunden (Hinweis mit Video), gestört (rote Karte) oder läuft (grüner Punkt mit „zuletzt geprüft“).
+  const mailbox = session.demo ? null : ((await listConnections(session.companyId).catch(() => [])).find((c) => c.provider === "gmail" || c.provider === "microsoft") ?? null);
+  const mailboxConnected = session.demo || mailbox?.status === "connected";
+  const mailboxBroken = !session.demo && mailbox?.status === "error";
 
   // Kein Gerät für Benachrichtigungen angemeldet (oder die Anmeldung war veraltet und wurde entfernt): Hinweis zeigen.
   const pushMissing = !session.demo && pushConfigured() && !pushSubscriptionsOf(company.businessProfile).some((s) => s.userId === session.userId);
@@ -65,10 +67,36 @@ export default async function DashboardPage() {
           {greeting()}
           {session.firstName ? `, ${session.firstName}` : ""}.
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">Hier sehen Sie, was neu ist und was Sie tun müssen.</p>
+        {mailbox?.status === "connected" ? (
+          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+            <span className="relative flex size-2.5" aria-hidden>
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
+              <span className="relative inline-flex size-2.5 rounded-full bg-success" />
+            </span>
+            <span>
+              FallFlow läuft{mailbox.lastSyncedAt ? <> · Postfach zuletzt geprüft <span suppressHydrationWarning>{timeAgo(mailbox.lastSyncedAt)}</span></> : null}
+            </span>
+          </p>
+        ) : (
+          <p className="mt-1 text-sm text-muted-foreground">Hier sehen Sie, was neu ist und was Sie tun müssen.</p>
+        )}
       </div>
 
-      {!mailboxConnected && (
+      {mailboxBroken && (
+        <Card className="flex flex-col gap-4 border-danger/40 bg-danger-soft/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold text-danger">FallFlow kann Ihr Postfach gerade nicht abrufen</p>
+            <p className="mt-1 text-sm">
+              Neue Anfragen werden so lange nicht beantwortet. {mailbox?.lastError ? `Grund: ${mailbox.lastError}` : ""} Meist wurde das Passwort bzw. App-Passwort geändert.
+            </p>
+          </div>
+          <Link href="/dashboard/settings/connections" className={buttonStyles({ size: "sm", className: "shrink-0" })}>
+            Neu verbinden
+          </Link>
+        </Card>
+      )}
+
+      {!mailboxConnected && !mailboxBroken && (
         <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-semibold">Fast geschafft: Verbinden Sie Ihr E-Mail-Postfach</p>

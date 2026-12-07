@@ -70,7 +70,8 @@ export async function GET(req: NextRequest) {
   }
 
   // E-Mail-Postfächer haben keinen Push-Webhook – neue Nachrichten werden hier für alle Büros abgeholt.
-  const [gmail, microsoft] = await Promise.all([syncMailbox(gmailProvider), syncMailbox(microsoftProvider)]);
+  // Einmal pro Stunde auch gestörte Postfächer erneut versuchen (kurze Ausfälle beim Anbieter heilen so von selbst).
+  const [gmail, microsoft] = await Promise.all([syncMailbox(gmailProvider, { includeErrored: hourly }), syncMailbox(microsoftProvider, { includeErrored: hourly })]);
 
   // Abo-Stand mit Stripe abgleichen (falls ein Webhook nicht angekommen ist) – einmal pro Stunde genügt.
   const billing = new Date().getUTCMinutes() < 10 ? await syncAllSubscriptions() : null;

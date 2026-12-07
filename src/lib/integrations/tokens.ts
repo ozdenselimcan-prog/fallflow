@@ -1,5 +1,6 @@
-import { friendlyMailError, type MailSyncProvider, type ProviderTokens } from "./email";
+import type { MailSyncProvider, ProviderTokens } from "./email";
 import { getConnection, saveConnection, type Connection } from "./connections-store";
+import { recordMailboxFailure } from "./mailbox-health";
 
 const REFRESH_MARGIN_MS = 5 * 60_000;
 
@@ -9,13 +10,13 @@ const REFRESH_MARGIN_MS = 5 * 60_000;
  * `refreshTokens` implementieren), und schreibt das Ergebnis zurück. Gibt null zurück, wenn keine
  * (funktionierende) Verbindung besteht.
  */
-export async function getValidTokens(provider: MailSyncProvider, companyId: string): Promise<{ tokens: ProviderTokens; connection: Connection } | null> {
+export async function getValidTokens(provider: MailSyncProvider, companyId: string, opts: { allowErrored?: boolean } = {}): Promise<{ tokens: ProviderTokens; connection: Connection } | null> {
   const connection = await getConnection(companyId, provider.id);
-  if (!connection || connection.status !== "connected") return null;
+  if (!connection || (connection.status !== "connected" && !(opts.allowErrored && connection.status === "error"))) return null;
   if (!connection.accessToken) {
     // "Verbunden", aber kein lesbarer Zugang (z. B. nach einem Wechsel von CONNECTIONS_SECRET lassen sich die gespeicherten
     // Zugangsdaten nicht mehr entschlüsseln): sichtbar als Fehler markieren, statt das Postfach stillschweigend zu überspringen.
-    await saveConnection({ companyId, provider: provider.id, status: "error", lastError: "Die gespeicherten Zugangsdaten sind nicht mehr lesbar – bitte das Postfach unter „Verbindungen“ neu verbinden." }).catch(() => {});
+    await recordMailboxFailure(companyId, provider.id, "Die gespeicherten Zugangsdaten sind nicht mehr lesbar – bitte das Postfach unter „Verbindungen“ neu verbinden.", { immediate: true }).catch(() => {});
     return null;
   }
 
@@ -40,7 +41,7 @@ export async function getValidTokens(provider: MailSyncProvider, companyId: stri
   } catch (err) {
     const message = err instanceof Error ? err.message : "Token-Erneuerung fehlgeschlagen";
     console.error(`[${provider.id}] Token-Erneuerung fehlgeschlagen für Büro ${companyId}:`, message);
-    await saveConnection({ companyId, provider: provider.id, status: "error", lastError: friendlyMailError(message) });
+    await recordMailboxFailure(companyId, provider.id, message).catch(() => {});
     return null;
   }
 }

@@ -39,6 +39,27 @@ export async function notifyLimitReached(store: Store): Promise<void> {
   }
 }
 
+/**
+ * Postfach lässt sich seit einiger Zeit nicht mehr abrufen (Passwort geändert, App-Passwort widerrufen …): Ohne diese Mail
+ * merkt der Betrieb nicht, dass FallFlow keine Anfragen mehr beantwortet. Geht einmal pro Störung raus (mailbox-health.ts).
+ */
+export async function notifyMailboxBroken(store: Store, account: string, reason: string): Promise<void> {
+  if (isSimulating()) return;
+  const to = await officeRecipients(store, (await store.getAssistant()).notifyEmail);
+  const text = [
+    `FallFlow kann Ihr Postfach${account ? ` (${account})` : ""} gerade nicht abrufen.`,
+    `Grund: ${reason}`,
+    "Solange das so ist, beantwortet FallFlow keine neuen Kundenanfragen – die E-Mails liegen ganz normal in Ihrem Postfach. Häufigste Ursache: Das Passwort bzw. App-Passwort wurde geändert.",
+    `Bitte verbinden Sie das Postfach neu (dauert 2 Minuten): ${siteConfig.appUrl}/dashboard/settings/connections`,
+    `Lieber gemeinsam? Rufen Sie an: ${siteConfig.phone} – oder antworten Sie einfach auf diese E-Mail.`,
+  ].join("\n\n");
+  for (const email of to) {
+    await sendResendMail({ fromName: "FallFlow", to: email, replyTo: [siteConfig.supportEmail], subject: "FallFlow: Ihr Postfach ist nicht mehr verbunden", text }).catch((err) =>
+      console.error("[notify] Postfach-Hinweis an", email, "fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt"),
+    );
+  }
+}
+
 const displayName = (c: CaseRecord) => (c.customerName && c.customerName !== "Unbekannt" ? c.customerName : (c.fields.email ?? "Unbekannter Absender"));
 
 /** Felder, die schon oben als Kontakt stehen bzw. nur intern sind. */

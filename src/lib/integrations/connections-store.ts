@@ -91,9 +91,10 @@ export async function getConnection(companyId: string, provider: StoredProvider)
 }
 
 /** Alle aktiven Verbindungen eines Anbieters, büroübergreifend (für Cron-Sync). */
-export async function listActiveConnections(provider: ConnectionProvider): Promise<Connection[]> {
+/** Verbundene Postfächer eines Anbieters; mit includeErrored auch die gestörten (für den stündlichen Wiederholungsversuch). */
+export async function listActiveConnections(provider: ConnectionProvider, includeErrored = false): Promise<Connection[]> {
   if (!isSupabaseConfigured()) return [];
-  const { data, error } = await admin().from("connections").select("*").eq("provider", provider).eq("status", "connected");
+  const { data, error } = await admin().from("connections").select("*").eq("provider", provider).in("status", includeErrored ? ["connected", "error"] : ["connected"]);
   if (error) {
     console.error("[connections] list:", error.message);
     return [];
