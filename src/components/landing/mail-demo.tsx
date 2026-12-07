@@ -1,12 +1,12 @@
 "use client";
 
-import { AlertCircle, ArrowRight, CalendarCheck, CheckCircle2, Circle, Inbox, Paperclip, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowRight, CalendarCheck, CheckCircle2, Circle, Mail as MailIcon, Paperclip, RotateCcw, Siren, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-type Tone = "neutral" | "accent" | "success" | "warning";
+type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
 
 interface Mail {
   from: "customer" | "ai";
@@ -17,10 +17,10 @@ interface Mail {
 
 interface CaseView {
   status: { label: string; tone: Tone };
-  percent: number;
   fields: [string, string][];
-  checklist: { label: string; done: boolean }[];
-  note?: { tone: "success" | "warning" | "neutral"; text: string };
+  /** Was FallFlow noch braucht (optional = nur „hilfreich“). */
+  checklist: { label: string; done: boolean; optional?: boolean }[];
+  note?: { tone: "success" | "warning" | "danger"; text: string };
 }
 
 interface Step {
@@ -30,122 +30,121 @@ interface Step {
   case: CaseView | null;
 }
 
-const CUSTOMER = "Erika Beispiel <erika@beispiel.de>";
-const OFFICE = "Muster Bedachungen (FallFlow)";
+// Gleicher Beispielbetrieb wie auf der Startseite. Die Texte sind die, die FallFlow heute tatsächlich schickt
+// (Standardtexte aus lib/config/customer-texts.ts, Unterschrift aus den Einstellungen).
+const OFFICE = "Dachdeckerei Ziegler (FallFlow)";
+const SIGN = "Viele Grüße\nDachdeckerei Ziegler\nTel. 08131 123456";
+const SABINE = "Sabine Krüger <sabine.krueger@beispiel.de>";
 
-const base: [string, string][] = [
-  ["Leistung", "Dachreparatur"],
-  ["Name", "Erika Beispiel"],
-  ["Schaden", "Satteldach, ca. 10 m² Ziegel fehlen"],
+const anfrage: [string, string][] = [
+  ["Leistung", "Sturmschaden"],
+  ["Name", "Sabine Krüger"],
+  ["Anliegen", "Nach dem Sturm fehlen Ziegel auf dem Dach"],
 ];
-const withForm: [string, string][] = [...base, ["Adresse", "Lindenweg 7, 82166 Gräfelfing"], ["Wassereintritt", "nein"], ["Aus dem Formular", "Zugang über Garten · Gerüst möglich"]];
+const komplett: [string, string][] = [...anfrage, ["Adresse", "Lindenstraße 4, 85221 Dachau"], ["Telefon", "0171 2345678"]];
+const offen = [
+  { label: "Adresse", done: false },
+  { label: "Telefonnummer", done: false },
+  { label: "Fotos", done: false, optional: true },
+];
+const alles = offen.map((i) => ({ ...i, done: true }));
 
 const SCENARIOS: { id: string; label: string; steps: Step[] }[] = [
   {
     id: "anfrage",
-    label: "Normale Anfrage",
+    label: "Anfrage bis zum Termin",
     steps: [
       {
-        mail: { from: "customer", sender: CUSTOMER, text: "Guten Tag, nach dem Sturm fehlen auf unserem Satteldach einige Ziegel, ca. 10 m². Wir bitten um eine Dachreparatur. Viele Grüße, Erika Beispiel" },
-        action: "Mail geht ein – die KI erkennt Kundenanfrage, Leistung und Angaben und legt den Auftrag an.",
-        case: { status: { label: "Neu", tone: "accent" }, percent: 0, fields: base, checklist: [] },
+        mail: { from: "customer", sender: SABINE, text: "Guten Tag,\n\nnach dem Sturm fehlen bei uns einige Ziegel auf dem Dach. Können Sie sich das anschauen?\n\nViele Grüße\nSabine Krüger" },
+        action: "21:07 Uhr – die Mail kommt in Ihrem Postfach an. FallFlow erkennt eine Kundenanfrage (Sturmschaden) und legt den Auftrag an.",
+        case: { status: { label: "Neu", tone: "accent" }, fields: anfrage, checklist: offen },
       },
       {
         mail: {
           from: "ai",
           sender: OFFICE,
-          text: "Vielen Dank für Ihre Anfrage zur Dachreparatur. Im Anhang finden Sie unser Auftragsformular – bitte ausfüllen und einfach als Antwort auf diese E-Mail zurücksenden.\n\nDamit wir Ihre Anfrage bearbeiten können, schicken Sie uns bitte außerdem: Fotos vom Schaden, Foto der Hausansicht – gern einfach mit dem Handy fotografiert.",
-          attachments: ["Auftragsformular.pdf"],
+          text: `Guten Tag Frau Krüger,\n\nvielen Dank für Ihre Anfrage – wir kümmern uns gern darum.\n\nDamit wir weitermachen können, brauchen wir noch:\n– Ihre Adresse\n– Ihre Telefonnummer\n\nSehr hilfreich wären außerdem ein paar Fotos – einfach als Anhang an Ihre Antwort.\n\nSobald wir das haben, melden wir uns und machen gern einen Termin mit Ihnen aus.\n\n${SIGN}`,
         },
-        action: "Die KI antwortet mit Ihrer Nachricht zur Leistung und Ihrer PDF-Vorlage – und sagt, welche Unterlagen noch fehlen.",
-        case: {
-          status: { label: "Wartet auf Kunde", tone: "warning" },
-          percent: 0,
-          fields: base,
-          checklist: [
-            { label: "Auftragsformular (ausgefüllt)", done: false },
-            { label: "Fotos vom Schaden", done: false },
-            { label: "Hausansicht", done: false },
-          ],
-        },
+        action: "21:09 Uhr – Antwort in Ihrem Namen, aus Ihrem Postfach, mit Ihrer Unterschrift. Gefragt wird nur, was noch fehlt.",
+        case: { status: { label: "Wartet auf Kunde", tone: "warning" }, fields: anfrage, checklist: offen },
       },
       {
-        mail: { from: "customer", sender: CUSTOMER, text: "Hallo, anbei das ausgefüllte Formular und die Fotos vom Schaden.", attachments: ["Auftragsformular_ausgefuellt.pdf", "Schaden_1.jpg", "Schaden_2.jpg"] },
-        action: "Die KI prüft das Formular, übernimmt die eingetragenen Angaben in den Auftrag und legt Formular und Fotos ab.",
-        case: {
-          status: { label: "Wartet auf Kunde", tone: "warning" },
-          percent: 67,
-          fields: withForm,
-          checklist: [
-            { label: "Auftragsformular (ausgefüllt)", done: true },
-            { label: "Fotos vom Schaden", done: true },
-            { label: "Hausansicht", done: false },
-          ],
-        },
+        mail: { from: "customer", sender: SABINE, text: "Hallo,\n\nwir wohnen in der Lindenstraße 4, 85221 Dachau. Telefon 0171 2345678. Zwei Fotos hängen an.\n\nGruß, S. Krüger", attachments: ["Dach_1.jpg", "Dach_2.jpg"] },
+        action: "FallFlow übernimmt Adresse und Telefonnummer in den Auftrag und legt die Fotos ab.",
+        case: { status: { label: "Alle Angaben da", tone: "success" }, fields: komplett, checklist: alles },
       },
       {
-        mail: { from: "ai", sender: OFFICE, text: "Vielen Dank, Ihre Unterlagen sind bei uns angekommen. Damit wir Ihre Anfrage abschließen können, fehlt uns noch: ein Foto der Hausansicht. Sie können es einfach als Antwort auf diese E-Mail schicken." },
-        action: "Fehlt noch etwas, sagt die KI genau was – nicht mehr und nicht weniger.",
+        mail: {
+          from: "ai",
+          sender: OFFICE,
+          text: `Guten Tag Frau Krüger,\n\nvielen Dank, damit haben wir alles, was wir brauchen.\n\nWann passt es Ihnen für einen Termin? Schreiben Sie einfach, an welchen Tagen es bei Ihnen geht – z. B. „Dienstag oder Donnerstag“ – oder ein Datum.\n\n${SIGN}`,
+        },
+        action: "Alles da – FallFlow fragt nach Wunschtagen. Ohne Link: Die Kundin antwortet einfach auf die E-Mail.",
         case: null,
       },
       {
-        mail: { from: "customer", sender: CUSTOMER, text: "Hier noch das Foto vom Haus.", attachments: ["Hausansicht.jpg"] },
-        action: "Jetzt ist alles da.",
+        mail: { from: "customer", sender: SABINE, text: "Donnerstag passt uns gut." },
+        action: "FallFlow gleicht das mit Ihren freien Zeiten und Ihrem Kalender ab und schlägt einen Termin vor.",
         case: {
-          status: { label: "Bereit zur Prüfung", tone: "success" },
-          percent: 100,
-          fields: withForm,
-          checklist: [
-            { label: "Auftragsformular (ausgefüllt)", done: true },
-            { label: "Fotos vom Schaden", done: true },
-            { label: "Hausansicht", done: true },
-          ],
+          status: { label: "Alle Angaben da", tone: "success" },
+          fields: komplett,
+          checklist: alles,
+          note: { tone: "success", text: "Terminvorschlag: Donnerstag, 10:00 Uhr – bitte bestätigen. Sie haben dazu eine E-Mail mit allen Angaben bekommen." },
         },
       },
       {
-        mail: { from: "ai", sender: OFFICE, text: "Vielen Dank, damit haben wir alle Angaben. An welchen Wochentagen (oder an welchem Datum) passt es Ihnen am besten für einen Termin?" },
-        action: "Alles da – die KI fragt nach Wunschtagen. Kein Link, der Kunde antwortet einfach auf die Mail.",
-        case: null,
-      },
-      {
-        mail: { from: "customer", sender: CUSTOMER, text: "Montag oder Dienstag passt uns gut." },
-        action: "Die KI gleicht die Wunschtage mit Ihren freien Zeiten ab und trägt einen Terminvorschlag ein.",
-        case: {
-          status: { label: "Bereit zur Prüfung", tone: "success" },
-          percent: 100,
-          fields: withForm,
-          checklist: [
-            { label: "Auftragsformular (ausgefüllt)", done: true },
-            { label: "Fotos vom Schaden", done: true },
-            { label: "Hausansicht", done: true },
-          ],
-          note: { tone: "success", text: "Termin vorgeschlagen: Montag, 09:00 Uhr – wartet auf Ihre Bestätigung im Kalender." },
-        },
-      },
-      {
-        mail: { from: "ai", sender: OFFICE, text: "Ich habe einen passenden Termin für Sie vorbereitet. Ein Mitarbeiter bestätigt Ihnen den genauen Termin in Kürze." },
-        action: "Fertig: Sie bestätigen nur noch den Termin – die Bestätigung geht automatisch an den Kunden.",
+        mail: { from: "ai", sender: OFFICE, text: `Guten Tag Frau Krüger,\n\ndanke! Wir haben einen passenden Termin für Sie vorgemerkt – Sie bekommen in Kürze die Bestätigung mit Datum und Uhrzeit.\n\n${SIGN}` },
+        action: "Sie tippen auf „Bestätigen“ – die Kundin bekommt: „Ihr Termin steht: Donnerstag um 10:00 Uhr bei Ihnen vor Ort (Lindenstraße 4, 85221 Dachau).“",
         case: null,
       },
     ],
   },
   {
     id: "frage",
-    label: "Kunde stellt eine Frage",
+    label: "Fachfrage",
     steps: [
       {
-        mail: { from: "customer", sender: "Max Muster <max@beispiel.de>", text: "Hallo, wir möchten zwei Dachfenster einbauen lassen. Was kostet das bei Ihnen und wie lange dauert es?" },
-        action: "Die KI erkennt eine echte Frage – darauf soll eine Person antworten, nicht die KI.",
+        mail: { from: "customer", sender: "Max Muster <max@beispiel.de>", text: "Hallo,\n\nwir möchten zwei Dachfenster einbauen lassen. Lohnt es sich, dabei gleich die Dämmung zu erneuern?\n\nViele Grüße\nMax Muster" },
+        action: "FallFlow erkennt eine Fachfrage – die beantworten Sie, nicht die KI.",
         case: {
           status: { label: "Ihre Antwort nötig", tone: "warning" },
-          percent: 0,
           fields: [
             ["Leistung", "Dachfenster"],
             ["Name", "Max Muster"],
           ],
           checklist: [],
-          note: { tone: "warning", text: "Aufmerksamkeit benötigt: Frage des Kunden – Was kosten zwei Dachfenster und wie lange dauert es? Keine automatische Antwort, Sie antworten selbst." },
+          note: { tone: "warning", text: "Sie bekommen sofort eine E-Mail mit der Frage des Kunden – und können direkt darauf antworten." },
         },
+      },
+      {
+        mail: { from: "ai", sender: OFFICE, text: `Guten Tag Herr Muster,\n\nvielen Dank für Ihre Nachricht – wir haben sie erhalten und melden uns persönlich bei Ihnen.\n\n${SIGN}` },
+        action: "Der Kunde bekommt nur eine kurze Eingangsbestätigung – keine erfundene Antwort.",
+        case: null,
+      },
+    ],
+  },
+  {
+    id: "notfall",
+    label: "Notfall",
+    steps: [
+      {
+        mail: { from: "customer", sender: "Familie Yilmaz <yilmaz@beispiel.de>", text: "Hallo, seit heute Nacht tropft es durch die Decke ins Schlafzimmer! Können Sie schnell kommen? Lindenweg 7, 82166 Gräfelfing, 0151 1234567" },
+        action: "FallFlow erkennt den Notfall – Wasser kommt ins Haus.",
+        case: {
+          status: { label: "Ihre Antwort nötig", tone: "danger" },
+          fields: [
+            ["Name", "Familie Yilmaz"],
+            ["Adresse", "Lindenweg 7, 82166 Gräfelfing"],
+            ["Telefon", "0151 1234567"],
+          ],
+          checklist: [],
+          note: { tone: "danger", text: "Notfall: Sie bekommen sofort eine E-Mail mit Telefonnummer, Adresse und Nachricht – zum direkten Zurückrufen." },
+        },
+      },
+      {
+        mail: { from: "ai", sender: OFFICE, text: `Guten Tag Familie Yilmaz,\n\ndas klingt dringend – wir haben Ihre Nachricht erhalten und melden uns so schnell wie möglich bei Ihnen. In dringenden Fällen erreichen Sie uns telefonisch unter 08131 123456.\n\nViele Grüße\nDachdeckerei Ziegler` },
+        action: "Die Familie weiß sofort, dass ihre Nachricht angekommen ist – und wie sie Sie erreicht.",
+        case: null,
       },
     ],
   },
@@ -155,7 +154,7 @@ const SCENARIOS: { id: string; label: string; steps: Step[] }[] = [
     steps: [
       {
         mail: { from: "customer", sender: "Baustoffhandel Schmidt <buchhaltung@baustoffe-schmidt.de>", text: "Sehr geehrte Damen und Herren, anbei unsere Rechnung Nr. 4711.", attachments: ["Rechnung_4711.pdf"] },
-        action: "Keine Kundenanfrage – FallFlow ignoriert die Mail. Kein Fall, keine Antwort; sie bleibt einfach in Ihrem Postfach.",
+        action: "Keine Kundenanfrage – FallFlow lässt die Mail in Ruhe. Kein Auftrag, keine Antwort; sie bleibt einfach in Ihrem Postfach.",
         case: null,
       },
     ],
@@ -163,8 +162,8 @@ const SCENARIOS: { id: string; label: string; steps: Step[] }[] = [
 ];
 
 /**
- * Landingpage-Demo des echten Ablaufs per E-Mail: Schritt für Schritt, was der Kunde schreibt, was die KI antwortet
- * und wie der Auftrag entsteht. Läuft von selbst ab (alle paar Sekunden ein Schritt). Rein im Browser, feste Beispieldaten.
+ * Demo des echten Ablaufs per E-Mail: Schritt für Schritt, was der Kunde schreibt, was FallFlow antwortet und wie der
+ * Auftrag entsteht. Läuft von selbst ab (alle paar Sekunden ein Schritt). Rein im Browser, feste Beispieldaten.
  */
 export function MailDemo() {
   const [scenarioId, setScenarioId] = useState(SCENARIOS[0].id);
@@ -175,12 +174,13 @@ export function MailDemo() {
   const finished = shown >= scenario.steps.length;
   const ignored = scenario.id === "spam";
 
-  // Von selbst weiterlaufen – wer lieber klickt, kann mit „Weiter“ vorspulen.
+  // Von selbst weiterlaufen – wer lieber klickt, kann mit „Weiter“ vorspulen. Lange Mails brauchen etwas mehr Lesezeit.
   useEffect(() => {
     if (finished) return;
-    const t = setTimeout(() => setShown((n) => n + 1), 3800);
+    const len = scenario.steps[shown - 1]?.mail?.text.length ?? 0;
+    const t = setTimeout(() => setShown((n) => n + 1), len > 200 ? 6500 : 4000);
     return () => clearTimeout(t);
-  }, [shown, finished]);
+  }, [shown, finished, scenario]);
 
   return (
     <div className="space-y-4">
@@ -205,8 +205,10 @@ export function MailDemo() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="flex flex-col rounded-2xl border border-border bg-card shadow-sm">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <p className="text-sm font-semibold">E-Mail-Verlauf</p>
-            <span className="text-xs text-muted-foreground">Demo – keine echten Daten</span>
+            <p className="flex items-center gap-1.5 text-sm font-semibold">
+              <MailIcon className="size-4" aria-hidden /> Ihr Postfach
+            </p>
+            <span className="text-xs text-muted-foreground">Beispiel – keine echten Daten</span>
           </div>
           <ol className="flex-1 space-y-3 p-4">
             {visible.map((step, i) =>
@@ -246,17 +248,17 @@ export function MailDemo() {
         </div>
 
         <div className="space-y-3">
-          <p className="text-sm font-medium text-muted-foreground">So sehen Sie den Auftrag in FallFlow</p>
+          <p className="text-sm font-medium text-muted-foreground">So sehen Sie die Anfrage in FallFlow</p>
           {ignored ? (
             <div className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card p-5 text-sm text-muted-foreground">
               <Trash2 className="mt-0.5 size-4 shrink-0" aria-hidden />
-              Kein Fall angelegt – Rechnungen, Newsletter und Werbung sortiert FallFlow aus.
+              Keine Anfrage angelegt – Rechnungen, Newsletter und Werbung lässt FallFlow in Ruhe.
             </div>
           ) : current ? (
             <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold tracking-wider text-muted-foreground">AUFTRAG</span>
-                <Badge tone={current.status.tone}>{current.status.label}</Badge>
+                <span className="text-xs font-semibold tracking-wider text-muted-foreground">ANFRAGE</span>
+                <Badge tone={current.status.tone === "danger" ? "warning" : current.status.tone}>{current.status.label}</Badge>
               </div>
               <dl className="mt-3 space-y-1 text-sm">
                 {current.fields.map(([k, v]) => (
@@ -268,36 +270,33 @@ export function MailDemo() {
               </dl>
               {current.checklist.length > 0 && (
                 <>
-                  <div className="mt-4 mb-1.5 flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Vollständigkeit</span>
-                    <span className="font-semibold">{current.percent} %</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={current.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Vollständigkeit">
-                    <div className={cn("h-full rounded-full transition-all duration-500", current.percent >= 100 ? "bg-success" : "bg-accent")} style={{ width: `${current.percent}%` }} />
-                  </div>
-                  <ul className="mt-3 space-y-1 text-sm">
+                  <p className="mt-4 mb-1.5 text-sm text-muted-foreground">Was FallFlow noch braucht</p>
+                  <ul className="space-y-1 text-sm">
                     {current.checklist.map((item) => (
                       <li key={item.label} className="flex items-center gap-2">
-                        {item.done ? <CheckCircle2 className="size-4 text-success" aria-label="erhalten" /> : <Circle className="size-4 text-muted-foreground/50" aria-label="fehlt" />}
-                        <span className={cn(!item.done && "text-muted-foreground")}>{item.label}</span>
+                        {item.done ? <CheckCircle2 className="size-4 text-success" aria-label="da" /> : <Circle className="size-4 text-muted-foreground/50" aria-label="fehlt" />}
+                        <span className={cn(!item.done && "text-muted-foreground")}>
+                          {item.label}
+                          {item.optional && <span className="text-muted-foreground"> (hilfreich)</span>}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 </>
               )}
               {current.note && (
-                <p className={cn("mt-4 flex items-start gap-2 rounded-xl px-3 py-2 text-sm", current.note.tone === "success" ? "bg-success-soft text-success" : current.note.tone === "warning" ? "bg-warning-soft text-warning" : "bg-muted")}>
-                  {current.note.tone === "success" ? <CalendarCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> : <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />}
+                <p
+                  className={cn(
+                    "mt-4 flex items-start gap-2 rounded-xl px-3 py-2 text-sm",
+                    current.note.tone === "success" ? "bg-success-soft text-success" : current.note.tone === "danger" ? "bg-danger-soft text-danger" : "bg-warning-soft text-warning",
+                  )}
+                >
+                  {current.note.tone === "success" ? <CalendarCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> : current.note.tone === "danger" ? <Siren className="mt-0.5 size-4 shrink-0" aria-hidden /> : <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />}
                   {current.note.text}
                 </p>
               )}
             </div>
           ) : null}
-          {scenario.id === "frage" && (
-            <p className="flex items-center gap-2 rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
-              <Inbox className="size-4 shrink-0" aria-hidden /> Posteingang: „Aufmerksamkeit benötigt (1)“
-            </p>
-          )}
         </div>
       </div>
     </div>

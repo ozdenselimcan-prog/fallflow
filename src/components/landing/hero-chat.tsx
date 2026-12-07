@@ -44,7 +44,7 @@ export function HeroChat() {
             <span className="mt-1 block text-zinc-400">automatisch beantwortet.</span>
           </h1>
           <p className="hero-reveal mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 [animation-delay:160ms] sm:text-lg lg:mx-0">
-            Jede Kundenanfrage bekommt in wenigen Minuten eine Antwort – in Ihrem Namen, aus Ihrem Postfach. FallFlow fragt nach, was fehlt, und Sie bekommen den fertigen Auftrag.
+            Jede Kundenanfrage bekommt in wenigen Minuten eine Antwort – auch abends und am Wochenende, in Ihrem Namen, aus Ihrem Postfach. FallFlow fragt nach, was fehlt, und Sie bekommen den fertigen Auftrag.
           </p>
           <div className="hero-reveal mt-7 flex flex-col items-center gap-3 [animation-delay:240ms] sm:flex-row sm:justify-center lg:justify-start">
             <Link href="/einrichtung" className={buttonStyles({ size: "lg", className: "w-full sm:w-auto" })}>
@@ -75,7 +75,7 @@ export function HeroChat() {
             <OutlookLogo className="size-3.5" /> IHR POSTFACH
           </p>
           <MailCard from="Thomas Weber" subject="Sturmschaden am Dach" time="21:07" avatar={<CustomerAvatar className="size-10" />} delay={420}>
-            Hallo, bei uns fehlen nach dem Sturm ein paar Ziegel, es tropft schon ins Dachfenster. Können Sie sich das anschauen?
+            Hallo, bei uns fehlen nach dem Sturm ein paar Ziegel auf dem Dach. Können Sie sich das anschauen?
           </MailCard>
           <MailCard from="Dachdeckerei Ziegler" subject="Re: Sturmschaden am Dach" time="21:09" ours avatar={<RooferLogo className="size-10" />} delay={1100}>
             Guten Abend Herr Weber, danke für Ihre Nachricht! Damit wir das schnell einschätzen können: Schicken Sie uns bitte 2–3 Fotos vom Schaden und Ihre Adresse – einfach als Antwort auf diese E-Mail.

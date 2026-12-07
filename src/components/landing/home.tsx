@@ -27,7 +27,7 @@ const compare: [string, string][] = [
   ["Adresse und Fotos müssen Sie selbst nachfragen.", "Fragt nur nach, was noch fehlt – Adresse, Fotos, Formular."],
   ["Antwortet der Kunde nicht, passiert nichts.", "Erinnert den Kunden von selbst."],
   ["Für den Termin geht das Mail-Pingpong los.", "Der Kunde nennt Wunschtage, FallFlow schlägt einen freien Termin vor."],
-  ["KI-Schreibhilfen erfinden schon mal einen Preis.", "Preise nur aus Ihrer Preisliste. Notfälle sofort aufs Handy."],
+  ["KI-Schreibhilfen erfinden schon mal einen Preis.", "Preise nur aus Ihrer Preisliste. Notfälle meldet FallFlow Ihnen sofort per E-Mail."],
 ];
 
 export function HomeCompare() {
@@ -69,7 +69,7 @@ export function HomeCompare() {
 /** Beispiel-Anfragen mit denselben Status-Bezeichnungen wie im echten Dashboard. */
 const morning = [
   { name: "Thomas Weber", what: "Sturmschaden am Dach", status: STATUS_LABELS.READY_FOR_REVIEW, detail: "Terminvorschlag Do. 10:00 – bitte bestätigen", tone: "ok" as const },
-  { name: "Familie Yilmaz", what: "Dachfenster undicht", status: STATUS_LABELS.NEEDS_REPLY, detail: "Notfall – sofort aufs Handy gemeldet", tone: "alarm" as const },
+  { name: "Familie Yilmaz", what: "Dachfenster undicht", status: STATUS_LABELS.NEEDS_REPLY, detail: "Notfall – sofort per E-Mail gemeldet", tone: "alarm" as const },
   { name: "Sabine Krüger", what: "Dachrinne erneuern", status: STATUS_LABELS.WAITING_FOR_CUSTOMER, detail: "Fotos angefordert, Erinnerung läuft", tone: "wait" as const },
   { name: "Michael Braun", what: "Neueindeckung", status: STATUS_LABELS.QUALIFYING, detail: "Adresse fehlt noch", tone: "wait" as const },
 ];
@@ -189,7 +189,7 @@ export function HomePricing() {
   const business = getPlan("business");
   const price = PILOT_OFFER.active ? PILOT_OFFER.priceEur : starter.priceEur;
   return (
-    <Block id="preise" title="Ein Preis. Alles drin.">
+    <Block id="preise" title={`${price} € im Monat. Alles drin.`}>
       <Card className="mx-auto max-w-xl border-accent p-6 ring-1 ring-accent sm:p-8">
         <p className="font-semibold">FallFlow</p>
         <p className="mt-2 flex items-baseline gap-2">
