@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { CONSENT_EVENT, loadTrackingTags, OPEN_CONSENT_EVENT, readConsent, saveConsent, trackConversion, trackPageView, TRACKING_ENABLED } from "@/lib/tracking";
 
 /** Seiten, auf denen nie ein Banner erscheint (eingebettetes Chat-Widget, Upload-Link für Endkunden, Betreiber-Bereich). */
-const HIDDEN = /^\/(widget|upload|termin|admin)(\/|$)/;
+// Auch nicht auf Anmelden/Registrieren: Am Handy lag das Banner genau über „Konto erstellen“ (gefragt wurde ohnehin vorher).
+const HIDDEN = /^\/(widget|upload|termin|admin|login|signup|forgot-password|reset-password)(\/|$)/;
 
 /**
  * Cookie-Hinweis für Google Ads. Ohne Einwilligung wird kein Google-Code geladen. Erscheint nur, wenn Google Ads

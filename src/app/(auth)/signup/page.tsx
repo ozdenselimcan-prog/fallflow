@@ -37,7 +37,12 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
             </Link>
           </>
         ) : (
-          <>In wenigen Minuten zur ersten automatisch bearbeiteten Anfrage.</>
+          <>
+            In wenigen Minuten zur ersten automatisch beantworteten Anfrage.{" "}
+            <Link href="/einrichtung" className="font-medium text-accent underline underline-offset-2">
+              Lieber einrichten lassen? Das machen wir kostenlos für Sie.
+            </Link>
+          </>
         )}
       </p>
       <ul className="mb-5 mt-3 flex flex-wrap gap-1.5 text-xs font-medium sm:mb-8 sm:mt-4 sm:gap-2">

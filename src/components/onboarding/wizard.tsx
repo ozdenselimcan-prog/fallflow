@@ -53,8 +53,12 @@ const DEFAULT_AVAILABILITY: Availability = { workingDays: [1, 2, 3, 4, 5], slotS
 const DISPLAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 const STEPS = ["Willkommen", "Unternehmen", "Ihr Betrieb", "Einstellungen", "Ihre Texte", "Terminvergabe", "Website verbinden", "WhatsApp", "E-Mail verbinden"];
-/** Ausgeblendete Kanäle: Schritt 6 (Website verbinden) und 7 (WhatsApp) werden übersprungen. */
-const HIDDEN_STEPS = new Set([...(FEATURES.websiteChat ? [] : [6]), ...(FEATURES.whatsapp ? [] : [7])]);
+/**
+ * Übersprungene Schritte: Website-Chat (6) und WhatsApp (7), solange ausgeblendet – und bewusst auch Einstellungen (3),
+ * Texte (4) und Terminvergabe (5): Mit über 30 Bildschirmen vor dem Postfach hörten die meisten auf, bevor FallFlow je
+ * eine Anfrage beantwortet hatte. Alles hat gute Voreinstellungen und lässt sich später im KI-Assistenten anpassen.
+ */
+const HIDDEN_STEPS = new Set([3, 4, 5, ...(FEATURES.websiteChat ? [] : [6]), ...(FEATURES.whatsapp ? [] : [7])]);
 const VISIBLE_STEPS = STEPS.map((s, i) => ({ s, i })).filter(({ i }) => !HIDDEN_STEPS.has(i));
 const nextStep = (i: number) => {
   let n = i + 1;
@@ -104,6 +108,16 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
     setStep(nextStep(step));
   };
 
+  // Nach den Fragen zum Betrieb direkt zum Postfach – vorher alles speichern (die Microsoft-Anmeldung verlässt die Seite).
+  const toMailbox = async () => {
+    if (!saved) {
+      const ok = await save();
+      if (!ok) return;
+      setSaved(true);
+    }
+    setStep(STEPS.length - 1);
+  };
+
   const finish = async () => {
     if (!saved) {
       const ok = await save();
@@ -132,7 +146,7 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
           <div className="space-y-3">
             <h1 className="text-2xl font-semibold tracking-tight">Willkommen bei FallFlow{firstName ? `, ${firstName}` : ""}</h1>
             <p className="text-muted-foreground">
-              In wenigen Schritten richten wir FallFlow für Ihren Betrieb ein: Firmendaten, Ihre Leistungen und was der Assistent erfragen soll, Ihre Vorlagen &amp; Nachrichten, die Terminvergabe, den Website-Chat, WhatsApp und Ihr E-Mail-Postfach. Alles lässt sich später in den Einstellungen ändern.
+              In wenigen Schritten richten wir FallFlow für Ihren Betrieb ein: Firmendaten, Ihre Leistungen und was FallFlow bei Kunden erfragen soll – dann verbinden Sie Ihr E-Mail-Postfach. Alles lässt sich später ändern.
             </p>
             <SetupVideoButton label="Erst kurz ansehen, wie es geht" className="mt-4" />
             {/* Wer sich das nicht selbst zutraut: Einrichtung durch uns, ohne Passwort weiterzugeben. */}
@@ -170,7 +184,7 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
             onBack={() => setStep(1)}
             onDone={() => {
               setServices(profile.services);
-              setStep(3);
+              void toMailbox();
             }}
           />
         )}
@@ -270,9 +284,9 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
 
         {step === 8 && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-semibold tracking-tight">E-Mail verbinden</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Letzter Schritt: Ihr Postfach verbinden</h1>
             <p className="text-sm text-muted-foreground">
-              Optional, aber empfohlen: Verbinden Sie Ihr Postfach, damit Anfragen von dort automatisch übernommen werden. Sie können das auch später in den Einstellungen nachholen.
+              Ab dann beantwortet FallFlow neue Kundenanfragen automatisch – mit dem, was Sie gerade eingestellt haben. Dauert etwa 2 Minuten. Lieber gemeinsam? Rufen Sie an: <a href="tel:+4917621546311" className="font-medium text-foreground underline underline-offset-2">+49 176 21546311</a>
             </p>
             <ConnectionsPanel
               appUrl={appUrl}
@@ -292,10 +306,13 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
                   <span className="font-medium text-foreground">Testmail ausprobieren:</span> Unter KI-Assistent → Antworten je Leistung sehen Sie genau, was Ihre Kunden bekommen – ohne dass etwas verschickt wird.
                 </li>
                 <li>
-                  <span className="font-medium text-foreground">Fragen beantworten Sie selbst:</span> Stellt ein Kunde eine Frage (z. B. zum Preis), antwortet die KI nicht. Sie bekommen eine E-Mail und finden die Anfrage im Posteingang unter „Aufmerksamkeit benötigt“.
+                  <span className="font-medium text-foreground">Fragen beantworten Sie selbst:</span> Stellt ein Kunde eine Frage (z. B. zum Preis), antwortet die KI nicht. Sie bekommen eine E-Mail mit seiner Frage und finden die Anfrage unter „Ihre Antwort nötig“.
                 </li>
                 <li>
-                  <span className="font-medium text-foreground">Fertige Fälle:</span> Sobald alle Angaben und Unterlagen da sind, bekommen Sie ebenfalls eine E-Mail. Empfänger und Benachrichtigungen ändern Sie unter KI-Assistent → Einstellungen.
+                  <span className="font-medium text-foreground">Feinschliff, wann Sie möchten:</span> Terminzeiten, Ihre Texte und weitere Einstellungen haben gute Voreinstellungen – anpassen können Sie alles im KI-Assistenten.
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">Fertige Anfragen:</span> Sobald alle Angaben und Unterlagen da sind, bekommen Sie ebenfalls eine E-Mail. Empfänger und Benachrichtigungen ändern Sie unter Einstellungen → Profil.
                 </li>
               </ul>
             </div>

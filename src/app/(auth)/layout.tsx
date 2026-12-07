@@ -7,16 +7,16 @@ import { siteConfig } from "@/lib/config/site";
 import { isSupabaseConfigured } from "@/lib/utils";
 
 const benefits = [
-  "Kundenanfragen werden automatisch beantwortet – mit Ihren Texten",
-  "Formulare und Unterlagen werden angefordert und geprüft",
-  "Fehlende Angaben fordert FallFlow selbst nach",
-  "Sie erhalten nur noch fertig vorbereitete Fälle",
+  "Jede E-Mail-Anfrage bekommt in Minuten eine Antwort – in Ihrem Namen, auch abends",
+  "Adresse, Telefonnummer und Fotos fragt FallFlow selbst nach",
+  "Wunschtermin per E-Mail – Sie bestätigen mit einem Klick",
+  "Sie bekommen den fertigen Auftrag statt Mail-Pingpong",
 ];
 
 const trust = [
   { icon: ShieldCheck, text: "Daten in der EU gespeichert" },
   { icon: CreditCard, text: "Testen ohne Kreditkarte" },
-  { icon: Clock, text: "Wir richten alles für Sie ein" },
+  { icon: Clock, text: "Monatlich kündbar" },
 ];
 
 /** Anmelden / Registrieren: links FallFlow (ab Desktop), rechts das Formular. */
@@ -31,7 +31,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </Link>
 
         <div className="relative max-w-lg">
-          <p className="text-sm font-medium uppercase tracking-wider text-white/60">Für Betriebe jeder Branche</p>
+          <p className="text-sm font-medium uppercase tracking-wider text-white/60">Für Handwerksbetriebe</p>
           <h2 className="mt-3 text-4xl font-semibold leading-tight tracking-tight">Weniger Büroarbeit. Mehr Zeit für Ihre Kunden.</h2>
           <ul className="mt-8 space-y-3.5">
             {benefits.map((b) => (
@@ -45,21 +45,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="mt-10 rounded-xl bg-white p-5 text-neutral-900 shadow-2xl" aria-label="Beispiel einer fertigen Fallakte">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold tracking-wider text-neutral-500">ANFRAGE</span>
-              <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">Bereit zur Prüfung</span>
+              <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">Alle Angaben da</span>
             </div>
-            <p className="mt-2 text-lg font-semibold">Familie Schneider</p>
+            <p className="mt-2 text-lg font-semibold">Sabine Krüger</p>
             <ul className="mt-2 flex flex-wrap gap-1.5 text-xs">
-              {["Badsanierung", "ca. 8 m²", "Bodengleiche Dusche", "Fotos ✓"].map((t) => (
+              {["Sturmschaden", "Lindenstraße 4, Dachau", "Fotos ✓", "Tel. ✓"].map((t) => (
                 <li key={t} className="rounded-full bg-neutral-100 px-2.5 py-1">
                   {t}
                 </li>
               ))}
             </ul>
-            <div className="mt-4 flex items-center justify-between text-xs text-neutral-500">
-              <span>Vollständigkeit</span>
-              <span className="font-semibold text-neutral-900">100 %</span>
-            </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-neutral-900" />
+            <p className="mt-4 rounded-lg bg-green-50 px-3 py-2 text-xs font-medium text-green-800">Terminvorschlag: Donnerstag, 10:00 Uhr – bitte bestätigen</p>
           </div>
         </div>
 
