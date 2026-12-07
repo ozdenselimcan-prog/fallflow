@@ -173,7 +173,7 @@ export async function completeManagedSetup(companyId: string, input: ManagedSetu
     await applyInterviewAnswer(store, { step: "tone", tone: input.tone, greeting: input.greeting, signature: input.signature });
 
     const texts = await generateServiceTexts(store);
-    await patchSetup(store, { status: "ready", error: texts ? undefined : "Texte je Leistung konnten nicht erstellt werden – bitte im Konto unter Vorlagen & Nachrichten prüfen." });
+    await patchSetup(store, { status: "ready", error: texts ? undefined : "Texte je Leistung konnten nicht erstellt werden – bitte im Konto unter KI-Assistent → Antworten je Leistung prüfen." });
   } catch (err) {
     const message = err instanceof Error ? err.message : "unbekannt";
     console.error("[managed-setup] Einrichtung fehlgeschlagen:", message);

@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 const steps = [
   ["Konto erstellen", "7 Tage kostenlos testen, ohne Kreditkarte."],
   ["Firmendaten und Ihr Betrieb", "Beschreiben Sie Ihren Betrieb in 2–3 Sätzen – die KI schlägt Leistungen, Angaben und Unterlagen vor, Sie passen sie an."],
-  ["Vorlagen & Nachrichten", "Pro Leistung Ihr eigener Text und Ihre PDF-Formulare, die automatisch an den Kunden gehen."],
+  ["Antworten je Leistung", "Pro Leistung Ihr eigener Text und Ihre PDF-Formulare, die automatisch an den Kunden gehen."],
   ["Termine", "An welchen Tagen und zu welchen Zeiten Sie Termine anbieten."],
   ["E-Mail-Postfach verbinden", "Outlook / Microsoft 365 mit einem Klick, Gmail, GMX, IONOS & Co. mit (App-)Passwort."],
-  ["Testmail ausprobieren", "Sehen Sie genau, was Ihre Kunden bekommen – ohne dass etwas verschickt wird."],
+  ["Testmail ausprobieren", "Unter „Antworten je Leistung“ sehen Sie genau, was Ihre Kunden bekommen – ohne dass etwas verschickt wird."],
 ];
 
 export default function AnleitungPage() {

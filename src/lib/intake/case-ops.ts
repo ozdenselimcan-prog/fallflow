@@ -91,7 +91,7 @@ export async function matchServiceMaterials(
     // Kunden nie ein Anhang ankam (und die KI es dann auch nie erneut versucht).
     const file = await readFile(tpl.storagePath);
     if (!file) {
-      await store.addEvent(c.id, "document", `Vorlage „${tpl.title}“ konnte nicht aus dem Speicher geladen werden – bitte unter Vorlagen & Nachrichten erneut hochladen.`);
+      await store.addEvent(c.id, "document", `Vorlage „${tpl.title}“ konnte nicht aus dem Speicher geladen werden – bitte unter KI-Assistent → Antworten je Leistung erneut hochladen.`);
       continue;
     }
     // Nur-Info-Vorlagen (Preisliste, Datenschutzhinweis …) werden mitgeschickt, aber nicht zurückerwartet.

@@ -289,7 +289,7 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
               <p className="font-medium">Gut zu wissen</p>
               <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
                 <li>
-                  <span className="font-medium text-foreground">Testmail ausprobieren:</span> Unter KI-Assistent → Vorlagen & Nachrichten sehen Sie genau, was Ihre Kunden bekommen – ohne dass etwas verschickt wird.
+                  <span className="font-medium text-foreground">Testmail ausprobieren:</span> Unter KI-Assistent → Antworten je Leistung sehen Sie genau, was Ihre Kunden bekommen – ohne dass etwas verschickt wird.
                 </li>
                 <li>
                   <span className="font-medium text-foreground">Fragen beantworten Sie selbst:</span> Stellt ein Kunde eine Frage (z. B. zum Preis), antwortet die KI nicht. Sie bekommen eine E-Mail und finden die Anfrage im Posteingang unter „Aufmerksamkeit benötigt“.

@@ -240,7 +240,7 @@ const features: { icon: Icon; title: string; text: string; soon?: boolean }[] = 
   { icon: CalendarCheck, title: "Termine ohne Hin und Her", text: "Sind alle Angaben da, fragt FallFlow nach Wunschtagen und schlägt einen freien Termin vor – belegte Zeiten aus Ihrem Outlook-Kalender bleiben frei." },
   { icon: FileText, title: "Angebot per Klick", text: "Die KI entwirft den Kostenvoranschlag aus Anfrage und Ihrer Preisliste. Sie prüfen, ergänzen und senden ihn als PDF." },
   { icon: BellRing, title: "Automatische Erinnerungen", text: "Fehlen Angaben, erinnert FallFlow den Kunden. Am Vortag eines Termins kommt eine kurze Terminerinnerung." },
-  { icon: Siren, title: "Notfälle sofort aufs Handy", text: "Notfälle und Reklamationen erkennt FallFlow, gibt sie an Sie weiter und meldet Notfälle sofort per Push-Nachricht." },
+  { icon: Siren, title: "Notfälle sofort aufs Handy", text: "Notfälle und Reklamationen erkennt FallFlow, gibt sie an Sie weiter und meldet Notfälle sofort per E-Mail – mit Telefonnummer und Adresse zum direkten Zurückrufen." },
   { icon: Camera, title: "Foto-Einschätzung", text: "Die KI schaut sich die Fotos des Kunden an und notiert, was zu sehen ist – nur für Sie, als Vorbereitung für vor Ort." },
   { icon: Languages, title: "In der Sprache des Kunden", text: "Schreibt ein Kunde Englisch, Türkisch oder Polnisch, antwortet FallFlow in seiner Sprache. Sie lesen und schreiben weiter Deutsch." },
   { icon: Star, title: "Google-Bewertungen", text: "Nach dem Termin bittet FallFlow zufriedene Kunden um eine Bewertung – mit Ihrem Link, einmal und freundlich." },
@@ -250,7 +250,7 @@ const features: { icon: Icon; title: string; text: string; soon?: boolean }[] = 
   { icon: FileUp, title: "Ausgefüllte PDFs auslesen", text: "Was der Kunde ins Formular einträgt, landet automatisch beim Auftrag – die PDF selbst natürlich auch." },
   { icon: Inbox, title: "Alles an einem Ort", text: "Alle Mails und Telefonnotizen, automatisch dem richtigen Kunden und Auftrag zugeordnet." },
   { icon: Mail, title: "Ihr bestehendes Postfach", text: "Funktioniert mit Gmail, Outlook, GMX, web.de, IONOS, Strato, T-Online und praktisch jedem anderen Postfach." },
-  { icon: Sparkles, title: "Wissen & Preise", text: "Hinterlegen Sie Preise und häufige Fragen – die KI beantwortet sie, erfindet aber nie selbst einen Preis." },
+  { icon: Sparkles, title: "Preise & häufige Fragen", text: "Hinterlegen Sie Preise und häufige Fragen – die KI beantwortet sie, erfindet aber nie selbst einen Preis." },
   { icon: Building2, title: "Für Ihren Betrieb eingerichtet", text: "Wir richten Leistungen, Rückfragen und Texte passend zu Ihrem Betrieb ein – Sie prüfen und ändern, was Sie möchten." },
   { icon: Mail, title: "Alles bearbeitbar", text: "Jeder Text, den FallFlow an Kunden schickt, lässt sich ändern. Mit der Testmail sehen Sie vorher genau, was ankommt." },
 ];
@@ -402,7 +402,7 @@ export function PricingSection({ h1 = false }: { h1?: boolean } = {}) {
         </ul>
       </Card>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        Nach dem Test pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen. {VAT_NOTE}
+        Nach dem Test pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen. Mehr Anfragen als im Paket? Dann sagt FallFlow Ihnen Bescheid und schreibt Ihren Kunden nichts mehr automatisch – Sie wechseln das Paket oder antworten bis Monatsende selbst. {VAT_NOTE}
       </p>
     </Section>
   );

@@ -4,6 +4,14 @@ export const faqs = [
     a: "FallFlow schaut sich neue E-Mails an, um Kundenanfragen zu erkennen. Rechnungen, Werbung, Lieferanten und private Mails beantwortet es nicht und legt dafür auch keinen Auftrag an. Nichts wird gelöscht oder verschoben – Ihr Postfach bleibt, wie es ist. Den Zugang trennen Sie jederzeit in den Einstellungen.",
   },
   {
+    q: "Was, wenn FallFlow meinen Kunden etwas Falsches schreibt?",
+    a: "FallFlow schreibt nur, was Sie vorgegeben haben: Ihre Antwort je Leistung, Rückfragen nach fehlenden Angaben und Terminvorschläge. Fachfragen, Preise, die nicht in Ihrer Preisliste stehen, Reklamationen und Notfälle beantwortet FallFlow nicht selbst – die bekommen Sie per E-Mail, der Kunde erhält nur eine kurze Eingangsbestätigung. Mit der Testmail sehen Sie vorher genau, was beim Kunden ankommt. Und wenn Sie erst einmal zuschauen möchten: Schalten Sie „Automatisch antworten“ aus – dann bereitet FallFlow alles nur vor und Sie antworten selbst.",
+  },
+  {
+    q: "Wo werden die Daten gespeichert – und liest eine KI mit?",
+    a: "Gespeichert wird in der EU (Rechenzentrum in Irland), die Anwendung läuft auf Servern in Deutschland. Jeder Betrieb sieht nur seine eigenen Daten. Damit FallFlow eine Anfrage versteht, geht der Text der E-Mail an die KI von OpenAI (USA) – laut deren Bedingungen ohne Training mit Ihren Daten, gespeichert höchstens 30 Tage zur Missbrauchserkennung. Den Vertrag zur Auftragsverarbeitung (AVV) schließen Sie bei der Anmeldung automatisch mit ab. Alle Details stehen in der Datenschutzerklärung.",
+  },
+  {
     q: "Für welche Betriebe ist FallFlow geeignet?",
     a: "Für Handwerksbetriebe, die Kundenanfragen per E-Mail bekommen – zum Beispiel Dachdecker, Maler, Elektriker, SHK, Schreiner oder Fliesenleger. Es funktioniert aber auch für andere Betriebe mit vielen E-Mail-Anfragen. Bei der Einrichtung beschreiben Sie Ihren Betrieb in zwei, drei Sätzen (oder nennen Ihre Website). Die KI schlägt daraus Ihre Leistungen, die Angaben, die sie bei Kunden erfragen soll, und die typischen Unterlagen vor. Sie prüfen und ändern alles, bevor es losgeht.",
   },
@@ -41,7 +49,7 @@ export const faqs = [
   },
   {
     q: "Kann ich festlegen, welche Angaben und Unterlagen ich brauche?",
-    a: "Ja. Unter „KI-Assistent → Ihr Betrieb“ legen Sie Ihre Leistungen, die Angaben, die der Assistent erfragt (Pflicht oder optional), die Unterlagen und die Themen fest, bei denen Sie selbst antworten. Unter „Vorlagen & Nachrichten“ wählen Sie je Leistung Nachrichtentext, PDF-Vorlagen und die Unterlagen, die der Kunde schicken soll.",
+    a: "Ja. Unter „KI-Assistent → Leistungen & Betrieb“ legen Sie Ihre Leistungen, die Angaben, die der Assistent erfragt (Pflicht oder optional), die Unterlagen und die Themen fest, bei denen Sie selbst antworten. Unter „KI-Assistent → Antworten je Leistung“ wählen Sie je Leistung Nachrichtentext, PDF-Vorlagen und die Unterlagen, die der Kunde schicken soll.",
   },
   {
     q: "Wie läuft die Terminvereinbarung?",
@@ -53,10 +61,6 @@ export const faqs = [
   },
   {
     q: "Erfindet die KI Preise?",
-    a: "Nein. Preise nennt FallFlow nur, wenn sie in Ihrer Preisliste unter „Wissen & Preise“ stehen – in Antworten wie in Angebots-Entwürfen. Fehlt ein Preis, bleibt die Stelle leer und Sie tragen ihn selbst ein.",
-  },
-  {
-    q: "Wo werden Kundendaten gespeichert?",
-    a: "Die Daten werden in einer PostgreSQL-Datenbank (Supabase) gespeichert, jeder Betrieb sieht ausschließlich die eigenen Daten. Details stehen in der Datenschutzerklärung.",
+    a: "Nein. Preise nennt FallFlow nur, wenn sie in Ihrer Preisliste unter „Preise & häufige Fragen“ stehen – in Antworten wie in Angebots-Entwürfen. Fehlt ein Preis, bleibt die Stelle leer und Sie tragen ihn selbst ein.",
   },
 ];

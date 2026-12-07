@@ -40,7 +40,7 @@ const VAR_HELP: Record<string, string> = {
   termin: "Datum und Uhrzeit des Termins",
   frage: "die nächste offene Frage",
   bewertungslink: "Ihr Link zur Google-Bewertung",
-  antwort: "Antwort aus „Wissen & Preise“",
+  antwort: "Antwort aus „Preise & häufige Fragen“",
   telefon: "Ihre Telefonnummer",
   nummer: "Angebotsnummer",
 };

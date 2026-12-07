@@ -9,7 +9,7 @@ import { can } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/auth/session";
 import { getStore } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Vorlagen & Nachrichten" };
+export const metadata: Metadata = { title: "Antworten je Leistung" };
 
 export default async function AssistantTemplatesPage() {
   const session = await requireSession();
