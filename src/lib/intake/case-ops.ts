@@ -14,7 +14,8 @@ import { DOCUMENT_LABELS, STATUS_LABELS } from "@/lib/cases/fields";
 import { customerText, hasGreeting, hasSignoff } from "@/lib/config/customer-texts";
 import { sendPush } from "@/lib/push";
 import { siteConfig } from "@/lib/config/site";
-import { outlookBusy, pushAppointment, removeAppointment } from "@/lib/integrations/outlook-calendar";
+import { pushAppointment, removeAppointment } from "@/lib/integrations/outlook-calendar";
+import { busyTimes } from "@/lib/calendar/feed";
 import type { Store } from "@/lib/data/store";
 import { profileDocumentsFor, type Appointment, type CaseDocument, type CaseRecord, type DocumentKind, type DocumentTemplate, type MessageChannel, type ServiceMessage, type TemplateDocument } from "@/lib/data/types";
 import { extractPdfText } from "@/lib/documents/pdf-text";
@@ -217,8 +218,8 @@ export async function autoBookNextSlot(store: Store, c: CaseRecord): Promise<fal
     maxAppointmentsPerDay: settings.maxAppointmentsPerDay,
     vacation: settings.vacationFrom && settings.vacationUntil ? { from: settings.vacationFrom, until: settings.vacationUntil } : null,
     existing,
-    // Belegte Zeiten im verbundenen Outlook-Kalender auslassen (ohne Verbindung: leer).
-    blocked: await outlookBusy(c.companyId),
+    // Belegte Zeiten aus Outlook bzw. dem eigenen Kalender (Google, iCloud …) auslassen (ohne Verbindung: leer).
+    blocked: await busyTimes(store, c.companyId),
   });
   if (!slot) return false;
   const appt = await store.saveAppointment({
@@ -886,7 +887,7 @@ export async function freeSlotsForBooking(store: Store, c: CaseRecord) {
     maxAppointmentsPerDay: settings.maxAppointmentsPerDay,
     vacation: settings.vacationFrom && settings.vacationUntil ? { from: settings.vacationFrom, until: settings.vacationUntil } : null,
     existing: appts.filter((a) => a.caseId !== c.id),
-    blocked: await outlookBusy(c.companyId),
+    blocked: await busyTimes(store, c.companyId),
   });
 }
 

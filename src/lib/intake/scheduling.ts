@@ -18,7 +18,7 @@ interface Ymd {
 }
 
 /** Wandelt eine als Europe/Berlin-Ortszeit gemeinte Uhrzeit in den tatsächlichen UTC-Zeitpunkt um (DST-sicher). */
-function berlinWallTimeToUtc(y: number, m: number, d: number, hh: number, mm: number): Date {
+export function berlinWallTimeToUtc(y: number, m: number, d: number, hh: number, mm: number): Date {
   const guess = new Date(Date.UTC(y, m - 1, d, hh, mm));
   const fmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
   const p = Object.fromEntries(fmt.formatToParts(guess).map((x) => [x.type, x.value])) as Record<string, string>;

@@ -82,6 +82,10 @@ export interface BusinessProfile {
   limitNoticeMonth?: string;
   /** Bereits verschickte Hinweise zum Ende der kostenlosen Testphase ("soon" = 2 Tage vorher, "ended" = pausiert). */
   trialNotices?: string[];
+  /** „Geheime Adresse“ des eigenen Kalenders (Google, iCloud …): dort belegte Zeiten schlägt FallFlow nicht vor. */
+  busyCalendarUrl?: string;
+  /** Version des Abo-Links für den Handy-Kalender (erhöhen = alter Link ungültig). */
+  calendarFeedVersion?: number;
 }
 
 export interface ManagedSetup {

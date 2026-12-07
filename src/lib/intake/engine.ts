@@ -12,7 +12,8 @@ import type { InboundAttachment } from "@/lib/integrations/email";
 import { deliverToCustomer } from "@/lib/integrations/outbound";
 import { detectLanguage, LANGUAGE_NAMES, translateReplies } from "@/lib/ai/language";
 import { normalizePhone } from "./identity";
-import { outlookBusy, removeAppointment } from "@/lib/integrations/outlook-calendar";
+import { removeAppointment } from "@/lib/integrations/outlook-calendar";
+import { busyTimes } from "@/lib/calendar/feed";
 import { refreshCase, ensureUploadToken, autoConfirmIfEnabled, completionTextFor, frameEmail, matchServiceMaterials, uploadUrl } from "./case-ops";
 import { CONTACT_CHANNEL_KEY } from "./checklist";
 import { customerText } from "@/lib/config/customer-texts";
@@ -357,8 +358,8 @@ export async function processIntakeMessage(store: Store, input: IntakeInput): Pr
     /** Versucht zuerst ein konkretes Datum, sonst einen Wochentag-Bereich aus dem Kundentext zu lesen und vorzuschlagen. Gibt zurück, ob etwas erkannt wurde. */
     const resolveAndPropose = async (text: string, pendingText: string = pendingDefault): Promise<boolean> => {
       const existingAppts = await store.listAppointments();
-      // Belegte Zeiten im verbundenen Outlook-Kalender auslassen (ohne Verbindung: leer).
-      const blocked = await outlookBusy(companyId);
+      // Belegte Zeiten aus Outlook bzw. dem eigenen Kalender (Google, iCloud …) auslassen (ohne Verbindung: leer).
+      const blocked = await busyTimes(store, companyId);
       const specificDate = parseSpecificDate(text);
       if (specificDate) {
         const exact = findSlotOnDate(specificDate, { ...slotBase, existing: existingAppts, blocked });

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
@@ -41,7 +41,26 @@ interface Draft {
 }
 
 export function Calendar({ appointments, canWrite }: { appointments: Appointment[]; canWrite: boolean }) {
-  const [view, setView] = useState<"month" | "week">("month");
+  const [view, setView] = useState<"list" | "month" | "week">("month");
+  // Am Handy ist eine einfache Liste der nächsten Termine übersichtlicher als ein Monatsraster.
+  useEffect(() => {
+    // Erst nach dem ersten Rendern (Bildschirmbreite gibt es nur im Browser) – wie beim Cookie-Hinweis.
+    const t = setTimeout(() => {
+      if (window.matchMedia("(max-width: 767px)").matches) setView("list");
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  const upcoming = useMemo(() => {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const list = appointments.filter((a) => new Date(a.startsAt) >= startOfToday).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    const groups = new Map<string, Appointment[]>();
+    for (const a of list) {
+      const k = dayKey(new Date(a.startsAt));
+      groups.set(k, [...(groups.get(k) ?? []), a]);
+    }
+    return [...groups.entries()].map(([k, items]) => ({ day: new Date(items[0].startsAt), key: k, items }));
+  }, [appointments]);
   const [cursor, setCursor] = useState(() => new Date());
   const [draft, setDraft] = useState<Draft | null>(null);
   const [declining, setDeclining] = useState(false);
@@ -75,7 +94,9 @@ export function Calendar({ appointments, canWrite }: { appointments: Appointment
   };
 
   const title =
-    view === "month"
+    view === "list"
+      ? "Demnächst"
+      : view === "month"
       ? cursor.toLocaleDateString("de-DE", { month: "long", year: "numeric", timeZone: TZ })
       : `${days[0].toLocaleDateString("de-DE", { day: "numeric", month: "short", timeZone: TZ })} – ${days[6].toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric", timeZone: TZ })}`;
 
@@ -152,22 +173,26 @@ export function Calendar({ appointments, canWrite }: { appointments: Appointment
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" aria-label="Zurück" onClick={() => shift(-1)}>
-            <ChevronLeft className="size-4" />
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => setCursor(new Date())}>
-            Heute
-          </Button>
-          <Button variant="secondary" size="sm" aria-label="Weiter" onClick={() => shift(1)}>
-            <ChevronRight className="size-4" />
-          </Button>
-          <h2 className="ml-2 text-lg font-semibold capitalize">{title}</h2>
+          {view !== "list" && (
+            <>
+              <Button variant="ghost" size="sm" className="border border-border" aria-label="Zurück" onClick={() => shift(-1)}>
+                <ChevronLeft className="size-4" />
+              </Button>
+              <Button variant="ghost" size="sm" className="border border-border" onClick={() => setCursor(new Date())}>
+                Heute
+              </Button>
+              <Button variant="ghost" size="sm" className="border border-border" aria-label="Weiter" onClick={() => shift(1)}>
+                <ChevronRight className="size-4" />
+              </Button>
+            </>
+          )}
+          <h2 className={cn("text-lg font-semibold capitalize", view !== "list" && "ml-2")}>{title}</h2>
         </div>
         <div className="flex gap-2">
           <div className="inline-flex rounded-xl border border-border bg-card p-0.5" role="group" aria-label="Ansicht">
-            {(["month", "week"] as const).map((v) => (
+            {(["list", "month", "week"] as const).map((v) => (
               <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("rounded-lg px-3 py-1.5 text-sm", view === v ? "bg-accent text-white" : "text-muted-foreground")}>
-                {v === "month" ? "Monat" : "Woche"}
+                {v === "list" ? "Liste" : v === "month" ? "Monat" : "Woche"}
               </button>
             ))}
           </div>
@@ -179,8 +204,28 @@ export function Calendar({ appointments, canWrite }: { appointments: Appointment
         </div>
       </div>
 
+      {/* Liste: die nächsten Termine (Standard am Handy) */}
+      {view === "list" && (
+        <div className="space-y-2">
+          {upcoming.length === 0 && (
+            <p className="rounded-2xl border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+              Noch keine Termine. Sobald bei einer Anfrage alle Angaben da sind, fragt FallFlow den Kunden nach Wunschtagen und schlägt Ihnen hier einen Termin vor.
+            </p>
+          )}
+          {upcoming.map((g) => (
+            <Card key={g.key} className="p-3">
+              <p className="mb-2 text-sm font-medium">
+                {g.key === today ? "Heute, " : ""}
+                {g.day.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: TZ })}
+              </p>
+              <div className="space-y-1">{chips(g.day)}</div>
+            </Card>
+          ))}
+        </div>
+      )}
+
       {/* Desktop: Raster */}
-      <Card className="hidden overflow-hidden md:block">
+      <Card className={cn("hidden overflow-hidden", view !== "list" && "md:block")}>
         <div className="grid grid-cols-7 border-b border-border bg-background text-center text-xs font-medium text-muted-foreground">
           {WEEKDAYS.map((w) => (
             <div key={w} className="py-2">
@@ -204,7 +249,7 @@ export function Calendar({ appointments, canWrite }: { appointments: Appointment
       </Card>
 
       {/* Mobil: Agenda-Liste der sichtbaren Tage mit Terminen */}
-      <div className="space-y-2 md:hidden">
+      <div className={cn("space-y-2 md:hidden", view === "list" && "hidden")}>
         {days.filter((d) => byDay.has(dayKey(d)) && (view === "week" || d.getMonth() === cursor.getMonth())).length === 0 && (
           <p className="rounded-2xl border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">Keine Termine in diesem Zeitraum.</p>
         )}
