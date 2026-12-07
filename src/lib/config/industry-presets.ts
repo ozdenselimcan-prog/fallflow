@@ -37,7 +37,7 @@ export const INDUSTRY_PRESETS: IndustryPreset[] = [
     description: "Wir sind eine Dachdeckerei und übernehmen Reparaturen, Neueindeckungen, Dachfenster und Dachrinnen für Privatkunden und Hausverwaltungen.",
     services: ["Dachreparatur", "Sturmschaden", "Neueindeckung", "Dachfenster", "Dachrinne", "Flachdach"],
     fields: [
-      f("roofType", "Art des Daches", "Um welche Art von Dach handelt es sich (z. B. Satteldach, Flachdach)?", true),
+      f("roofType", "Art des Daches", "Um welche Art von Dach handelt es sich (z. B. Satteldach, Flachdach)?"),
       f("roofArea", "Betroffene Fläche (m²)", "Wie groß ist die betroffene Fläche ungefähr in Quadratmetern?", false, ["Dachreparatur", "Sturmschaden", "Neueindeckung", "Flachdach"]),
       f("waterIngress", "Dringt Wasser ein?", "Dringt bereits Wasser ins Haus ein?", false, ["Dachreparatur", "Sturmschaden", "Flachdach"]),
       f("windowCount", "Anzahl Dachfenster", "Wie viele Dachfenster sollen eingebaut oder getauscht werden?", true, ["Dachfenster"]),

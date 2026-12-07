@@ -107,7 +107,7 @@ export async function matchServiceMaterials(
   const parts: string[] = [];
   // Mehrere Leistungen in einer Anfrage (engine.ts: extraServices): eine Antwort, die alle abdeckt.
   const allServices = [service, ...(c.fields.extraServices ?? "").split(",").map((s) => s.trim()).filter((s) => s && s !== service)];
-  if (introDue) parts.push(own || T("email.intro", { leistung: allServices.join("“ und „") }));
+  if (introDue) parts.push(own || T("email.intro", { leistung: allServices.join(" und ") }));
   // Erwähnt das Büro den Anhang schon selbst ("Anbei unser Formular …"), den eigenen Hinweis nicht doppelt anhängen:
   // nur noch kurz sagen, wie es zurückgeschickt wird – bzw. gar nichts, wenn auch das schon drinsteht.
   const ownMentionsAttachment = introDue && /\banbei\b|im anhang|beigefügt|angehängt|anhängend/i.test(own);
@@ -133,12 +133,16 @@ export async function matchServiceMaterials(
       const missing = (await store.listQuestions())
         .filter((q) => q.active && q.required && !["name", "email", "service", "description"].includes(q.key) && allServices.some((s) => isRelevant(q, { ...c.fields, service: s })) && !isAnswered(c.fields, q.key))
         .filter((q) => !own.toLowerCase().includes(q.label.toLowerCase()))
-        // "Straße, Nr." in einer Aufzählung mit Kommas liest sich wie zwei Angaben – für den Kunden "Adresse".
-        .map((q) => (q.key === "street" ? "Adresse" : q.label));
-      // Endet ein Feldname mit Punkt (z. B. "Hausnr."), ergäbe das mit dem Satzpunkt "..": den Punkt der Liste weglassen.
-      if (missing.length) parts.push(T("email.missing", { liste: missing.join(", ").replace(/\.$/, "") }).replace(/\.\.$/, "."));
+        // Für den Kunden ist die Adresse EINE Angabe (nicht „Straße, Nr.“ und „PLZ“ einzeln).
+        .map((q) => (["street", "postalCode", "city"].includes(q.key) ? "Ihre Adresse" : q.key === "phone" ? "Ihre Telefonnummer" : q.label.replace(/\.$/, "")));
+      const items = [...new Set(missing)];
+      if (items.length) parts.push(T("email.missing", { liste: items.map((m) => `– ${m}`).join("\n") }));
       const docs = [...new Set(allServices.flatMap((s) => profileDocumentsFor(company.businessProfile, s)))].filter((d) => !own.toLowerCase().includes(d.toLowerCase()));
-      if (docs.length) parts.push(T("email.helpful", { liste: docs.join(", ") }));
+      // „Fotos vom Schaden, Fotos vom Dach“ → „ein paar Fotos“ (bei genau einer Foto-Art mit Zusatz).
+      const onlyPhotos = docs.length > 0 && docs.every((d) => /^fotos?\b/i.test(d));
+      const docList = onlyPhotos ? (docs.length === 1 ? `ein paar ${docs[0]}` : "ein paar Fotos") : docs.join(", ");
+      if (docs.length) parts.push(T("email.helpful", { liste: docList }));
+      if (items.length || docs.length) parts.push(T("email.nextStep"));
     }
     await store.updateCase(c.id, { fields: { serviceMessageSentFor: service } });
     await store.addEvent(c.id, "document", `Nachricht automatisch an Kunden gesendet (${service})`);
@@ -567,7 +571,9 @@ export async function frameEmail(store: Store, text: string, name?: string): Pro
   const company = await store.getCompany();
   const texts = company.businessProfile?.texts;
   const greeting = hasGreeting(text) ? "" : greetingWithoutName(customerText(texts, "email.greeting", { name: name?.trim() }));
-  const signoff = hasSignoff(text) ? "" : customerText(texts, "email.signoff", { firma: company.name });
+  const baseSignoff = hasSignoff(text) ? "" : customerText(texts, "email.signoff", { firma: company.name });
+  const phoneDigits = (company.phone ?? "").replace(/\D/g, "");
+  const signoff = baseSignoff && phoneDigits.length >= 6 && !baseSignoff.replace(/\D/g, "").includes(phoneDigits) ? `${baseSignoff}\nTel. ${company.phone}` : baseSignoff;
   // Nach der Anrede klein weiter ("Guten Tag Frau X, vielen Dank …"), ohne Anrede groß.
   const body = greeting ? text.replace(/^Vielen Dank/, "vielen Dank") : text.charAt(0).toUpperCase() + text.slice(1);
   return [greeting, body, signoff].filter(Boolean).join("\n\n");

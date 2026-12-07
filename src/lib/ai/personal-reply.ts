@@ -107,7 +107,7 @@ const SERVICE_REQUEST =
  * Kunde keine Antwort. Ein Notfall zählt nur, wenn der Text selbst akute Gefahr oder Dringlichkeit nennt.
  */
 const ACUTE =
-  /notfall|dringend|sofort|so schnell wie|bitte schnell|schnell melden|asap|eilig|läuft (gerade |jetzt |schon )?(das )?(wasser )?(ins|in die|in den|durch die decke)|ins haus|in die wohnung|ins (schlaf|wohn|kinder|bade)zimmer|von der decke|durch die decke|überschwemm|unter wasser|wasserschaden|rohrbruch|gasgeruch|riecht nach gas|\bgas\b|brand|feuer|rauch|qualm|funken|stromschlag|kein strom|stromausfall|strom (ist )?weg|(heizung|warmwasser) (ist )?(komplett |ganz )?ausgefallen|verletzt|bewusstlos|atmet schwer|erbricht|gefahr|gefährlich|einsturz|stürzt ein|offen(es)? dach|loch im dach|abgedeckt/i;
+  /tropft (ins|in die|in den|durch|von der)|tropft es|regnet (rein|durch|herein)|reinregnet|wasser (kommt|dringt|läuft) (rein|herein|ein|durch|ins)|notfall|dringend|sofort|so schnell wie|bitte schnell|schnell melden|asap|eilig|läuft (gerade |jetzt |schon )?(das )?(wasser )?(ins|in die|in den|durch die decke)|ins haus|in die wohnung|ins (schlaf|wohn|kinder|bade)zimmer|von der decke|durch die decke|überschwemm|unter wasser|wasserschaden|rohrbruch|gasgeruch|riecht nach gas|\bgas\b|brand|feuer|rauch|qualm|funken|stromschlag|kein strom|stromausfall|strom (ist )?weg|(heizung|warmwasser) (ist )?(komplett |ganz )?ausgefallen|verletzt|bewusstlos|atmet schwer|erbricht|gefahr|gefährlich|einsturz|stürzt ein|offen(es)? dach|loch im dach|abgedeckt/i;
 export const unfoundedEmergency = (summary: string, text: string) => /^notfall/i.test(summary) && !ACUTE.test(text);
 
 const isServiceRequest = (s: string) => s.length <= 120 && SERVICE_REQUEST.test(s.trim()) && !HUMAN_TOPIC.test(s);

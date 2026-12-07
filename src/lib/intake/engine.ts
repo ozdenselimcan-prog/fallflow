@@ -275,8 +275,9 @@ export async function processIntakeMessage(store: Store, input: IntakeInput): Pr
   // E-Mail an den Betrieb (Notfall, Reklamation, Frage …): Der Kunde bekommt sofort eine Eingangsbestätigung statt Stille –
   // nur beim ersten Mal (nicht bei jeder weiteren Mail, während der Fall auf die Antwort des Büros wartet).
   if (input.channel === "email" && attention && attention !== pendingAttention && !silent && settings.autoReply && !/zieht die Anfrage zurück|per Post/i.test(attention)) {
-    const urgent = /notfall/i.test(attention) && company.phone ? ` ${T("email.urgentPhone", { telefon: company.phone })}` : "";
-    replies.push(`${T("email.received")}${urgent}`);
+    const emergency = /notfall/i.test(attention);
+    const urgent = emergency && company.phone ? ` ${T("email.urgentPhone", { telefon: company.phone })}` : "";
+    replies.push(`${T(emergency ? "email.urgent" : "email.received")}${urgent}`);
   }
   if (clarify && !silent) replies.push(T("email.unclear", { liste: company.services.filter((s) => s !== "Sonstiges").slice(0, 8).join(", ") }));
   const label = (k: string) => questions.find((q) => q.key === k)?.label ?? FIELD_GROUPS.flatMap((g) => g.fields).find((f) => f.key === k)?.label ?? k;
