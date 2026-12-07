@@ -5,6 +5,7 @@ import { siteConfig } from "@/lib/config/site";
 import { encryptionAvailable } from "@/lib/crypto";
 import { deleteConnection, getConnection, saveConnection, toStatus } from "./connections-store";
 import { IntegrationNotReadyError } from "./email";
+import { startTrialOnConnect } from "@/lib/setup/managed";
 import { CALENDAR_SCOPES, microsoftProvider } from "./microsoft";
 
 const STATE_COOKIE = "ff_oauth_microsoft";
@@ -72,6 +73,8 @@ export const handleMicrosoftCallback = withSession(async (req: NextRequest, { st
     // Ein Büro hat genau EIN verbundenes Postfach: eine ältere IMAP-Verbindung wird ersetzt.
     await deleteConnection(session.companyId, "gmail");
     await store.setChannelStatus("gmail", "connected", result.account);
+    // Einrichtung durch uns: Die Testtage beginnen jetzt (nicht schon bei der Freischaltung).
+    await startTrialOnConnect(store, session.companyId).catch((err) => console.error("[trial] Start beim Verbinden fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt"));
   } catch (err) {
     console.error("[microsoft] Anmeldung fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt");
     return back(returnTo, { integration: err instanceof IntegrationNotReadyError ? "microsoft-error" : "microsoft-failed" });

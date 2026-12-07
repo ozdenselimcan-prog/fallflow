@@ -36,6 +36,8 @@ export async function sendTrialNotice(store: Store, now = Date.now()): Promise<b
   // Von uns eingerichtet, aber noch nicht freigeschaltet: Die Testphase hat für den Betrieb noch gar nicht begonnen.
   const setup = company.businessProfile.managedSetup;
   if (setup && setup.status !== "released") return false;
+  // Von uns eingerichtet, Postfach aber noch nie verbunden: Die Testtage zählen noch gar nicht (startTrialOnConnect).
+  if (setup && !setup.trialStartedAt && !setup.trialUsedBefore) return false;
   const end = cardlessTrialEnd(company, subscription);
   const sent = company.businessProfile.trialNotices ?? [];
   const due = dueTrialNotice(end, sent, now);

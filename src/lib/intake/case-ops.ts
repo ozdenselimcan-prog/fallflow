@@ -571,6 +571,30 @@ export function greetingWithoutName(greeting: string): string {
   return greeting.replace(/^\s*sehr geehrte\/?r?\s*,/i, "Sehr geehrte Damen und Herren,").replace(/^\s*(hallo|guten tag)\s+,/i, "$1,");
 }
 
+/**
+ * Beispiel-Antwort auf eine neue Anfrage zu `service` – so, wie FallFlow sie mit den Einstellungen dieses Betriebs schicken
+ * würde (eigene Nachricht bzw. Einleitung, fehlende Pflichtangaben, hilfreiche Unterlagen, Unterschrift). Für die Mail
+ * „Ihr FallFlow ist eingerichtet“: Der Betrieb sieht gleich, was seine Kunden bekommen.
+ */
+export async function sampleCustomerReply(store: Store, service: string): Promise<string> {
+  const [company, questions, serviceMessages] = await Promise.all([store.getCompany(), store.listQuestions(), store.listServiceMessages()]);
+  const T = (key: string, vars: Record<string, string> = {}) => customerText(company.businessProfile?.texts, key, vars);
+  const own = serviceMessages.find((m) => m.service === service)?.body.trim() ?? "";
+  // Eine typische erste Mail enthält Name, E-Mail und Anliegen – nach dem Rest fragt FallFlow.
+  const fields = { service, name: "Beispiel", email: "kunde@beispiel.de" };
+  const missing = questions
+    .filter((q) => q.active && q.required && !["name", "email", "service", "description"].includes(q.key) && isRelevant(q, fields) && !isAnswered(fields, q.key))
+    .filter((q) => !own.toLowerCase().includes(q.label.toLowerCase()));
+  const items = [...new Set(missing.map(customerLabel))];
+  const docs = profileDocumentsFor(company.businessProfile, service).filter((d) => !own.toLowerCase().includes(d.toLowerCase()));
+  const onlyPhotos = docs.length > 0 && docs.every((d) => /^fotos?\b/i.test(d));
+  const parts = [own || T("email.intro", { leistung: service })];
+  if (items.length) parts.push(T("email.missing", { liste: items.map((m) => `– ${m}`).join("\n") }));
+  if (docs.length) parts.push(T("email.helpful", { liste: onlyPhotos ? (docs.length === 1 ? `ein paar ${docs[0]}` : "ein paar Fotos") : docs.join(", ") }));
+  if (items.length) parts.push(T("email.nextStep"));
+  return frameEmail(store, parts.join("\n\n"), "Frau Beispiel");
+}
+
 const LOWER_AFTER_GREETING = /^(Vielen|Danke|Gern|Gerne|Wir|Ich|Das|Die|Der|Es|Passt|Anbei|Leider|Wie|Wann|Wo|Ja|Nein|Kurz|Hier|Bitte|Gut|Super|Klar|Natürlich|Prima|Alles|Morgen|Heute|Gestern|Am|Nächste|Nächsten|Kein|Keine|Schon|Sobald|Damit|Zu)(?=[\s,.!?:])/;
 
 export async function frameEmail(store: Store, text: string, name?: string): Promise<string> {

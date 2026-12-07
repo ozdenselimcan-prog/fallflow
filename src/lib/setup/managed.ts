@@ -12,6 +12,7 @@ import type { Store } from "@/lib/data/store";
 import type { ManagedSetup } from "@/lib/data/types";
 import { saveBusinessProfile } from "@/lib/intake/business-profile";
 import { applyInterviewAnswer, generateServiceTexts } from "@/lib/intake/interview-answers";
+import { sampleCustomerReply } from "@/lib/intake/case-ops";
 import { sendResendMail } from "@/lib/integrations/resend";
 import { simpleMailHtml } from "@/lib/integrations/mail-html";
 import { createAdminClient } from "@/lib/supabase/clients";
@@ -275,6 +276,24 @@ export async function retryManagedSetup(companyId: string): Promise<boolean> {
   return true;
 }
 
+/** So lange hat ein von uns eingerichteter Betrieb Zeit, sein Postfach zu verbinden, bevor die Testtage zu zählen beginnen. */
+const CONNECT_GRACE_DAYS = 30;
+
+/**
+ * Einrichtung durch uns: Die Testtage beginnen mit dem ERSTEN Verbinden des Postfachs – wer erst am Tag 4 dazukommt, testet
+ * trotzdem volle 7 (bzw. 14) Tage. Wird von den Verbindungs-Routen aufgerufen; danach (oder ohne Einrichtung durch uns) nichts.
+ */
+export async function startTrialOnConnect(store: Store, companyId: string): Promise<void> {
+  const company = await store.getCompany();
+  const s = company.businessProfile.managedSetup;
+  if (!s || s.status !== "released" || s.trialStartedAt || s.trialUsedBefore) return;
+  const admin = createAdminClient();
+  if (!admin) return;
+  const days = s.trialDays ?? TRIAL_DAYS;
+  await admin.from("subscriptions").update({ current_period_end: new Date(Date.now() + days * 86_400_000).toISOString() }).eq("company_id", companyId).is("stripe_customer_id", null);
+  await store.updateCompany({ businessProfile: { ...company.businessProfile, managedSetup: { ...s, trialStartedAt: new Date().toISOString() } } });
+}
+
 /** Schritt 3: Testphase starten und dem Betrieb den Zugang schicken. */
 export async function releaseManagedSetup(companyId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const admin = createAdminClient();
@@ -285,13 +304,18 @@ export async function releaseManagedSetup(companyId: string): Promise<{ ok: true
   if (!s) return { ok: false, error: "Kein über die Website angelegtes Konto." };
   if (s.status === "generating") return { ok: false, error: "Die Einrichtung läuft noch – bitte kurz warten." };
 
-  // Testphase ab jetzt (nicht ab dem Fragebogen); mit schon genutzter Testphase gleich zur Bezahlung.
+  // Die Testtage zählen erst ab dem Verbinden des Postfachs (startTrialOnConnect) – bis dahin hat der Betrieb Zeit
+  // (CONNECT_GRACE_DAYS), ohne dass seine Testphase schon abläuft. Mit schon genutzter Testphase gleich zur Bezahlung.
   const trialDays = s.trialDays ?? TRIAL_DAYS;
-  const end = new Date(Date.now() + (s.trialUsedBefore ? 0 : trialDays) * 86_400_000).toISOString();
+  const end = new Date(Date.now() + (s.trialUsedBefore ? 0 : Math.max(trialDays, CONNECT_GRACE_DAYS)) * 86_400_000).toISOString();
   await admin.from("subscriptions").update({ current_period_end: end }).eq("company_id", companyId).is("stripe_customer_id", null);
   if (!s.trialUsedBefore) await recordTrialUsage(s.email).catch(() => {});
 
   const link = `${siteConfig.appUrl}/einrichtung/zugang/${accessToken(companyId)}`;
+  // Kostprobe: So antwortet FallFlow ab jetzt auf eine Anfrage zur ersten Leistung – mit den Texten dieses Betriebs.
+  const sampleService = company.services.find((x) => x !== "Sonstiges") ?? "";
+  const sample = sampleService ? await sampleCustomerReply(store, sampleService).catch(() => "") : "";
+  const trialLine = s.trialUsedBefore ? "Sie können FallFlow direkt nutzen." : `Ihre ${trialDays} kostenlosen Testtage beginnen erst, wenn Ihr Postfach verbunden ist.`;
   const text = [
     `Guten Tag ${s.contactName},`,
     "",
@@ -301,7 +325,8 @@ export async function releaseManagedSetup(companyId: string): Promise<{ ok: true
     `1. Passwort festlegen: ${link}`,
     "2. Ihr E-Mail-Postfach verbinden – ab dann beantwortet FallFlow neue Anfragen automatisch. Bei Gmail braucht man dafür ein sogenanntes App-Passwort; am einfachsten machen wir das zusammen am Telefon (etwa 10 Minuten).",
     "",
-    `Sie können ${s.trialUsedBefore ? "FallFlow direkt nutzen" : `FallFlow ${trialDays} Tage kostenlos testen`}. Alle Texte und Einstellungen können Sie jederzeit selbst ändern.`,
+    `${trialLine} Alle Texte und Einstellungen können Sie jederzeit selbst ändern.`,
+    ...(sample ? ["", `So antwortet FallFlow ab jetzt, wenn ein Kunde nach „${sampleService}“ fragt:`, "", ...sample.split("\n").map((l) => `> ${l}`)] : []),
     "",
     `Rufen Sie einfach an (${siteConfig.phone}) oder antworten Sie mit einer Uhrzeit, die Ihnen passt – dann melden wir uns und verbinden das Postfach zusammen.`,
     "",
@@ -315,10 +340,11 @@ export async function releaseManagedSetup(companyId: string): Promise<{ ok: true
     button: { label: "Passwort festlegen", url: link },
     afterButton: [
       "Danach verbinden Sie Ihr E-Mail-Postfach – ab dann beantwortet FallFlow neue Anfragen automatisch. Bei Gmail braucht man dafür ein sogenanntes App-Passwort; am einfachsten machen wir das zusammen am Telefon (etwa 10 Minuten).",
-      `${s.trialUsedBefore ? "Sie können FallFlow direkt nutzen." : `Sie können FallFlow ${trialDays} Tage kostenlos testen.`} Alle Texte und Einstellungen können Sie jederzeit selbst ändern.`,
+      `${trialLine} Alle Texte und Einstellungen können Sie jederzeit selbst ändern.`,
       `Rufen Sie einfach an (${siteConfig.phone}) oder antworten Sie mit einer Uhrzeit, die Ihnen passt – dann melden wir uns und verbinden das Postfach zusammen.`,
     ],
     signature: ["Viele Grüße", "Selimcan Özden", "FallFlow"],
+    ...(sample ? { quote: { title: `So antwortet FallFlow ab jetzt, wenn ein Kunde nach „${sampleService}“ fragt:`, text: sample } } : {}),
   });
   await sendResendMail({ fromName: "FallFlow", to: s.email, replyTo: [siteConfig.supportEmail], subject: `Ihr FallFlow ist eingerichtet – ${company.name}`, text, html });
 

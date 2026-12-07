@@ -104,6 +104,8 @@ export interface ManagedSetup {
   /** Testphase mit dieser Adresse schon einmal genutzt → bei Freischaltung keine neue Testphase */
   trialUsedBefore?: boolean;
   releasedAt?: string;
+  /** Wann die Testtage begonnen haben: mit dem ersten Verbinden des Postfachs (nicht schon bei der Freischaltung). */
+  trialStartedAt?: string;
   error?: string;
   /** Antworten aus dem Fragebogen (für „Erneut einrichten“, falls die automatische Einrichtung fehlschlug) */
   answers?: Record<string, unknown>;

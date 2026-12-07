@@ -3,6 +3,7 @@ import { z } from "zod";
 import { apiError, json, parseBody, withSession } from "@/lib/api";
 import { encryptionAvailable } from "@/lib/crypto";
 import { deleteConnection, getConnection, saveConnection, toStatus } from "@/lib/integrations/connections-store";
+import { startTrialOnConnect } from "@/lib/setup/managed";
 import { encodeCredentials, gmailProvider } from "@/lib/integrations/gmail";
 
 /**
@@ -58,6 +59,8 @@ export const POST = withSession(
     // Ein Büro hat genau EIN verbundenes Postfach: eine ältere Microsoft-Verbindung wird ersetzt.
     await deleteConnection(session.companyId, "microsoft");
     await store.setChannelStatus("gmail", "connected", body.data.email);
+    // Einrichtung durch uns: Die Testtage beginnen jetzt (nicht schon bei der Freischaltung).
+    await startTrialOnConnect(store, session.companyId).catch((err) => console.error("[trial] Start beim Verbinden fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt"));
     return json({ ok: true }, 201);
   },
   { permission: "company:manage" },
