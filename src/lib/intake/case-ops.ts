@@ -64,6 +64,8 @@ export async function matchServiceMaterials(
   templates: DocumentTemplate[],
   serviceMessages: ServiceMessage[],
   channel: MessageChannel,
+  /** Kunde fragt in dieser Mail nach einem Termin („Wann hätten Sie Zeit?“) – dann darauf eingehen. */
+  askedWhen = false,
 ): Promise<{ texts: string[]; attachments: InboundAttachment[] } | null> {
   const service = c.fields.service ?? "";
   const matchingTemplates = [...(service ? templates.filter((t) => t.service && t.service === service) : []), ...templates.filter((t) => t.alwaysInclude)];
@@ -142,7 +144,7 @@ export async function matchServiceMaterials(
       const onlyPhotos = docs.length > 0 && docs.every((d) => /^fotos?\b/i.test(d));
       const docList = onlyPhotos ? (docs.length === 1 ? `ein paar ${docs[0]}` : "ein paar Fotos") : docs.join(", ");
       if (docs.length) parts.push(T("email.helpful", { liste: docList }));
-      if (items.length || docs.length) parts.push(T("email.nextStep"));
+      if (items.length || docs.length) parts.push(T(askedWhen ? "email.nextStepWhen" : "email.nextStep"));
     }
     await store.updateCase(c.id, { fields: { serviceMessageSentFor: service } });
     await store.addEvent(c.id, "document", `Nachricht automatisch an Kunden gesendet (${service})`);

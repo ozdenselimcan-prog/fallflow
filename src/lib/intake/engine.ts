@@ -1,7 +1,7 @@
 import { extractFields, extractionContext, type ExtractionContext } from "@/lib/ai/case-extractor";
 import { applyTurn, isInteractive, nextPending, parseAnswer, type TurnResult } from "@/lib/ai/conversation";
 import { formNotByEmail, looksLikeWithdrawal, mentionedServices } from "./request-signals";
-import { customerQuestion, obviousHumanQuestion, stripQuoted } from "@/lib/ai/personal-reply";
+import { customerQuestion, obviousHumanQuestion, splitAppointmentQuestions, stripQuoted } from "@/lib/ai/personal-reply";
 import { ATTENTION_KEY, attentionOf } from "@/lib/cases/attention";
 import { heuristicExtract } from "@/lib/ai/heuristic";
 import { canCreateCase } from "@/lib/billing/usage";
@@ -293,7 +293,7 @@ export async function processIntakeMessage(store: Store, input: IntakeInput): Pr
   // nicht in diesem Zug schon als "bereit zur Prüfung" gilt, obwohl gerade erst eine neue Vorlage aussteht.
   const caseNow = (await store.getCase(caseId))!;
   // Am Telefon keine Vorlagen-Links oder Anhänge vorlesen – die bekommt der Kunde, wenn das Team sich meldet.
-  const material = attention || silent || formChannel ? null : await matchServiceMaterials(store, caseNow, templates, serviceMessages, input.channel);
+  const material = attention || silent || formChannel ? null : await matchServiceMaterials(store, caseNow, templates, serviceMessages, input.channel, input.channel === "email" && Boolean(splitAppointmentQuestions(stripQuoted(input.text)).asked));
   const attachments: InboundAttachment[] = material?.attachments ?? [];
   if (material) replies.push(...material.texts);
   if (knowledgeReply && !silent && input.channel === "email") replies.push(T("email.answer", { antwort: knowledgeReply }));

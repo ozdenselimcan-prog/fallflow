@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customerQuestion, obviousHumanQuestion, unfoundedEmergency, withoutProcessQuestions } from "./personal-reply";
+import { clearEmergency, customerQuestion, obviousHumanQuestion, unfoundedEmergency, withoutProcessQuestions } from "./personal-reply";
 
 describe("unfoundedEmergency", () => {
   it("normale Schadensmeldung ist kein Notfall", () => {
@@ -68,5 +68,18 @@ describe("customerQuestion – Terminfragen", () => {
   });
   it("Preisfrage bleibt eine Frage, auch neben einer Terminfrage", async () => {
     expect(await customerQuestion("Wir möchten eine Wallbox installieren lassen. Was kostet das und wann hätten Sie Zeit?", business)).toBeTruthy();
+  });
+});
+
+describe("clearEmergency", () => {
+  it("erkennt eindeutige Notfälle ohne KI", () => {
+    expect(clearEmergency("Nach dem Sturm fehlen Ziegel und es tropft ins Dachfenster. Können Sie bald vorbeikommen?")).toBe("Notfall: Nach dem Sturm fehlen Ziegel und es tropft ins Dachfenster.");
+    expect(clearEmergency("Hallo, im Keller riecht es stark – riecht nach Gas!")).toMatch(/^Notfall: /);
+    expect(clearEmergency("Seit heute früh ist die Heizung komplett ausgefallen.")).toMatch(/^Notfall: /);
+  });
+  it("normale Anfragen und Zitate sind kein Notfall", () => {
+    expect(clearEmergency("Unsere Dachrinne ist verstopft. Wann hätten Sie Zeit?")).toBeNull();
+    expect(clearEmergency("Bitte dringend ein Angebot für Rauchmelder und eine Gasheizung.")).toBeNull();
+    expect(clearEmergency("Danke, passt.\n\n> Am 01.12. schrieb Kunde:\n> es tropft ins Dachfenster")).toBeNull();
   });
 });
