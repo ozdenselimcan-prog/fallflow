@@ -47,7 +47,7 @@ export default async function DashboardPage() {
     .filter((c) => c.status === "NEEDS_REPLY")
     .sort((a, b) => Number(/notfall/i.test(attentionOf(b.fields))) - Number(/notfall/i.test(attentionOf(a.fields))) || b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, 5);
-  const running = cases.filter((c) => ["NEW", "QUALIFYING", "WAITING_FOR_CUSTOMER", "READY_FOR_REVIEW", "COMPLETE"].includes(c.status)).length;
+  const running = cases.filter((c) => c.status !== "CONVERTED").length;
   // Technische Protokoll-Einträge (Status-Wechsel, Benachrichtigungen) nicht zeigen – nur, was für den Betrieb interessant ist.
   const readable = events.filter((e) => !/^(Status:|Benachrichtigung an das Büro|Notfall-Mail an das Büro|KI hat erkannt|KI fragt nach|Fall automatisch vorbereitet)/.test(e.text));
 
