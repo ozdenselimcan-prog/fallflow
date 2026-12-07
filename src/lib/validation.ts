@@ -113,6 +113,8 @@ export const companySchema = z.object({
   services: z.array(str(60)).max(50).optional(),
   foerderEnergyCertificate: z.boolean().optional(),
   foerderFloorplan: z.boolean().optional(),
+  /** Gruß und Unterschrift unter den E-Mails an Kunden (leer = Standard). */
+  signoff: z.string().max(300).optional(),
 });
 
 /** Verfügbarkeit für Terminvorschläge – im Onboarding und später in den Assistent-Einstellungen gepflegt. */

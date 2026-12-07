@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { pilotPriceFor, PILOT_OFFER, type Plan } from "@/lib/config/pricing";
 import { ConnectionsPanel } from "@/components/dashboard/connections-panel";
-import { CompanyForm, ProfileForm } from "@/components/dashboard/settings-forms";
+import { CompanyForm, NotificationsForm, PasswordForm, ProfileForm } from "@/components/dashboard/settings-forms";
 import { CalendarCard } from "@/components/dashboard/calendar-card";
 import { WhatsAppCard } from "@/components/dashboard/whatsapp-card";
 import { Button, buttonStyles } from "@/components/ui/button";
@@ -186,7 +186,13 @@ export function SettingsBoard({ data, initialTab, integrationNotice }: Props) {
       </nav>
 
       <div className={cn(tab === "connections" ? "max-w-none" : "max-w-3xl")}>
-        {tab === "profile" && <ProfileForm {...data.profile} />}
+        {tab === "profile" && (
+          <div className="space-y-6">
+            <ProfileForm {...data.profile} />
+            <NotificationsForm initial={data.notifications} canEdit={data.notifications.canEdit} />
+            <PasswordForm />
+          </div>
+        )}
 
         {tab === "company" && (
           <div className="space-y-4">

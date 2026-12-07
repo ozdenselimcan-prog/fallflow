@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { FEATURES } from "@/lib/config/features";
 
 import { useState } from "react";
@@ -128,29 +129,13 @@ export function AssistantForm({ initial, canEdit }: { initial: AssistantSettings
             </div>
           )}
 
-          <div className="space-y-3 rounded-xl border border-border p-4">
-            <p className="text-sm font-medium">Benachrichtigungen per E-Mail</p>
-            <p className="text-xs text-muted-foreground">
-              FallFlow schickt Ihnen eine kurze E-Mail, damit nichts liegen bleibt. Notfälle melden wir Ihnen immer.
-            </p>
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm">Kunde hat eine Frage / Leistung unklar</p>
-                <p className="text-xs text-muted-foreground">FallFlow antwortet dann bewusst nicht – Sie sollten zeitnah selbst antworten.</p>
-              </div>
-              <Switch checked={s.notifyAttention} onChange={(v) => set("notifyAttention", v)} label="Benachrichtigung bei Aufmerksamkeit benötigt" />
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm">Anfrage fertig – alle Angaben da</p>
-                <p className="text-xs text-muted-foreground">Alle Angaben und Unterlagen liegen vor, ggf. wartet ein Terminvorschlag auf Ihre Bestätigung.</p>
-              </div>
-              <Switch checked={s.notifyReady} onChange={(v) => set("notifyReady", v)} label="Benachrichtigung bei fertiger Anfrage" />
-            </div>
-            <Field label="Empfänger (optional)" hint="Leer lassen = an alle Inhaber und Admins Ihres Teams.">
-              <Input type="email" value={s.notifyEmail} onChange={(e) => set("notifyEmail", e.target.value)} placeholder="z. B. buero@ihre-domain.de" maxLength={200} />
-            </Field>
-          </div>
+          <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">
+            Wann FallFlow Ihnen eine E-Mail schickt, stellen Sie unter{" "}
+            <Link href="/dashboard/settings/profile" className="font-medium text-accent hover:underline">
+              Einstellungen → Profil
+            </Link>{" "}
+            ein.
+          </p>
 
           <div className="space-y-3 rounded-xl border border-border p-4">
             <p className="text-sm font-medium">Urlaub / Pause</p>
