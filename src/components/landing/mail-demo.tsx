@@ -221,14 +221,14 @@ export function MailDemo() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold tracking-wider text-muted-foreground">IN FALLFLOW</span>
                   <Badge tone={current.status.tone === "danger" ? "warning" : current.status.tone}>{current.status.label}</Badge>
-                  {current.checklist.length > 0 && (
+                  {/* Nur was fehlt – „alle Angaben da“ sagt schon der Status. */}
+                  {current.checklist.some((i) => !i.done && !i.optional) && (
                     <span className="text-xs text-muted-foreground">
-                      {current.checklist.filter((i) => !i.done && !i.optional).length === 0
-                        ? "alle Angaben da"
-                        : `fehlt: ${current.checklist
-                            .filter((i) => !i.done && !i.optional)
-                            .map((i) => i.label)
-                            .join(", ")}`}
+                      fehlt:{" "}
+                      {current.checklist
+                        .filter((i) => !i.done && !i.optional)
+                        .map((i) => i.label)
+                        .join(", ")}
                     </span>
                   )}
                 </div>
