@@ -237,7 +237,7 @@ export function DemoSection() {
 
 const features: { icon: Icon; title: string; text: string; soon?: boolean }[] = [
   { icon: Workflow, title: "Alle Anfragen im Blick", text: "Alle laufenden Anfragen mit klarem Stand – von „Neu“ bis „Bereit zur Prüfung“." },
-  { icon: CalendarCheck, title: "Termine ohne Hin und Her", text: "Sind alle Angaben da, fragt FallFlow nach Wunschtagen und schlägt einen freien Termin vor – belegte Zeiten aus Ihrem Outlook-Kalender bleiben frei." },
+  { icon: CalendarCheck, title: "Termine ohne Hin und Her", text: "Sind alle Angaben da, fragt FallFlow nach Wunschtagen und schlägt einen freien Termin vor – belegte Zeiten aus Ihrem Kalender (Google, iPhone oder Outlook) bleiben frei, und bestätigte Termine erscheinen dort automatisch." },
   { icon: FileText, title: "Angebot per Klick", text: "Die KI entwirft den Kostenvoranschlag aus Anfrage und Ihrer Preisliste. Sie prüfen, ergänzen und senden ihn als PDF." },
   { icon: BellRing, title: "Automatische Erinnerungen", text: "Fehlen Angaben, erinnert FallFlow den Kunden. Am Vortag eines Termins kommt eine kurze Terminerinnerung." },
   { icon: Siren, title: "Notfälle sofort aufs Handy", text: "Notfälle und Reklamationen erkennt FallFlow, gibt sie an Sie weiter und meldet Notfälle sofort per E-Mail – mit Telefonnummer und Adresse zum direkten Zurückrufen." },

@@ -53,7 +53,7 @@ export const faqs = [
   },
   {
     q: "Wie läuft die Terminvereinbarung?",
-    a: "Ganz ohne Links: Sind alle Angaben da, fragt FallFlow den Kunden nach seinen Wunschtagen. Der Kunde antwortet einfach auf die E-Mail, FallFlow gleicht das mit Ihren freien Zeiten ab und schlägt einen passenden Termin vor – belegte Zeiten aus Ihrem Outlook-Kalender bleiben frei. Sie bestätigen den Termin oder lassen FallFlow das automatisch tun. Am Vortag bekommt der Kunde eine kurze Erinnerung.",
+    a: "Ganz ohne Links: Sind alle Angaben da, fragt FallFlow den Kunden nach seinen Wunschtagen. Der Kunde antwortet einfach auf die E-Mail, FallFlow gleicht das mit Ihren freien Zeiten ab und schlägt einen passenden Termin vor – belegte Zeiten aus Ihrem Kalender (Google, iPhone oder Outlook) bleiben frei, und bestätigte Termine erscheinen dort automatisch. Sie bestätigen den Termin oder lassen FallFlow das automatisch tun. Am Vortag bekommt der Kunde eine kurze Erinnerung.",
   },
   {
     q: "Antwortet FallFlow auch Kunden, die kein Deutsch sprechen?",
