@@ -1,5 +1,5 @@
 import type { Appointment } from "@/lib/data/types";
-import type { ChecklistItem } from "./checklist";
+import { customerList, type ChecklistItem } from "./checklist";
 import { formatSlot } from "./scheduling";
 
 /**
@@ -46,10 +46,8 @@ export function statusAnswer(input: StatusInput): string {
   const proposed = upcoming.find((a) => a.status === "proposed");
   if (proposed) return input.T("status.appointmentPending");
   if (input.missing.length) {
-    // "Straße, Nr." liest sich in einer Aufzählung wie zwei Angaben – für den Kunden "Adresse" (wie in der ersten Antwort).
-    const labels = [...new Set(input.missing.map((m) => (m.key === "street" ? "Adresse" : m.label)))];
-    const liste = labels.slice(0, 6).join(", ").replace(/\.$/, "");
-    return input.T("status.missing", { liste }).replace(/\.\.$/, ".") + (input.missingDocs ? ` ${input.T("status.sendAttachments")}` : "");
+    // Wie in der ersten Antwort: Adresse als eine Angabe, kurze Liste.
+    return input.T("status.missing", { liste: customerList(input.missing, 6) }) + (input.missingDocs ? `\n\n${input.T("status.sendAttachments")}` : "");
   }
   if (input.awaitingDays) return input.T("status.chooseAppointment");
   return input.T("status.inProgress");

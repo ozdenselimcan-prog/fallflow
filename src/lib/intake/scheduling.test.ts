@@ -205,7 +205,7 @@ describe("appointmentConfirmedText", () => {
   const slot = new Date();
 
   it("nutzt den Standardtext mit Datum ohne eigenes Template", () => {
-    expect(appointmentConfirmedText(slot)).toBe(`Termin bestätigt: ${new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" }).format(slot)} um ${new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }).format(slot)} Uhr. Wir freuen uns auf das Gespräch!`);
+    expect(appointmentConfirmedText(slot)).toBe(`Ihr Termin steht: ${new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" }).format(slot)} um ${new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }).format(slot)} Uhr. Falls etwas dazwischenkommt, antworten Sie einfach auf diese E-Mail.`);
   });
 
   it("ersetzt (Termin) im eigenen Template durch Datum/Uhrzeit", () => {
@@ -218,7 +218,7 @@ describe("appointmentConfirmedText", () => {
   });
 
   it("leeres/nur Leerzeichen-Template fällt auf den Standardtext zurück", () => {
-    expect(appointmentConfirmedText(slot, "   ")).toContain("Termin bestätigt:");
+    expect(appointmentConfirmedText(slot, "   ")).toContain("Ihr Termin steht:");
   });
 });
 

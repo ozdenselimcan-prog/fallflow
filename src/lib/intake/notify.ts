@@ -14,6 +14,29 @@ async function recipients(store: Store, notifyEmail: string): Promise<string[]> 
   return [...new Set(members.filter((m) => m.status === "active" && (m.role === "OWNER" || m.role === "ADMIN") && m.email).map((m) => m.email.toLowerCase()))];
 }
 
+/**
+ * Monatliches Anfragen-Kontingent aufgebraucht: Kunden bekommen keine automatische Antwort mehr (ihre Mails bleiben ganz
+ * normal im Postfach). Der Betrieb erfährt es einmal pro Monat per E-Mail – mit dem Hinweis, wo er den Tarif erweitert.
+ */
+export async function notifyLimitReached(store: Store): Promise<void> {
+  const month = new Date().toISOString().slice(0, 7);
+  const company = await store.getCompany();
+  if (company.businessProfile.limitNoticeMonth === month || isSimulating()) return;
+  await store.updateCompany({ businessProfile: { ...company.businessProfile, limitNoticeMonth: month } });
+  const settings = await store.getAssistant();
+  const to = await recipients(store, settings.notifyEmail);
+  const text = [
+    "Ihr Anfragen-Kontingent für diesen Monat ist aufgebraucht.",
+    "Ab jetzt beantwortet FallFlow neue Kundenanfragen nicht mehr automatisch – bis zum Monatsanfang. Den Kunden wird nichts geschrieben; ihre E-Mails liegen ganz normal in Ihrem Postfach, bitte antworten Sie dort selbst. Laufende Anfragen gehen normal weiter.",
+    `Wenn FallFlow weiter antworten soll, erweitern Sie Ihren Tarif: ${siteConfig.appUrl}/dashboard/settings/billing`,
+  ].join("\n\n");
+  for (const email of to) {
+    await sendResendMail({ fromName: "FallFlow", to: email, subject: "FallFlow: Anfragen-Kontingent aufgebraucht", text }).catch((err) =>
+      console.error("[notify] Limit-Hinweis an", email, "fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt"),
+    );
+  }
+}
+
 const displayName = (c: CaseRecord) => (c.customerName && c.customerName !== "Unbekannt" ? c.customerName : (c.fields.email ?? "Unbekannter Absender"));
 
 /**

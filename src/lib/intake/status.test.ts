@@ -51,13 +51,13 @@ describe("Antwort auf die Frage nach dem Stand", () => {
   });
   it("es fehlt noch etwas: Liste und Hinweis auf Anhang (kein Link)", () => {
     const text = statusAnswer({ appointments: [], missing: [{ label: "Adresse" }, { label: "Fotos vom Dach" }], missingDocs: true, T, now });
-    expect(text).toContain("fehlt uns noch: Adresse, Fotos vom Dach.");
+    expect(text).toContain("fehlt uns noch:\n– Adresse\n– Fotos vom Dach");
     expect(text).toContain("als Anhang");
     expect(text).not.toContain("http");
   });
   it("„Straße, Nr.“ heißt für den Kunden „Adresse“", () => {
     const text = statusAnswer({ appointments: [], missing: [{ key: "street", label: "Straße, Nr." }, { key: "zip", label: "PLZ" }], T, now });
-    expect(text).toContain("fehlt uns noch: Adresse, PLZ.");
+    expect(text).toContain("fehlt uns noch:\n– Ihre Adresse\n– PLZ");
   });
   it("alles da, Termin noch offen: nach Wunschtagen fragen (kein Link)", () => {
     const text = statusAnswer({ appointments: [], missing: [], awaitingDays: true, T, now });

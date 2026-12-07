@@ -59,6 +59,18 @@ export function documentRequirements(fields: Record<string, string>, foerderOver
 /** Feld "Kontakt über": "Telefon" = Anfrage kam per Anruf – dann wird keine E-Mail-Adresse erfragt. */
 export const CONTACT_CHANNEL_KEY = "contactChannel";
 
+/**
+ * Fehlende Angaben so, wie der Kunde sie liest: Adresse als EINE Angabe (nicht „Straße, Nr.“ und „PLZ“), als kurze
+ * Liste mit Spiegelstrichen, ohne Doppelte.
+ */
+export function customerLabel(item: { key?: string; label: string }): string {
+  if (["street", "postalCode", "city"].includes(item.key ?? "")) return "Ihre Adresse";
+  if (item.key === "phone") return "Ihre Telefonnummer";
+  return item.label.replace(/\.$/, "");
+}
+export const customerList = (items: { key?: string; label: string }[], max = 8): string =>
+  [...new Set(items.map(customerLabel))].slice(0, max).map((l) => `– ${l}`).join("\n");
+
 export function isRelevant(question: Pick<Question, "key"> & { appliesTo?: string[]; whatsappOnly?: boolean; hiddenOnWhatsApp?: boolean }, fields: Record<string, string>): boolean {
   const viaWhatsApp = fields[CONTACT_CHANNEL_KEY] === "WhatsApp";
   if (question.whatsappOnly && !viaWhatsApp) return false;

@@ -5,6 +5,7 @@ import type { Store } from "@/lib/data/store";
 import type { CaseRecord } from "@/lib/data/types";
 import { deliverToCustomer } from "@/lib/integrations/outbound";
 import { emailSubjectFor, frameEmail, refreshCase } from "./case-ops";
+import { customerList } from "./checklist";
 import { formatSlot } from "./scheduling";
 
 /**
@@ -55,11 +56,10 @@ export async function sendReminders(store: Store, now = new Date()): Promise<num
       continue;
     }
     const { checklist } = await refreshCase(store, c.id, { touch: false });
-    const missing = checklist.missing.map((i) => i.label);
-    if (!missing.length) continue;
+    if (!checklist.missing.length) continue;
     const body = customerText(company.businessProfile?.texts, due === "first" ? "reminder.first" : "reminder.second", {
-      leistung: c.fields.service || "Ihrer Anfrage",
-      liste: missing.join(", "),
+      leistung: c.fields.service && c.fields.service !== "Sonstiges" ? c.fields.service : "Ihr Anliegen",
+      liste: customerList(checklist.missing),
     });
     const text = await inCustomerLanguage(c.fields, await frameEmail(store, body, c.fields.name));
     const result = await deliverToCustomer({ companyId: c.companyId, channel: "email", email: c.fields.email, text, subject: await emailSubjectFor(store, c.fields.service) });

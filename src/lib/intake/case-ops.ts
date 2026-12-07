@@ -23,7 +23,7 @@ import type { InboundAttachment } from "@/lib/integrations/email";
 import { deliverToCustomer } from "@/lib/integrations/outbound";
 import { officeAlreadyRequests } from "./document-mentions";
 import { notifyOffice } from "./notify";
-import { AWAITING_REPLY_KEY, buildChecklist, deriveFields, deriveStatus, documentRequirements, isRelevant, type Checklist, type StatusHint } from "./checklist";
+import { AWAITING_REPLY_KEY, buildChecklist, customerLabel, deriveFields, deriveStatus, documentRequirements, isRelevant, type Checklist, type StatusHint } from "./checklist";
 import { isAnswered } from "@/lib/cases/completeness";
 import { requestsUntrackedItems } from "./request-signals";
 import { appointmentConfirmedText, availabilityExample, findNextSlot, formatSlot, listFreeSlots } from "./scheduling";
@@ -136,7 +136,7 @@ export async function matchServiceMaterials(
         .filter((q) => q.active && q.required && !["name", "email", "service", "description"].includes(q.key) && allServices.some((s) => isRelevant(q, { ...c.fields, service: s })) && !isAnswered(c.fields, q.key))
         .filter((q) => !own.toLowerCase().includes(q.label.toLowerCase()))
         // Für den Kunden ist die Adresse EINE Angabe (nicht „Straße, Nr.“ und „PLZ“ einzeln).
-        .map((q) => (["street", "postalCode", "city"].includes(q.key) ? "Ihre Adresse" : q.key === "phone" ? "Ihre Telefonnummer" : q.label.replace(/\.$/, "")));
+        .map(customerLabel);
       const items = [...new Set(missing)];
       if (items.length) parts.push(T("email.missing", { liste: items.map((m) => `– ${m}`).join("\n") }));
       const docs = [...new Set(allServices.flatMap((s) => profileDocumentsFor(company.businessProfile, s)))].filter((d) => !own.toLowerCase().includes(d.toLowerCase()));
@@ -848,8 +848,15 @@ export async function confirmAppointment(store: Store, appointmentId: string, ov
 
   const settings = await store.getAssistant();
   // Eigener Text unter „Texte“ hat Vorrang vor der älteren Einstellung im Assistenten.
-  const own = (await store.getCompany()).businessProfile?.texts?.["appointment.confirmed"];
-  const confirmed = own ? customerText({ "appointment.confirmed": own }, "appointment.confirmed", { termin: formatSlot(new Date(saved.startsAt)) }) : appointmentConfirmedText(new Date(saved.startsAt), settings.appointmentConfirmedTemplate);
+  const company = await store.getCompany();
+  const own = company.businessProfile?.texts?.["appointment.confirmed"];
+  // Beim Kunden vor Ort (Handwerk): Adresse nennen, damit klar ist, wohin wir kommen.
+  const place = [c.fields.street, [c.fields.postalCode, c.fields.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const ort = company.businessProfile?.needsAddress !== false && place ? ` bei Ihnen vor Ort (${place})` : "";
+  const termin = formatSlot(new Date(saved.startsAt));
+  // Ältere eigene Vorlage im Assistenten (nicht die alte Standardvorlage) hat weiter Vorrang vor dem Standardtext.
+  const legacy = settings.appointmentConfirmedTemplate?.trim();
+  const confirmed = own || !legacy || legacy === LEGACY_CONFIRMED ? customerText(company.businessProfile?.texts, "appointment.confirmed", { termin, ort }) : appointmentConfirmedText(new Date(saved.startsAt), legacy);
   // WhatsApp-Kunden bekommen die Bestätigung per WhatsApp (oft ohne E-Mail-Adresse).
   const channel = c.source === "whatsapp" ? ("whatsapp" as const) : ("email" as const);
   // Automatisch bestätigt: Der Text geht in der laufenden Antwort mit, keine zweite Nachricht.
@@ -860,6 +867,9 @@ export async function confirmAppointment(store: Store, appointmentId: string, ov
 
   return { ok: true, appointment: saved, delivered: result.delivered, reason: result.reason, text: confirmed };
 }
+
+/** Frühere Standardvorlage (aus der Energieberatung) – gilt nicht als eigene Vorlage des Betriebs. */
+const LEGACY_CONFIRMED = "Termin bestätigt: (Termin). Wir freuen uns auf das Gespräch!";
 
 /** Öffentliche Buchungsseite des Falls (gleicher geheimer Link-Token wie beim Hochladen von Unterlagen). */
 export const bookingUrl = (token: string) => `${siteConfig.appUrl}/termin/${token}`;

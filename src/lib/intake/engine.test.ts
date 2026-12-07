@@ -68,7 +68,7 @@ describe("processIntakeMessage – Terminvorschlag", () => {
     const { sessionId, turns } = await createCaseWithProposedAppointment(store);
     const lastReply = turns[2].replies.join(" ");
     expect(lastReply).not.toMatch(/\d{1,2}:\d{2}|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag/i);
-    expect(lastReply).toMatch(/Mitarbeiter/);
+    expect(lastReply).toMatch(/Bestätigung mit Datum und Uhrzeit/);
 
     const appointments = await store.listAppointments();
     const proposed = appointments.find((a) => a.caseId === sessionId && a.status === "proposed");
@@ -103,7 +103,7 @@ describe("processIntakeMessage – Terminvorschlag", () => {
     const first = await processIntakeMessage(store, { companyId: "demo", sessionId: null, text: "Hallo, ich hätte gerne eine Fördermittelberatung.", source: "email", channel: "email" });
     const reply = first.replies.join(" ");
     expect(reply).toContain("Förderoptionen");
-    expect(reply).toMatch(/Wochentagen/);
+    expect(reply).toMatch(/Wann passt es Ihnen/);
     expect(reply).not.toContain("http");
     expect((await store.listAppointments()).some((a) => a.caseId === first.sessionId)).toBe(false);
 
@@ -134,7 +134,7 @@ describe("processIntakeMessage – Terminvorschlag", () => {
     expect(updated?.status).toBe("READY_FOR_REVIEW");
     const messages = await store.listMessages(first.sessionId);
     const lastText = messages.filter((m) => m.role === "assistant").at(-1)?.content ?? "";
-    expect(lastText).toMatch(/Wochentagen/);
+    expect(lastText).toMatch(/Wann passt es Ihnen/);
     expect(lastText).not.toContain("http");
     expect((await store.getCase(first.sessionId))?.fields.apptStage).toBe("ask");
   });
@@ -350,7 +350,7 @@ describe("confirmAppointment", () => {
     expect(updatedCase?.fields.apptStage).toBe("confirmed");
 
     const messages = await store.listMessages(sessionId);
-    expect(messages.some((m) => m.role === "staff" && m.content.includes("Termin bestätigt"))).toBe(true);
+    expect(messages.some((m) => m.role === "staff" && m.content.includes("Ihr Termin steht"))).toBe(true);
   });
 
   it("legt bei Ablehnung einen vom Team gewählten, abweichenden Termin fest", async () => {

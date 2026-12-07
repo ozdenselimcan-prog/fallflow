@@ -290,22 +290,25 @@ export const formatYmd = (ymd: Ymd) => dateFmt.format(new Date(Date.UTC(ymd.y, y
 const DAY_NAMES = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 /** Arbeitstage als Namen ("Montag", "Dienstag" …). */
 export const workingDayNames = (workingDays: number[]) => workingDays.map((d) => DAY_NAMES[d]);
-/** Beispiel für die Terminfrage: "Montag bis Freitag" bzw. "Dienstag, Donnerstag". */
-export const availabilityExample = (workingDays: number[]) =>
-  workingDays.length >= 5 ? `${DAY_NAMES[workingDays[0]]} bis ${DAY_NAMES[workingDays[workingDays.length - 1]]}` : workingDayNames(workingDays).join(", ");
+/** Beispiel für die Terminfrage: zwei Arbeitstage („Dienstag oder Donnerstag“) – keine lange Aufzählung. */
+export const availabilityExample = (workingDays: number[]) => {
+  const days = workingDayNames(workingDays);
+  if (days.length <= 1) return days[0] ?? "Dienstag";
+  return days.length >= 4 ? `${days[1]} oder ${days[3]}` : `${days[0]} oder ${days[days.length - 1]}`;
+};
 
 export function availabilityQuestion(workingDays: number[]): string {
   const example = availabilityExample(workingDays);
-  return `An welchen Wochentagen (oder an welchem konkreten Datum) passt es Ihnen am besten für einen Termin? (z. B. „${example}“ oder „15. Oktober“)`;
+  return `Wann passt es Ihnen für einen Termin? Schreiben Sie einfach, an welchen Tagen es bei Ihnen geht – z. B. „${example}“ – oder ein Datum.`;
 }
 
 // Der konkrete Termin wird dem Kunden bewusst NICHT direkt von der KI genannt – ein Mitarbeiter bestätigt
 // erst im Kalender (oder waehlt selbst einen anderen Zeitpunkt), danach erst erfaehrt der Kunde das Datum.
-export const appointmentPendingReviewText = "Vielen Dank! Ich habe einen passenden Termin für Sie vorbereitet. Ein Mitarbeiter bestätigt Ihnen den genauen Termin in Kürze.";
+export const appointmentPendingReviewText = "Danke! Wir haben einen passenden Termin für Sie vorgemerkt – Sie bekommen in Kürze die Bestätigung mit Datum und Uhrzeit.";
 /** Zusatz, wenn der Terminvorschlag in derselben Nachricht wie die Abschluss-Nachricht steht (ohne doppeltes "Vielen Dank"). */
-export const appointmentAddonText = "Wir haben bereits einen passenden Termin für Sie vorbereitet – ein Mitarbeiter bestätigt Ihnen den genauen Termin in Kürze.";
+export const appointmentAddonText = "Einen Termin haben wir schon für Sie vorgemerkt – Sie bekommen in Kürze die Bestätigung mit Datum und Uhrzeit.";
 export const APPOINTMENT_PLACEHOLDER = "(Termin)";
-export const DEFAULT_APPOINTMENT_CONFIRMED_TEMPLATE = `Termin bestätigt: ${APPOINTMENT_PLACEHOLDER}. Wir freuen uns auf das Gespräch!`;
+export const DEFAULT_APPOINTMENT_CONFIRMED_TEMPLATE = `Ihr Termin steht: ${APPOINTMENT_PLACEHOLDER}. Falls etwas dazwischenkommt, antworten Sie einfach auf diese E-Mail.`;
 /**
  * Nachricht an den Kunden, sobald ein Mitarbeiter den Termin bestätigt. `template` ist der vom Büro
  * editierbare Text (Einstellungen → Vorlagen & Nachrichten); der Platzhalter "(Termin)" wird durch
@@ -327,14 +330,14 @@ export const looksLikeCancellation = (text: string) => CANCEL.test(text.trim()) 
 const RESCHEDULE = /\btermin\b[^.!?]{0,40}\s(verschieben|verlegen|ändern|tauschen)(?![a-zäöüß])|\b(einen\s+)?anderen\s+termin\b|\b(der\s+termin|das)\s+(passt|geht)\s+(mir\s+|uns\s+)?(leider\s+)?(doch\s+)?nicht\b/i;
 export const looksLikeReschedule = (text: string) => RESCHEDULE.test(text.trim());
 export const appointmentCancelledText = "Kein Problem, der Termin ist storniert. Sagen Sie uns gerne, welche Wochentage oder welches Datum stattdessen für Sie passen würden.";
-export const appointmentRescheduleQueuedText = "Danke für die Rückmeldung! Der bisherige Termin ist storniert, und ich habe bereits einen neuen passenden Termin für Sie vorbereitet. Ein Mitarbeiter bestätigt ihn Ihnen in Kürze.";
-export const noSlotFoundText = "Leider konnte ich in den nächsten Wochen keinen passenden Termin finden. Ein Mitarbeiter meldet sich bei Ihnen, um einen Termin zu vereinbaren.";
+export const appointmentRescheduleQueuedText = "Danke für Ihre Rückmeldung! Den bisherigen Termin haben wir storniert und einen neuen vorgemerkt – Sie bekommen in Kürze die Bestätigung mit Datum und Uhrzeit.";
+export const noSlotFoundText = "In den nächsten Wochen ist bei uns leider kein Termin mehr frei. Wir melden uns persönlich bei Ihnen, um einen Termin zu finden.";
 export function noOverlapText(workingDays: number[]): string {
   const names = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
   const offered = workingDays.map((d) => names[d]).join(", ");
   return `An diesen Tagen bieten wir leider keine Termine an. Wir sind an folgenden Tagen verfügbar: ${offered}. Würde einer davon für Sie passen?`;
 }
-export const availabilityNotUnderstoodText = "Das habe ich leider nicht verstanden. Bitte nennen Sie mir die Wochentage oder ein konkretes Datum, z. B. „Montag bis Freitag“ oder „15. Oktober“.";
+export const availabilityNotUnderstoodText = "Danke für Ihre Antwort! Damit wir einen Termin finden: An welchen Tagen passt es Ihnen? Schreiben Sie einfach z. B. „Dienstag oder Donnerstag“ oder ein Datum.";
 export const notAWorkingDayText = (ymd: Ymd) => `Am ${formatYmd(ymd)} bieten wir leider keine Termine an.`;
 export const fullyBookedText = (ymd: Ymd) => `Der ${formatYmd(ymd)} ist leider schon ausgebucht.`;
 export const onVacationText = (ymd: Ymd) => `Am ${formatYmd(ymd)} sind wir leider im Urlaub und bieten keine Termine an.`;

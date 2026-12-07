@@ -1,5 +1,4 @@
-import { customerText } from "@/lib/config/customer-texts";
-import { frameEmail } from "@/lib/intake/case-ops";
+import { notifyLimitReached } from "@/lib/intake/notify";
 import { getPublicStore } from "@/lib/data";
 import { CaseLimitReachedError } from "@/lib/intake/engine";
 import { findCaseByIdentity } from "@/lib/intake/identity";
@@ -87,7 +86,6 @@ export async function syncMailbox(provider: MailSyncProvider): Promise<{ connect
           ownAddresses: [connection.accountEmail],
           unwrapFrom: replyTo,
           providerMessageId: provider.id === "microsoft" ? mail.externalId : undefined,
-          sendLimitReply: (to, text) => provider.sendReply(found.tokens, to, "Re: Ihre Anfrage", text),
           label: provider.id,
         });
         if (result === "handled") messages++;
@@ -116,8 +114,6 @@ export interface ProcessMailOptions {
   unwrapFrom?: string;
   /** ID der Mail beim Anbieter (Microsoft Graph), um direkt darauf zu antworten. */
   providerMessageId?: string;
-  /** Hinweis an den Kunden, wenn das Fall-Limit des Tarifs erreicht ist. */
-  sendLimitReply: (to: string, text: string) => Promise<unknown>;
   /** Für Fehlermeldungen im Log, z. B. "gmail" oder "microsoft". */
   label: string;
 }
@@ -172,11 +168,9 @@ export async function processInboundMail(store: Store, companyId: string, mail: 
     return outcome.handled ? "handled" : "skipped";
   } catch (err) {
     if (err instanceof CaseLimitReachedError) {
-      // Mails aus dem Junk-Ordner bekommen nie eine automatische Antwort (könnte Spam sein).
-      if (!mail.junk) {
-        const limitText = await frameEmail(store, customerText((await store.getCompany()).businessProfile?.texts, "other.caseLimit"));
-        await opts.sendLimitReply(from, limitText).catch(() => {});
-      }
+      // Kontingent aufgebraucht: dem Kunden NICHTS schreiben (die Mail bleibt im Postfach, der Betrieb antwortet selbst) –
+      // der Betrieb bekommt einmal im Monat Bescheid.
+      if (!mail.junk) await notifyLimitReached(store).catch(() => {});
     } else {
       console.error(`[${opts.label}] Nachricht konnte nicht verarbeitet werden:`, err instanceof Error ? err.message : "unbekannt");
     }

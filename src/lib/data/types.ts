@@ -78,6 +78,8 @@ export interface BusinessProfile {
   supportAccess?: import("@/lib/auth/support").SupportAccess;
   /** Über den Fragebogen auf der Website angelegt: FallFlow richtet ein, der Betreiber prüft und schaltet frei (lib/setup/managed.ts). */
   managedSetup?: ManagedSetup;
+  /** Monat (JJJJ-MM), in dem der Betrieb schon über das aufgebrauchte Kontingent informiert wurde. */
+  limitNoticeMonth?: string;
 }
 
 export interface ManagedSetup {

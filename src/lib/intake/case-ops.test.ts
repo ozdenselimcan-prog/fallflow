@@ -126,7 +126,7 @@ describe("receiveFilledTemplate", () => {
     const messages = await store.listMessages(c.id);
     const completionText = messages.find((m) => m.role === "assistant")?.content ?? "";
     expect(completionText).toContain("alle Angaben");
-    expect(completionText).toMatch(/Wochentagen/);
+    expect(completionText).toMatch(/Wann passt es Ihnen/);
     expect(completionText).not.toContain("http");
 
     const updated = await store.getCase(c.id);
@@ -160,7 +160,7 @@ describe("receiveFilledTemplate", () => {
 
     const messages = await store.listMessages(c.id);
     const text = messages.find((m) => m.role === "assistant")?.content ?? "";
-    expect(text).toMatch(/Wochentagen/);
+    expect(text).toMatch(/Wann passt es Ihnen/);
   });
 
   it("übernimmt nur die vom Kunden neu eingetragenen Angaben aus der Vorlage, nicht den Vordruck-Text", async () => {
@@ -298,7 +298,7 @@ describe("receiveEmailAttachments", () => {
     expect((await store.listTemplateDocuments(c.id))[0].status).toBe("received");
     expect((await store.getCase(c.id))?.status).toBe("READY_FOR_REVIEW");
     const reply = (await store.listMessages(c.id)).filter((m) => m.role === "assistant").at(-1)?.content ?? "";
-    expect(reply).toMatch(/Wochentagen/);
+    expect(reply).toMatch(/Wann passt es Ihnen/);
   });
 
   it("fehlt danach noch etwas, bekommt der Kunde eine kurze Bestätigung mit dem, was noch fehlt – statt gar keiner Antwort", async () => {

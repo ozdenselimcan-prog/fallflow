@@ -1,5 +1,6 @@
 import { transcribeAudio } from "@/lib/ai/transcribe";
 import { customerText } from "@/lib/config/customer-texts";
+import { notifyLimitReached } from "@/lib/intake/notify";
 import { getPublicStore } from "@/lib/data";
 import type { Store } from "@/lib/data/store";
 import { sniffMime } from "@/lib/documents/storage";
@@ -102,7 +103,7 @@ async function handleMessage(store: Store, conn: Connection, phoneNumberId: stri
       return (await routeInbound(store, { companyId: conn.companyId, channel: "whatsapp", text: text.slice(0, 1500), sender: { phone, name: m.name || undefined } })).turn;
     } catch (err) {
       if (err instanceof CaseLimitReachedError) {
-        await reply(conn, phoneNumberId, phone, customerText(texts, "other.caseLimit"));
+        await notifyLimitReached(store).catch(() => {});
         return null;
       }
       throw err;
