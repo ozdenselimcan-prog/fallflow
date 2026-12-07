@@ -30,7 +30,13 @@ www.fallflow.eu {
 	redir https://fallflow.eu{uri} permanent
 }
 
-# Alte Domain (DNS bis Dezember 2026 bei Vercel gesperrt) – leitet weiter, sobald sie auf diesen Server zeigt.
+# Alte Domain: zeigt seit 07.12.2026 auf diesen Server und leitet dauerhaft (301) auf fallflow.eu weiter.
 fallflow.xyz, www.fallflow.xyz {
+	redir https://fallflow.eu{uri} permanent
+}
+
+# Auch über http direkt EIN 301 auf die neue Adresse (sonst erst 308 auf https – die Adressänderung in der
+# Search Console verlangt einen 301 von http://fallflow.xyz/).
+http://fallflow.xyz, http://www.fallflow.xyz {
 	redir https://fallflow.eu{uri} permanent
 }
