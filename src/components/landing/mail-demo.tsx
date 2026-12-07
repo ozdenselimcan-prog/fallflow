@@ -210,6 +210,32 @@ export function MailDemo() {
             </p>
             <span className="text-xs text-muted-foreground">Beispiel – keine echten Daten</span>
           </div>
+          {/* Am Handy: was in FallFlow passiert, als kleine Leiste über den Mails (rechts daneben ist kein Platz). */}
+          <div className="sticky top-16 z-10 border-b border-border bg-card/95 px-4 py-2.5 text-sm backdrop-blur lg:hidden" aria-live="polite">
+            {ignored ? (
+              <p className="flex items-center gap-2 text-muted-foreground">
+                <Trash2 className="size-4 shrink-0" aria-hidden /> Keine Anfrage angelegt – FallFlow lässt die Mail in Ruhe.
+              </p>
+            ) : current ? (
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold tracking-wider text-muted-foreground">IN FALLFLOW</span>
+                  <Badge tone={current.status.tone === "danger" ? "warning" : current.status.tone}>{current.status.label}</Badge>
+                  {current.checklist.length > 0 && (
+                    <span className="text-xs text-muted-foreground">
+                      {current.checklist.filter((i) => !i.done && !i.optional).length === 0
+                        ? "alle Angaben da"
+                        : `fehlt: ${current.checklist
+                            .filter((i) => !i.done && !i.optional)
+                            .map((i) => i.label)
+                            .join(", ")}`}
+                    </span>
+                  )}
+                </div>
+                {current.note && <p className={cn("text-xs", current.note.tone === "success" ? "text-success" : current.note.tone === "danger" ? "text-danger" : "text-warning")}>{current.note.text}</p>}
+              </div>
+            ) : null}
+          </div>
           <ol className="flex-1 space-y-3 p-4">
             {visible.map((step, i) =>
               step.mail ? (
@@ -247,7 +273,7 @@ export function MailDemo() {
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="hidden space-y-3 lg:block">
           <p className="text-sm font-medium text-muted-foreground">So sehen Sie die Anfrage in FallFlow</p>
           {ignored ? (
             <div className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card p-5 text-sm text-muted-foreground">
