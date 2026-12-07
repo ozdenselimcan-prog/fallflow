@@ -1,7 +1,7 @@
 import { extractFields, extractionContext, type ExtractionContext } from "@/lib/ai/case-extractor";
 import { applyTurn, isInteractive, nextPending, parseAnswer, type TurnResult } from "@/lib/ai/conversation";
 import { formNotByEmail, looksLikeWithdrawal, mentionedServices } from "./request-signals";
-import { customerQuestion, obviousHumanQuestion, splitAppointmentQuestions, stripQuoted } from "@/lib/ai/personal-reply";
+import { clearEmergency, customerQuestion, obviousHumanQuestion, splitAppointmentQuestions, stripQuoted } from "@/lib/ai/personal-reply";
 import { ATTENTION_KEY, attentionOf } from "@/lib/cases/attention";
 import { heuristicExtract } from "@/lib/ai/heuristic";
 import { canCreateCase } from "@/lib/billing/usage";
@@ -185,6 +185,9 @@ export async function processIntakeMessage(store: Store, input: IntakeInput): Pr
     if (question && input.channel === "whatsapp") knowledgeReply = await fromKnowledge(question);
     if (question && !knowledgeReply) attention = input.channel === "phone" ? `Anruf: ${question}` : `Frage des Kunden: ${question}`;
   }
+  // Eindeutiger Notfall (Wasser kommt rein, Gas …): vor allem anderen an den Betrieb – auch wenn die Mail mehrere Leistungen
+  // nennt („es tropft ins Dachfenster“ = Sturmschaden UND Dachfenster) und die Prüfung unten daher übersprungen würde.
+  if (!attention && !statusAsked && input.channel === "email" && settings.autoReply) attention = clearEmergency(input.text);
   if (!attention && !statusAsked && input.channel === "email" && settings.autoReply) {
     const service = turn.fields.service ?? "";
     // Termin-Betriebe ohne Einsatz vor Ort (Friseur, Werkstatt …): mehrere Leistungen sind ein Termin ("Schneiden und
