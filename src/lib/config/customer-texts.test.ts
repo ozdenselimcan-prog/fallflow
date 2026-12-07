@@ -37,6 +37,12 @@ describe("Kundentexte", () => {
     expect(hasGreeting("Vielen Dank für Ihre Anfrage")).toBe(false);
     expect(hasSignoff("…\n\nViele Grüße\nIhr Team")).toBe(true);
     expect(hasSignoff("Vielen Dank für Ihre Anfrage")).toBe(false);
+    // „Gruß“ am Zeilenende (ß ist für \b kein Buchstabe) und Kurzformen
+    expect(hasSignoff("Passt Donnerstag.\n\nGruß\nThomas")).toBe(true);
+    expect(hasSignoff("Bis dann\nLG Thomas")).toBe(true);
+    expect(hasSignoff("Mfg\nZiegler")).toBe(true);
+    expect(hasSignoff("Die Grußkarte liegt bei.")).toBe(false);
+    expect(hasSignoff("Das Bild zeigt das LG-Gerät.")).toBe(false);
   });
 
   it("rahmt E-Mails mit Anrede und Gruß – eigene Fassungen und vorhandener Gruß werden beachtet", async () => {

@@ -387,7 +387,8 @@ describe("confirmAppointment", () => {
     if (!result.ok) return;
     const messages = await store.listMessages(sessionId);
     const text = messages.find((m) => m.role === "staff")?.content ?? "";
-    expect(text).toContain("Alles klar, Ihr Termin steht:");
+    // Nach der Anrede klein weiter („Guten Tag …,\n\nalles klar, …“)
+    expect(text).toMatch(/Guten Tag [^,]+,\n\nalles klar, Ihr Termin steht:/);
     expect(text).toContain("Bis dahin!");
     expect(text).not.toContain("(Termin)");
   });

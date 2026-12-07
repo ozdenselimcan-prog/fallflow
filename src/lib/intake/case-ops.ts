@@ -571,6 +571,8 @@ export function greetingWithoutName(greeting: string): string {
   return greeting.replace(/^\s*sehr geehrte\/?r?\s*,/i, "Sehr geehrte Damen und Herren,").replace(/^\s*(hallo|guten tag)\s+,/i, "$1,");
 }
 
+const LOWER_AFTER_GREETING = /^(Vielen|Danke|Gern|Gerne|Wir|Ich|Das|Die|Der|Es|Passt|Anbei|Leider|Wie|Wann|Wo|Ja|Nein|Kurz|Hier|Bitte|Gut|Super|Klar|Natürlich|Prima|Alles|Morgen|Heute|Gestern|Am|Nächste|Nächsten|Kein|Keine|Schon|Sobald|Damit|Zu)(?=[\s,.!?:])/;
+
 export async function frameEmail(store: Store, text: string, name?: string): Promise<string> {
   const company = await store.getCompany();
   const texts = company.businessProfile?.texts;
@@ -581,7 +583,8 @@ export async function frameEmail(store: Store, text: string, name?: string): Pro
   const phoneShown = (s: string) => s.replace(/\D/g, "").includes(phoneDigits);
   const signoff = baseSignoff && phoneDigits.length >= 6 && !phoneShown(baseSignoff) && !phoneShown(text) ? `${baseSignoff}\nTel. ${company.phone}` : baseSignoff;
   // Nach der Anrede klein weiter ("Guten Tag Frau X, vielen Dank …"), ohne Anrede groß.
-  const body = greeting ? text.replace(/^Vielen Dank/, "vielen Dank") : text.charAt(0).toUpperCase() + text.slice(1);
+  // Nur typische Satzanfänge (keine Hauptwörter, nie „Sie“/„Ihr“ – die bleiben groß).
+  const body = greeting ? text.replace(LOWER_AFTER_GREETING, (w) => w.toLowerCase()) : text.charAt(0).toUpperCase() + text.slice(1);
   return [greeting, body, signoff].filter(Boolean).join("\n\n");
 }
 

@@ -162,4 +162,6 @@ export function cleanTexts(input: Record<string, string>): Record<string, string
 
 /** Beginnt der Text schon mit einer Anrede bzw. enthält er schon einen Gruß? Dann keinen zweiten anhängen. */
 export const hasGreeting = (text: string) => /^\s*(guten (tag|morgen|abend)|hallo|hi\b|moin|servus|sehr geehrte|liebe[rs]?\b|grüß gott)/i.test(text);
-export const hasSignoff = (text: string) => /(viele|beste|freundliche|herzliche|liebe)n? grüße|mit freundlichen grüßen|\bgruß\b|\bgrüße\b/i.test(text);
+// Wortgrenzen mit \p{L} statt \b: Für \b ist „ß“ kein Buchstabe – „Gruß“ am Zeilenende wurde sonst nie erkannt (doppelte Unterschrift).
+export const hasSignoff = (text: string) =>
+  /(viele|beste|freundliche|herzliche|liebe)n? grüße|mit freundlichen grüßen|(^|[^\p{L}])(gruß|gruss|grüße|grüsse)(?!\p{L})|(^|\n)\s*(lg|vg|mfg)(?!\p{L})/iu.test(text);
