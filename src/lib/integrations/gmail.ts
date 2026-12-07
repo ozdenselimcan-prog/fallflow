@@ -1,7 +1,7 @@
 import { ImapFlow } from "imapflow";
 import { simpleParser, type ParsedMail } from "mailparser";
 import nodemailer from "nodemailer";
-import { replySubject, stripHtml, type InboundAttachment, type InboundEmail, type MailSyncProvider, type ProviderTokens } from "./email";
+import { replySubject, stripHtml, type InboundAttachment, type InboundEmail, type MailSyncProvider, type ProviderTokens, type SentMail } from "./email";
 
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
@@ -113,7 +113,38 @@ export const gmailProvider: MailSyncProvider = {
       // RFC 3834: markiert die Mail als automatisch versendet, damit andere automatische Systeme (z. B. ein
       // Abwesenheitsassistent oder ein anderes Büro, das ebenfalls FallFlow nutzt) sie nicht wiederum
       // automatisch beantworten – verhindert Endlosschleifen zwischen zwei auto-antwortenden Postfächern.
-      headers: { "Auto-Submitted": "auto-replied" },
+      headers: { "Auto-Submitted": "auto-replied", "X-FallFlow-Auto": "auto-replied" },
+    });
+  },
+
+  async fetchSentByOwner(tokens, sinceIso) {
+    const creds = parseCreds(tokens);
+    const since = new Date(sinceIso);
+    return withImapClient(creds, async (client) => {
+      const boxes = await client.list();
+      const sent =
+        boxes.find((b) => b.specialUse === "\\Sent") ??
+        boxes.find((b) => /^(sent|gesendet|gesendete (objekte|elemente|nachrichten)|sent (items|messages|mail)|postausgang)$/i.test(b.name));
+      if (!sent) return [];
+      const lock = await client.getMailboxLock(sent.path);
+      try {
+        // IMAP sucht nur tagesgenau – die genaue Zeit prüft answeredElsewhere.
+        const uids = await client.search({ since }, { uid: true });
+        const recent = (uids || []).slice(-50);
+        const out: SentMail[] = [];
+        if (!recent.length) return out;
+        for await (const msg of client.fetch(recent, { envelope: true, headers: ["auto-submitted", "x-fallflow-auto"] }, { uid: true })) {
+          const head = msg.headers?.toString() ?? "";
+          // Von FallFlow verschickt (automatische Antworten und Antworten aus FallFlow) – zählt nicht.
+          if (isFallFlowMail(head)) continue;
+          const to = [...(msg.envelope?.to ?? []), ...(msg.envelope?.cc ?? [])].map((a) => (a.address ?? "").toLowerCase()).filter(Boolean);
+          const date = msg.envelope?.date;
+          if (to.length && date) out.push({ to, sentAt: new Date(date).toISOString() });
+        }
+        return out;
+      } finally {
+        lock.release();
+      }
     });
   },
 };
@@ -177,4 +208,9 @@ export function toInboundEmail(parsed: ParsedMail, externalId: string, junk = fa
     skippedAttachments,
     autoSubmitted,
   };
+}
+
+/** Kopfzeilen einer gesendeten Mail: von FallFlow verschickt (automatische Antwort oder Antwort aus FallFlow)? */
+export function isFallFlowMail(headers: string): boolean {
+  return /x-fallflow-auto:/i.test(headers) || /auto-submitted:[ \t]*(?!no\b)[^\s]/i.test(headers);
 }

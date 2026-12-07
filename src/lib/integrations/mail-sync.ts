@@ -9,6 +9,7 @@ import type { Store } from "@/lib/data/store";
 import { unwrapForwardedMail } from "./forwarded";
 import { runAsReplyTo } from "./outbound";
 import { handleInboundMail } from "./inbound-mail";
+import { resolveAnsweredElsewhere } from "@/lib/intake/answered-elsewhere";
 import { getValidTokens } from "./tokens";
 
 /** Zuletzt verarbeitete Mail-IDs je Verbindung, um keine Mail doppelt zu bearbeiten (z. B. Gmails `after:`-Suche
@@ -91,6 +92,14 @@ export async function syncMailbox(provider: MailSyncProvider): Promise<{ connect
         if (result === "handled") messages++;
         else if (result === "skipped") skipped++;
         await persistSeenIds();
+      }
+      // Hat der Betrieb Kunden direkt aus Gmail/Outlook geantwortet? Dann diese Anfragen abhaken – wie bei einer Antwort in
+      // FallFlow. „Gesendet“ wird nur gelesen, wenn es offene Anfragen gibt; Fehler hier stören den normalen Abruf nicht.
+      if (provider.fetchSentByOwner) {
+        const sentSince = new Date((connection.lastSyncedAt ? Date.parse(connection.lastSyncedAt) : Date.now() - 86_400_000) - 60 * 60_000).toISOString();
+        await resolveAnsweredElsewhere(store, () => provider.fetchSentByOwner!(found.tokens, sentSince)).catch((err) =>
+          console.error(`[${provider.id}] Gesendet-Ordner konnte nicht geprüft werden:`, err instanceof Error ? err.message : "unbekannt"),
+        );
       }
       // Auch ohne neue Mails festhalten, dass der Abruf geklappt hat ("Zuletzt synchronisiert", Betreiber-Übersicht).
       await persistSeenIds();

@@ -14,3 +14,13 @@ describe("encodeCredentials", () => {
     expect(JSON.parse(encoded)).toEqual(creds);
   });
 });
+
+describe("isFallFlowMail", () => {
+  it("erkennt Mails von FallFlow an den Kopfzeilen", async () => {
+    const { isFallFlowMail } = await import("./gmail");
+    expect(isFallFlowMail("Auto-Submitted: auto-replied\r\n")).toBe(true);
+    expect(isFallFlowMail("X-FallFlow-Auto: auto-replied\r\n")).toBe(true);
+    expect(isFallFlowMail("Auto-Submitted: no\r\n")).toBe(false);
+    expect(isFallFlowMail("")).toBe(false);
+  });
+});

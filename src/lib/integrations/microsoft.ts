@@ -1,4 +1,4 @@
-import { IntegrationNotReadyError, replySubject, stripHtml, type InboundAttachment, type InboundEmail, type MailSyncProvider, type ProviderTokens, type RefreshedTokens } from "./email";
+import { IntegrationNotReadyError, replySubject, stripHtml, type InboundAttachment, type InboundEmail, type MailSyncProvider, type ProviderTokens, type RefreshedTokens, type SentMail } from "./email";
 
 /**
  * E-Mail-Verbindung über "Mit Microsoft anmelden" (OAuth + Microsoft Graph) – für Outlook / Microsoft 365, wo
@@ -193,6 +193,28 @@ export const microsoftProvider: MailSyncProvider & {
         saveToSentItems: true,
       }),
     });
+  },
+
+  async fetchSentByOwner(tokens, sinceIso) {
+    const query = new URLSearchParams({
+      $filter: `sentDateTime ge ${new Date(sinceIso).toISOString()}`,
+      $orderby: "sentDateTime asc",
+      $top: "50",
+      $select: "toRecipients,ccRecipients,sentDateTime,internetMessageHeaders",
+    });
+    type Addr = { emailAddress?: { address?: string } };
+    const res = await graphFetch<{ value?: { toRecipients?: Addr[]; ccRecipients?: Addr[]; sentDateTime?: string; internetMessageHeaders?: { name: string; value: string }[] }[] }>(
+      `/mailFolders/sentitems/messages?${query}`,
+      tokens,
+    );
+    const out: SentMail[] = [];
+    for (const m of res?.value ?? []) {
+      // Von FallFlow verschickt – zählt nicht (fehlen die Kopfzeilen, prüft answeredElsewhere zusätzlich die Uhrzeit).
+      if ((m.internetMessageHeaders ?? []).some((h) => h.name.toLowerCase() === AUTO_HEADER.toLowerCase())) continue;
+      const to = [...(m.toRecipients ?? []), ...(m.ccRecipients ?? [])].map((r) => (r.emailAddress?.address ?? "").toLowerCase()).filter(Boolean);
+      if (to.length && m.sentDateTime) out.push({ to, sentAt: m.sentDateTime });
+    }
+    return out;
   },
 };
 

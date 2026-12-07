@@ -11,6 +11,13 @@ export interface InboundAttachment {
   bytes: Uint8Array;
 }
 
+/** Eine Mail, die der Betrieb selbst (nicht FallFlow) aus seinem Postfach verschickt hat. */
+export interface SentMail {
+  /** Empfänger (An + Cc), klein geschrieben */
+  to: string[];
+  sentAt: string;
+}
+
 export interface InboundEmail {
   externalId: string;
   from: string;
@@ -79,6 +86,9 @@ export interface MailSyncProvider {
   fetchNewMessages(tokens: ProviderTokens, sinceIso: string | null): Promise<InboundEmail[]>;
   /** Mit `reply`: als Antwort auf diese eingegangene Mail senden (gleicher Gesprächsverlauf beim Kunden). */
   sendReply(tokens: ProviderTokens, to: string, subject: string, body: string, attachments?: InboundAttachment[], reply?: ReplyTarget): Promise<void>;
+  /** Selbst geschriebene Mails aus „Gesendet“ seit `sinceIso` (ohne die von FallFlow) – damit FallFlow merkt, wenn der Betrieb
+   * einem Kunden direkt aus Gmail/Outlook geantwortet hat. */
+  fetchSentByOwner?(tokens: ProviderTokens, sinceIso: string): Promise<SentMail[]>;
 }
 
 /** Die Mail des Kunden, auf die geantwortet wird. */
