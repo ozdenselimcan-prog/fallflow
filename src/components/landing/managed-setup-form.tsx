@@ -402,7 +402,7 @@ export function ManagedSetupForm({ pilot = false, referral = "" }: { pilot?: boo
               "FallFlow richtet Ihr Konto mit Ihren Angaben ein – Leistungen, Rückfragen an Kunden, Texte für jede Leistung.",
               "Wir prüfen alles persönlich und melden uns bei Rückfragen.",
               "Sie bekommen innerhalb eines Werktags Ihren Zugang per E-Mail, legen ein Passwort fest und verbinden Ihr Postfach – gern gemeinsam am Telefon.",
-              "Danach testen Sie FallFlow 7 Tage kostenlos. Ohne Zahlungsdaten, endet automatisch.",
+              `Danach testen Sie FallFlow ${referral ? 14 : 7} Tage kostenlos. Ohne Zahlungsdaten, endet automatisch.`,
             ].map((t, i) => (
               <li key={t} className="flex gap-3">
                 <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold">{i + 1}</span>
