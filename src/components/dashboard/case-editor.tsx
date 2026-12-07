@@ -75,11 +75,15 @@ export function CaseEditor({
       {error && <Notice tone="error">{error}</Notice>}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {groups.map((group) => (
+        {groups.map((group) => {
+          // Leere Felder, die keine Pflicht sind, nur beim Bearbeiten zeigen – sonst wird die Seite am Handy unnötig lang.
+          const shown = editing ? group.fields : group.fields.filter((f) => (fields[f.key] && fields[f.key] !== SKIPPED) || requiredKeys.includes(f.key));
+          if (!shown.length) return null;
+          return (
           <Card key={group.title} className={group.title === "Anliegen" || group.title === "Weitere Angaben" || group.fields.length > 6 ? "md:col-span-2" : undefined}>
             <CardHeader title={group.title} />
             <dl className="divide-y divide-border px-5">
-              {group.fields.map((f) => {
+              {shown.map((f) => {
                 const value = fields[f.key];
                 const missing = !value || value === SKIPPED;
                 return (
@@ -110,8 +114,12 @@ export function CaseEditor({
               })}
             </dl>
           </Card>
-        ))}
+          );
+        })}
       </div>
+      {!editing && canWrite && groups.some((g) => g.fields.some((f) => !(fields[f.key] && fields[f.key] !== SKIPPED) && !requiredKeys.includes(f.key))) && (
+        <p className="text-xs text-muted-foreground">Leere Felder sind ausgeblendet – zum Ausfüllen auf „Bearbeiten“ tippen.</p>
+      )}
     </div>
   );
 }

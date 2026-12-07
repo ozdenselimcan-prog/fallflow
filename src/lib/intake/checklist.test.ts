@@ -295,3 +295,12 @@ describe("readinessOf", () => {
     expect(readinessOf("QUALIFYING", incomplete)).toBe("incomplete");
   });
 });
+
+describe("deriveFields – Adresse in einem Feld", () => {
+  it("übernimmt PLZ und Ort aus „Straße Nr., PLZ Ort“, wenn sie fehlen", async () => {
+    const { deriveFields } = await import("./checklist");
+    expect(deriveFields({ street: "Lindenweg 7, 82166 Gräfelfing" })).toMatchObject({ postalCode: "82166", city: "Gräfelfing" });
+    expect(deriveFields({ street: "Lindenweg 7, 82166 Gräfelfing", city: "Lochham" }).city).toBeUndefined();
+    expect(deriveFields({ street: "Lindenweg 7" }).city).toBeUndefined();
+  });
+});

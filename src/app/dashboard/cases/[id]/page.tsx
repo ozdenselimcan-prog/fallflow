@@ -22,6 +22,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Notice } from "@/components/ui/states";
 import { can } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/auth/session";
+import { listConnections } from "@/lib/integrations/connections-store";
 import { hasAiTools } from "@/lib/billing/limits";
 import { FIELD_GROUPS } from "@/lib/cases/fields";
 import { CORE_FIELD_KEYS } from "@/lib/ai/business-profile";
@@ -43,6 +44,8 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
   // Ungültige Fall-Nummer (z. B. abgeschnittener Link): gleich "nicht gefunden" statt Datenbankfehler.
   if (!caseIdSchema.safeParse(id).success) notFound();
   const session = await requireSession();
+  // Ohne verbundenes Postfach geht eine Antwort nicht raus – das zeigt das Antwortfeld vorher deutlich an.
+  const mailboxConnected = session.demo || (await listConnections(session.companyId).catch(() => [])).some((x) => x.status === "connected" && (x.provider === "gmail" || x.provider === "microsoft"));
   const store = await getStore(session);
   // Keine dieser Abfragen hängt vom Ergebnis der anderen ab, alle brauchen nur die id – parallel statt
   // nacheinander (spart eine Datenbank-Runde beim Öffnen einer Fallakte).
@@ -181,7 +184,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
         <div className="order-1 space-y-6 lg:col-span-2">
           {c.fields[AI_PAUSED_KEY] === "1" && <AiPauseNotice caseId={c.id} canWrite={canWrite} />}
           <div id="antworten" className="scroll-mt-20">
-            <CommunicationPanel caseId={c.id} messages={messages} canWrite={canWrite} hasEmail={Boolean(c.fields.email) || (c.source === "whatsapp" && Boolean(c.fields.phone))} whatsapp={c.source === "whatsapp"} title="Nachrichten" language={c.fields.lang && c.fields.lang !== "de" ? (LANGUAGE_NAMES[c.fields.lang] ?? c.fields.lang) : undefined} />
+            <CommunicationPanel caseId={c.id} messages={messages} canWrite={canWrite} hasEmail={Boolean(c.fields.email) || (c.source === "whatsapp" && Boolean(c.fields.phone))} whatsapp={c.source === "whatsapp"} title="Nachrichten" language={c.fields.lang && c.fields.lang !== "de" ? (LANGUAGE_NAMES[c.fields.lang] ?? c.fields.lang) : undefined} mailboxConnected={mailboxConnected} customerEmail={c.fields.email} />
           </div>
           {["NEW", "QUALIFYING", "WAITING_FOR_CUSTOMER"].includes(c.status) && <AiStatusCard checklist={checklist} status={c.status} />}
           <SummaryCard summary={c.summary} />
@@ -256,6 +259,7 @@ export default async function CaseDetailPage({ params }: PageProps<"/dashboard/c
           {!profiled && <KiToolsCard caseId={c.id} events={events} yearBuilt={c.fields.yearBuilt} hasEmail={Boolean(c.fields.email)} canWrite={canWrite} locked={!hasAiTools(subscription.plan)} />}
         </div>
       </div>
+      <CaseActions caseId={c.id} customerName={c.customerName} email={c.fields.email ?? ""} status={c.status} canWrite={canWrite} onlyDelete />
     </div>
   );
 }

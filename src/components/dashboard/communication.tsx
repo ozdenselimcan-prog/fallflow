@@ -8,6 +8,7 @@ import { Checkbox, Input, Select, Textarea } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import type { CaseMessage } from "@/lib/data/types";
 import { apiFetch, useMutation } from "@/lib/use-api";
+import Link from "next/link";
 import { cn, formatDateTime } from "@/lib/utils";
 import { ChannelBadge } from "./badges";
 
@@ -130,10 +131,24 @@ interface Props {
   title?: string;
   /** Sprache des Kunden, wenn nicht Deutsch (z. B. „Türkisch“): Nachrichten werden übersetzt gesendet. */
   language?: string;
+  /** Ist ein Postfach verbunden? Sonst wird eine E-Mail nur gespeichert, nicht verschickt – das muss man vorher sehen. */
+  mailboxConnected?: boolean;
+  /** E-Mail-Adresse des Kunden (für „Geht an …“). */
+  customerEmail?: string;
 }
 
+/** Die häufigsten Antworten mit einem Tipp – Anrede und Gruß ergänzt FallFlow beim Senden. Danach frei änderbar. */
+const QUICK_REPLIES: { label: string; text: string }[] = [
+  {
+    label: "Preis erst vor Ort",
+    text: "vielen Dank für Ihre Frage. Einen genauen Preis können wir Ihnen erst nennen, wenn wir uns das vor Ort angesehen haben – das hängt stark davon ab, was genau zu tun ist. Wir kommen gern unverbindlich vorbei. An welchen Tagen passt es Ihnen?",
+  },
+  { label: "Termin anbieten", text: "gern schauen wir uns das an. An welchen Tagen passt es Ihnen in den nächsten zwei Wochen? Dann schlagen wir Ihnen einen Termin vor." },
+  { label: "Ich rufe Sie an", text: "vielen Dank für Ihre Nachricht. Ich rufe Sie in den nächsten Tagen kurz an, dann besprechen wir alles Weitere." },
+];
+
 /** Kommunikation eines Falls: Verlauf, Telefonnotiz (Angaben werden übernommen) und Nachricht an den Kunden. */
-export function CommunicationPanel({ caseId, messages, canWrite, hasEmail, whatsapp = false, title = "Kommunikation", language }: Props) {
+export function CommunicationPanel({ caseId, messages, canWrite, hasEmail, whatsapp = false, title = "Kommunikation", language, mailboxConnected = true, customerEmail }: Props) {
   const { pending, error, run } = useMutation();
   const [mode, setMode] = useState<"phone_note" | "email">(hasEmail ? "email" : "phone_note");
   const [text, setText] = useState("");
@@ -207,6 +222,28 @@ export function CommunicationPanel({ caseId, messages, canWrite, hasEmail, whats
               )}
               {!channelReady && <span className="text-xs text-warning">{whatsapp ? "Dafür fehlt die WhatsApp-Nummer im Fall." : "Dafür fehlt eine E-Mail-Adresse im Fall."}</span>}
             </div>
+            {mode === "email" && !whatsapp && !mailboxConnected && (
+              <Notice tone="error">
+                Ihr Postfach ist nicht verbunden – Ihre Antwort wird nur gespeichert, nicht verschickt.{" "}
+                <Link href="/dashboard/settings/connections" className="font-medium underline underline-offset-2">
+                  Postfach verbinden
+                </Link>
+              </Notice>
+            )}
+            {mode === "email" && !whatsapp && (
+              <div className="flex flex-wrap gap-2" aria-label="Schnellantworten">
+                {QUICK_REPLIES.map((q) => (
+                  <button
+                    key={q.label}
+                    type="button"
+                    onClick={() => setText((t) => (t.trim() ? `${t.trimEnd()}\n\n${q.text}` : q.text))}
+                    className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium hover:border-accent hover:text-accent"
+                  >
+                    {q.label}
+                  </button>
+                ))}
+              </div>
+            )}
             {mode === "email" && !whatsapp && (
               <Input
                 value={subject}
@@ -231,7 +268,11 @@ export function CommunicationPanel({ caseId, messages, canWrite, hasEmail, whats
                   ? "Interne Notiz – wird nicht an den Kunden gesendet."
                   : openGaps
                     ? "Bitte die Stellen in [bitte ergänzen: …] ausfüllen – dann können Sie senden."
-                    : "Wird nur versendet, wenn der Kanal verbunden ist – sonst nur gespeichert."}
+                    : whatsapp
+                      ? "Geht per WhatsApp an den Kunden."
+                      : mailboxConnected
+                        ? `Geht als E-Mail aus Ihrem Postfach an ${customerEmail || "den Kunden"} – Anrede und Gruß ergänzt FallFlow.`
+                        : "Wird nur gespeichert – erst Postfach verbinden."}
               </p>
               <Button type="submit" size="sm" className="shrink-0 whitespace-nowrap" loading={pending} disabled={!text.trim() || !channelReady || openGaps}>
                 {mode === "phone_note" ? <Phone className="size-3.5" /> : <Send className="size-3.5" />}

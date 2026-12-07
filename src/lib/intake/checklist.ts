@@ -87,6 +87,12 @@ export function deriveFields(fields: Record<string, string>): Record<string, str
   const out: Record<string, string> = {};
   const source = ENERGY_SOURCE_BY_HEATING[fields.heating ?? ""];
   if (source && !isAnswered(fields, "energySource")) out.energySource = source;
+  // „Lindenweg 7, 82166 Gräfelfing“ in einem Feld: PLZ und Ort daraus übernehmen, wenn sie noch fehlen.
+  const place = (fields.street ?? "").match(/\b(\d{5})\s+([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß .\-/()]*)/);
+  if (place) {
+    if (!isAnswered(fields, "postalCode")) out.postalCode = place[1];
+    if (!isAnswered(fields, "city")) out.city = place[2].trim().replace(/[.,]$/, "");
+  }
   return out;
 }
 

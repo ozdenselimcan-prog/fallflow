@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 
 const variants = {
   primary: "bg-accent text-white hover:bg-accent-hover",
-  secondary: "bg-muted-foreground text-white hover:opacity-90",
+  // Nebenknopf: umrandet statt grau gefüllt – grau sah aus wie ausgeschaltet.
+  secondary: "border border-border bg-card text-foreground hover:bg-muted",
   ghost: "text-foreground hover:bg-muted",
   danger: "bg-danger text-white hover:opacity-90",
 } as const;

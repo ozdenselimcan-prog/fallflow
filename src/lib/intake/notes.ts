@@ -9,7 +9,7 @@ import type { Store } from "@/lib/data/store";
 import type { CaseMessage, MessageChannel } from "@/lib/data/types";
 import { deliverToCustomer } from "@/lib/integrations/outbound";
 import { inCustomerLanguage, LANGUAGE_NAMES } from "@/lib/ai/language";
-import { refreshCase } from "./case-ops";
+import { frameEmail, refreshCase } from "./case-ops";
 
 const SHORT_TEXT = 25;
 
@@ -48,8 +48,10 @@ export async function sendTeamMessage(
   // Kam der Kunde per WhatsApp, geht die Antwort des Teams auch per WhatsApp raus.
   const channel: MessageChannel = c.source === "whatsapp" ? "whatsapp" : input.channel;
   // Kunde schreibt in einer anderen Sprache: Das Team schreibt Deutsch, raus geht die Übersetzung.
-  const text = input.translate === false ? input.text : await inCustomerLanguage(c.fields, input.text);
-  const translated = text !== input.text;
+  // Per E-Mail: Anrede und Gruß/Unterschrift ergänzen, falls der Betrieb sie nicht selbst geschrieben hat (z. B. Schnellantwort).
+  const body = channel === "email" ? await frameEmail(store, input.text, c.fields.name) : input.text;
+  const text = input.translate === false ? body : await inCustomerLanguage(c.fields, body);
+  const translated = text !== body;
   const result = await deliverToCustomer({ companyId: c.companyId, channel, email: c.fields.email, phone: c.fields.phone, text, subject: input.subject });
   const message = await store.addMessage(caseId, "staff", text, { channel, delivery: result.delivered ? "delivered" : "not_sent" });
   await store.addEvent(caseId, "note", result.delivered ? "Nachricht an den Kunden gesendet" : "Nachricht gespeichert – nicht versendet (Kanal nicht verbunden)");

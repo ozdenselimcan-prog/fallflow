@@ -26,7 +26,7 @@ const defaultStart = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-export function CaseActions({ caseId, customerName, email, status, canWrite }: Props) {
+export function CaseActions({ caseId, customerName, email, status, canWrite, onlyDelete = false }: Props & { onlyDelete?: boolean }) {
   const { pending, error, run } = useMutation();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -39,33 +39,10 @@ export function CaseActions({ caseId, customerName, email, status, canWrite }: P
   const mailto = email ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Ihre Anfrage")}` : undefined;
   const ready = status === "READY_FOR_REVIEW" || status === "COMPLETE";
 
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => patch({ assign: true })} loading={pending} disabled={!canWrite || status === "CONVERTED"} variant={ready ? "primary" : "ghost"} className={ready ? undefined : "border border-border bg-card"}>
-          <UserCheck className="size-4" /> {status === "CONVERTED" ? "Auftrag übernommen" : "Auftrag übernehmen"}
-        </Button>
-        <Button variant="ghost" className="border border-border bg-card" onClick={() => setOpen(true)} disabled={!canWrite}>
-          <CalendarPlus className="size-4" /> Termin vorschlagen
-        </Button>
-        {mailto ? (
-          <a href={mailto} className={buttonStyles({ variant: "ghost", className: "border border-border bg-card" })}>
-            <Mail className="size-4" /> E-Mail
-          </a>
-        ) : (
-          <Button variant="ghost" className="border border-border bg-card" disabled title="Keine E-Mail-Adresse erfasst">
-            <Mail className="size-4" /> E-Mail
-          </Button>
-        )}
-        {canWrite && (
-          <Button variant="ghost" onClick={() => setConfirmDelete(true)} className="text-danger">
-            <Trash2 className="size-4" /> Löschen
-          </Button>
-        )}
-      </div>
-      <Dialog open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Fall löschen?">
+  const deleteDialog = (
+      <Dialog open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Anfrage löschen?">
         <p className="text-sm text-muted-foreground">
-          Der Fall wird mit allen Nachrichten, Dokumenten und Terminen endgültig gelöscht. Schreibt der Kunde danach wieder, beginnt ein neuer Fall.
+          Die Anfrage wird mit allen Nachrichten, Unterlagen und Terminen endgültig gelöscht. Schreibt der Kunde danach wieder, beginnt eine neue Anfrage.
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
@@ -83,6 +60,35 @@ export function CaseActions({ caseId, customerName, email, status, canWrite }: P
           </Button>
         </div>
       </Dialog>
+  );
+
+  // Ganz unten auf der Seite, klein und abgesetzt – am Handy sonst schnell aus Versehen getippt.
+  if (onlyDelete)
+    return canWrite ? (
+      <div className="border-t border-border pt-4">
+        <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-danger">
+          <Trash2 className="size-4" /> Anfrage löschen
+        </button>
+        {deleteDialog}
+        {error && <Notice tone="error">{error}</Notice>}
+      </div>
+    ) : null;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => patch({ assign: true })} loading={pending} disabled={!canWrite || status === "CONVERTED"} variant={ready ? "primary" : "ghost"} className={ready ? undefined : "border border-border bg-card"}>
+          <UserCheck className="size-4" /> {status === "CONVERTED" ? "Auftrag übernommen" : "Auftrag übernehmen"}
+        </Button>
+        <Button variant="ghost" className="border border-border bg-card" onClick={() => setOpen(true)} disabled={!canWrite}>
+          <CalendarPlus className="size-4" /> Termin vorschlagen
+        </Button>
+        {mailto && (
+          <a href={mailto} className={buttonStyles({ variant: "ghost", className: "border border-border bg-card" })} title="Öffnet eine neue E-Mail in Ihrem eigenen Mailprogramm">
+            <Mail className="size-4" /> Im Mailprogramm schreiben
+          </a>
+        )}
+      </div>
       {error && <Notice tone="error">{error}</Notice>}
 
       <Dialog open={open} onClose={() => setOpen(false)} title="Termin vorschlagen">
