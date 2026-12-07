@@ -10,7 +10,7 @@ import { sendResendMail } from "@/lib/integrations/resend";
 export type OfficeNotice = "attention" | "ready";
 
 /** An wen die Benachrichtigungen gehen: eigene Adresse aus den Einstellungen, sonst alle Inhaber und Admins. */
-async function recipients(store: Store, notifyEmail: string): Promise<string[]> {
+export async function officeRecipients(store: Store, notifyEmail: string): Promise<string[]> {
   if (notifyEmail.trim()) return [notifyEmail.trim()];
   const members = await store.listMembers();
   return [...new Set(members.filter((m) => m.status === "active" && (m.role === "OWNER" || m.role === "ADMIN") && m.email).map((m) => m.email.toLowerCase()))];
@@ -26,7 +26,7 @@ export async function notifyLimitReached(store: Store): Promise<void> {
   if (company.businessProfile.limitNoticeMonth === month || isSimulating()) return;
   await store.updateCompany({ businessProfile: { ...company.businessProfile, limitNoticeMonth: month } });
   const settings = await store.getAssistant();
-  const to = await recipients(store, settings.notifyEmail);
+  const to = await officeRecipients(store, settings.notifyEmail);
   const text = [
     "Ihr Anfragen-Kontingent für diesen Monat ist aufgebraucht.",
     "Ab jetzt beantwortet FallFlow neue Kundenanfragen nicht mehr automatisch – bis zum Monatsanfang. Den Kunden wird nichts geschrieben; ihre E-Mails liegen ganz normal in Ihrem Postfach, bitte antworten Sie dort selbst. Laufende Anfragen gehen normal weiter.",
@@ -78,7 +78,7 @@ export async function notifyOffice(store: Store, c: CaseRecord, kind: OfficeNoti
     const emergency = kind === "attention" && /notfall/i.test(attentionOf(c.fields));
     if (emergency) return await notifyEmergency(store, c, settings.notifyEmail);
     if (kind === "attention" ? !settings.notifyAttention : !settings.notifyReady) return;
-    const to = await recipients(store, settings.notifyEmail);
+    const to = await officeRecipients(store, settings.notifyEmail);
     if (!to.length) return;
 
     const name = displayName(c);
@@ -135,7 +135,7 @@ async function notifyEmergency(store: Store, c: CaseRecord, notifyEmail: string)
   const lastFromCustomer = [...messages].reverse().find((m) => m.role === "user");
   // Test im Simulator: nichts verschicken.
   if (isSimulating() || lastFromCustomer?.simulated) return;
-  const to = await recipients(store, notifyEmail);
+  const to = await officeRecipients(store, notifyEmail);
   if (!to.length) return;
 
   const name = displayName(c);

@@ -9,6 +9,7 @@ import { sendAppointmentReminders, sendReminders, sendReviewRequests } from "@/l
 import { purgeOldTrialUsage } from "@/lib/billing/trial-usage";
 import { processCanceledCompanies } from "@/lib/billing/account-deletion";
 import { syncAllSubscriptions } from "@/lib/billing/stripe-sync";
+import { sendTrialNotice } from "@/lib/billing/trial-notices";
 
 // Mit wachsender Buero-Anzahl dauert ein Durchlauf laenger als das Standard-Timeout erlaubt – ohne das
 // wird die Funktion mitten im Mail-Abruf abgebrochen (siehe mail-sync.ts fuer die Absicherung dagegen).
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
 
   // Mit wachsender Buero-Anzahl waere ein rein sequentieller Durchlauf zu langsam fuers Timeout –
   // mehrere Bueros gleichzeitig bearbeiten (begrenzte Parallelitaet, damit die DB nicht ueberlastet wird).
-  const totals = { companies: 0, purged: 0, reminders: 0, reviews: 0, apptReminders: 0 };
+  const totals = { companies: 0, purged: 0, reminders: 0, reviews: 0, apptReminders: 0, trialNotices: 0 };
   // Der Durchlauf über alle Büros (Erinnerungen, Bewertungen, Aufräumen) kostet die meiste Rechenzeit und muss nicht
   // bei jedem Mail-Abruf laufen – nur in den ersten Minuten jeder Stunde. Die Mails selbst werden weiter jedes Mal geholt.
   const hourly = new Date().getUTCMinutes() < 5;
@@ -51,6 +52,11 @@ export async function GET(req: NextRequest) {
           console.error("[appt-reminders] fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt");
           return 0;
         }),
+        // Testphase endet bald / ist abgelaufen: dem Betrieb Bescheid geben (er loggt sich selten ein).
+        trialNotice: await sendTrialNotice(store).catch((err) => {
+          console.error("[trial-notice] fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt");
+          return false;
+        }),
       })),
     );
     for (const r of results) {
@@ -59,6 +65,7 @@ export async function GET(req: NextRequest) {
       totals.reminders += r.reminders;
       totals.reviews += r.reviews;
       totals.apptReminders += r.apptReminders;
+      if (r.trialNotice) totals.trialNotices++;
     }
   }
 

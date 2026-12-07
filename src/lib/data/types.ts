@@ -80,6 +80,8 @@ export interface BusinessProfile {
   managedSetup?: ManagedSetup;
   /** Monat (JJJJ-MM), in dem der Betrieb schon über das aufgebrauchte Kontingent informiert wurde. */
   limitNoticeMonth?: string;
+  /** Bereits verschickte Hinweise zum Ende der kostenlosen Testphase ("soon" = 2 Tage vorher, "ended" = pausiert). */
+  trialNotices?: string[];
 }
 
 export interface ManagedSetup {

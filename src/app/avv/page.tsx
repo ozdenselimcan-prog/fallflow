@@ -89,6 +89,7 @@ export default function AvvPage() {
             "Supabase Inc. – Datenbank, Authentifizierung, Dateispeicher; Speicherort EU (Irland)",
             "Hetzner Online GmbH – Server für Hosting und Auslieferung der Anwendung; Rechenzentrum in Deutschland (Falkenstein)",
             "OpenAI, L.L.C. – KI-Auswertung von Texten, Fotos und Sprachnachrichten (Erkennung von Angaben, Zusammenfassungen, Prüfung zurückgeschickter Vorlagen, Antworten im Website-Chat, Abtippen von Sprachnachrichten, Foto-Einschätzung, Übersetzung, Entwürfe für Antworten und Angebote); nach den API-Bedingungen von OpenAI keine Nutzung zum Training, Speicherung höchstens 30 Tage zur Missbrauchserkennung",
+            "Plus Five Five, Inc. (Resend) – Versand von System-E-Mails, u. a. der Benachrichtigungen an den Auftraggeber über neue Kundenanfragen (mit Name, Kontaktdaten, Angaben und Nachricht des Kunden); Versand über Server in der EU (Irland)",
             "Functional Software Inc. (Sentry) – Fehlerüberwachung; Verarbeitung in der EU (Frankfurt)",
             "Meta Platforms Ireland Ltd. – WhatsApp Business Platform (nur wenn der Auftraggeber WhatsApp verbindet): Empfang und Versand der WhatsApp-Nachrichten",
           ]}
