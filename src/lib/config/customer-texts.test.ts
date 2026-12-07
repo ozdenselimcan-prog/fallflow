@@ -47,6 +47,8 @@ describe("Kundentexte", () => {
     const tel = (company.phone ?? "").replace(/\D/g, "").length >= 6 ? `\nTel. ${company.phone}` : "";
     expect(framed).toBe(`Guten Tag Frau Lehmann,\n\nvielen Dank für Ihre Anfrage.\n\nViele Grüße\n${company.name}${tel}`);
     expect(await frameEmail(store, "Hallo! Danke.\n\nBeste Grüße\nTeam", "X")).toBe("Hallo! Danke.\n\nBeste Grüße\nTeam");
+    // Steht die Nummer schon im Text, nicht noch einmal unter den Gruß.
+    if (tel) expect(await frameEmail(store, `Rufen Sie uns an: ${company.phone}`, "X")).not.toContain("\nTel. ");
     await store.updateCompany({ businessProfile: { ...company.businessProfile, texts: { "email.greeting": "-", "email.signoff": "Ihr Team von {firma}" } } });
     expect(await frameEmail(store, "vielen Dank.", "X")).toBe(`Vielen Dank.\n\nIhr Team von ${company.name}${tel}`);
   });

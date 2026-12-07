@@ -576,7 +576,9 @@ export async function frameEmail(store: Store, text: string, name?: string): Pro
   const greeting = hasGreeting(text) ? "" : greetingWithoutName(customerText(texts, "email.greeting", { name: name?.trim() }));
   const baseSignoff = hasSignoff(text) ? "" : customerText(texts, "email.signoff", { firma: company.name });
   const phoneDigits = (company.phone ?? "").replace(/\D/g, "");
-  const signoff = baseSignoff && phoneDigits.length >= 6 && !baseSignoff.replace(/\D/g, "").includes(phoneDigits) ? `${baseSignoff}\nTel. ${company.phone}` : baseSignoff;
+  // Telefonnummer unter den Gruß – außer sie steht schon im Text (z. B. Notfall-Hinweis) oder im Gruß selbst.
+  const phoneShown = (s: string) => s.replace(/\D/g, "").includes(phoneDigits);
+  const signoff = baseSignoff && phoneDigits.length >= 6 && !phoneShown(baseSignoff) && !phoneShown(text) ? `${baseSignoff}\nTel. ${company.phone}` : baseSignoff;
   // Nach der Anrede klein weiter ("Guten Tag Frau X, vielen Dank …"), ohne Anrede groß.
   const body = greeting ? text.replace(/^Vielen Dank/, "vielen Dank") : text.charAt(0).toUpperCase() + text.slice(1);
   return [greeting, body, signoff].filter(Boolean).join("\n\n");
