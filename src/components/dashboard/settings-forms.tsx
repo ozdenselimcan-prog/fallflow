@@ -92,7 +92,7 @@ export function CompanyForm({ initial, canEdit }: { initial: CompanyInitial; can
         <Input value={v.address} onChange={set("address")} maxLength={300} />
       </Field>
       {profiled ? (
-        <Field label="Leistungen" hint="Leistungen, Angaben und Unterlagen ändern Sie unter KI-Assistent → Ihr Betrieb.">
+        <Field label="Leistungen" hint="Leistungen, Angaben und Unterlagen ändern Sie unter KI-Assistent → Leistungen & Betrieb.">
           <ul className="flex flex-wrap gap-2">
             {v.services.map((s) => (
               <li key={s} className="rounded-full border border-border bg-card px-3 py-1 text-sm">

@@ -28,14 +28,17 @@ const points = [
 const trust = [
   "FallFlow beantwortet nur Kundenanfragen – Rechnungen, Werbung und private Mails nicht.",
   "Nichts wird gelöscht oder verschoben. Den Zugang trennen Sie jederzeit.",
-  "Nach den 7 Tagen pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen.",
+  "Nach der Testphase pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen.",
 ];
 
 /**
  * Seite für die Einrichtung durch uns (Ziel des QR-Codes in den Briefen). Am Handy kommt der Fragebogen direkt nach
  * Überschrift und Preis; Beispiel, Ablauf und Vertrauen stehen darunter. Am Rechner: links Infos, rechts der Fragebogen.
  */
-export default function SetupPage() {
+export default async function SetupPage({ searchParams }: PageProps<"/einrichtung">) {
+  const raw = await searchParams;
+  const referral = typeof raw.ref === "string" ? raw.ref.slice(0, 40) : "";
+  const trialDays = referral ? 14 : 7;
   return (
     <>
       <Navbar />
@@ -59,7 +62,7 @@ export default function SetupPage() {
             </p>
             <div className="mt-6 grid grid-cols-3 overflow-hidden rounded-xl border border-border text-center text-sm">
               <div className="p-3">
-                <p className="text-lg font-bold">7 Tage</p>
+                <p className="text-lg font-bold">{trialDays} Tage</p>
                 <p className="text-xs text-muted-foreground">kostenlos testen</p>
               </div>
               <div className="border-x border-border bg-muted/60 p-3">
@@ -77,7 +80,7 @@ export default function SetupPage() {
 
           {/* Fragebogen: am Handy direkt hier, am Rechner rechts über die ganze Höhe */}
           <div id="fragebogen" className="scroll-mt-20 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
-            <ManagedSetupForm />
+            <ManagedSetupForm referral={referral} />
           </div>
 
           {/* Darunter: Beispiel, Ablauf, Vertrauen, Telefon */}

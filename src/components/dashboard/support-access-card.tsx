@@ -19,7 +19,7 @@ interface Access {
  * „FallFlow richtet es für Sie ein“: Der Betrieb erlaubt dem Support für 7 Tage, sein Konto einzurichten – ohne sein
  * Passwort weiterzugeben (siehe lib/auth/support.ts). Jederzeit widerrufbar.
  */
-export function SupportAccessCard({ canManage }: { canManage: boolean }) {
+export function SupportAccessCard({ canManage, onlyIfActive = false }: { canManage: boolean; onlyIfActive?: boolean }) {
   const [access, setAccess] = useState<Access | null>(null);
   const [error, setError] = useState("");
   const { pending, run } = useMutation();
@@ -42,6 +42,9 @@ export function SupportAccessCard({ canManage }: { canManage: boolean }) {
     if (res) setAccess(res);
     else setError(failure || "Speichern fehlgeschlagen.");
   };
+
+  // Schon von uns eingerichtet: das Angebot nicht noch einmal zeigen – nur einen laufenden Zugriff (zum Beenden).
+  if (onlyIfActive && !access?.active) return null;
 
   return (
     <Card className="p-5">

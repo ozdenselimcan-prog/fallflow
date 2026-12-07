@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { normalizeReferralCode, REFERRAL_TRIAL_DAYS, referralCodeExists } from "@/lib/billing/referrals";
 import { pushPlatformAdmins } from "@/lib/admin/notify";
 import { z } from "zod";
 import { fetchWebsiteText, suggestBusinessProfile, type SuggestedField } from "@/lib/ai/business-profile";
@@ -45,6 +46,8 @@ export const managedSetupSchema = z.object({
   note: z.string().trim().max(1000).default(""),
   /** Über die Pilot-Seite aus den Briefen gekommen (nur zur Info im Admin – Testphase wie immer 7 Tage) */
   pilot: z.boolean().default(false),
+  /** Empfehlungscode aus dem Link fallflow.eu/einrichtung?ref=… (unbekannte Codes werden still ignoriert). */
+  ref: z.string().trim().max(40).optional().default(""),
   terms: z.literal(true, { message: "Bitte stimmen Sie den AGB und der Auftragsverarbeitung zu." }),
   /** Unsichtbares Feld gegen Spam-Bots: Menschen lassen es leer. */
   hp: z.string().max(0).optional(),
@@ -66,6 +69,10 @@ export async function createManagedAccount(input: ManagedSetupInput): Promise<Cr
 
   const now = new Date().toISOString();
   const trialUsedBefore = await hasUsedTrial(input.email).catch(() => false);
+  // Über einen Empfehlungslink: längere Testphase, und der Empfehlende bekommt später seine Gutschrift (Trigger auf „ref“).
+  const refCandidate = normalizeReferralCode(input.ref ?? "");
+  const ref = refCandidate && (await referralCodeExists(refCandidate).catch(() => false)) ? refCandidate : "";
+  const trialDays = ref ? Math.max(TRIAL_DAYS, REFERRAL_TRIAL_DAYS) : TRIAL_DAYS;
   const { data, error } = await admin.auth.admin.createUser({
     email: input.email,
     // Die Adresse gilt erst als bestätigt, wenn der Betrieb den Link aus der Freischaltungs-Mail öffnet; ohne Passwort kann sich
@@ -79,8 +86,9 @@ export async function createManagedAccount(input: ManagedSetupInput): Promise<Cr
       terms_accepted_at: now,
       terms_version: LEGAL_VERSION,
       signup_plan: "starter",
-      trial_days: TRIAL_DAYS,
+      trial_days: trialDays,
       managed_setup: true,
+      ...(ref ? { ref } : {}),
     },
   });
   if (error || !data.user) return { ok: false, error: /already|exists|registered/i.test(error?.message ?? "") ? "exists" : "unavailable" };
@@ -99,7 +107,7 @@ export async function createManagedAccount(input: ManagedSetupInput): Promise<Cr
     email: input.email,
     phone: input.phone,
     note: input.note,
-    trialDays: TRIAL_DAYS,
+    trialDays,
     ...(input.pilot ? { pilot: true } : {}),
     answers: { ...input, hp: undefined },
     ...(trialUsedBefore ? { trialUsedBefore: true } : {}),

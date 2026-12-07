@@ -11,15 +11,16 @@ export const metadata: Metadata = { title: "Team" };
 export default async function TeamPage() {
   const session = await requireSession();
   const store = await getStore(session);
-  const members = await store.listMembers();
+  const [members, company] = await Promise.all([store.listMembers(), store.getCompany()]);
+  const setUpByUs = Boolean(company.businessProfile.managedSetup);
 
   return (
     <>
-      <PageHeader title="Team" description="Inhaber und Admins verwalten Mitarbeiter, Mitarbeiter bearbeiten Fälle und Termine." />
+      <PageHeader title="Team" description="Laden Sie Kollegen ein – Mitarbeiter sehen und bearbeiten Anfragen und Termine, Inhaber und Admins auch die Einstellungen." />
       <TeamManager members={members} canManage={can(session.role, "team:manage")} />
       {!session.support && (
         <div className="mt-6 max-w-2xl">
-          <SupportAccessCard canManage={can(session.role, "company:manage")} />
+          <SupportAccessCard canManage={can(session.role, "company:manage")} onlyIfActive={setUpByUs} />
         </div>
       )}
     </>

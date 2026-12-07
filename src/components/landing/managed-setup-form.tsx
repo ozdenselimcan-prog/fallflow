@@ -33,7 +33,7 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
   );
 }
 
-export function ManagedSetupForm({ pilot = false }: { pilot?: boolean } = {}) {
+export function ManagedSetupForm({ pilot = false, referral = "" }: { pilot?: boolean; referral?: string } = {}) {
   const top = useRef<HTMLDivElement>(null);
   // Auf dem Handy steht der Fragebogen unter dem Einleitungstext: nach jedem Schritt zum Fragebogen scrollen, nicht zum Seitenanfang.
   const toTop = () => top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -167,6 +167,7 @@ export function ManagedSetupForm({ pilot = false }: { pilot?: boolean } = {}) {
         note,
         terms,
         pilot,
+        ref: referral,
         hp,
       });
       setDone(true);

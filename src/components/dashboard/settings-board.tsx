@@ -1,7 +1,7 @@
 "use client";
 import { FEATURES } from "@/lib/config/features";
 
-import { Check, Copy, Download, FileText, Pencil } from "lucide-react";
+import { Check, Copy, Download, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { pilotPriceFor, PILOT_OFFER, type Plan } from "@/lib/config/pricing";
@@ -191,15 +191,6 @@ export function SettingsBoard({ data, initialTab, integrationNotice }: Props) {
         {tab === "company" && (
           <div className="space-y-4">
             <CompanyForm initial={data.company} canEdit={data.connections.canManage} />
-            <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <h2 className="font-semibold">PDF-Vorlagen & Nachrichtentexte</h2>
-                <p className="text-sm text-muted-foreground">Werden jetzt beim KI-Assistenten gepflegt, zusammen mit den Fragen.</p>
-              </div>
-              <Link href="/dashboard/assistant/templates" className={buttonStyles({ variant: "secondary" })}>
-                <FileText className="size-4" /> Vorlagen & Nachrichten
-              </Link>
-            </Card>
           </div>
         )}
 
