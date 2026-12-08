@@ -29,7 +29,7 @@ export function MobileCta() {
         <Link href="/einrichtung" className={buttonStyles({ size: "lg", className: "w-full" })}>
           Kostenlos einrichten lassen
         </Link>
-        <p className="mt-1.5 text-center text-xs text-muted-foreground">5 Minuten · 7 Tage kostenlos · ohne Kreditkarte</p>
+        <p className="mt-1.5 text-center text-xs text-muted-foreground">5 Minuten · 7 Tage kostenlos · monatlich kündbar</p>
       </div>
     </>
   );

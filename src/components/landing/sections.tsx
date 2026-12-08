@@ -374,7 +374,7 @@ export function PricingSection({ h1 = false }: { h1?: boolean } = {}) {
                 ))}
                 <li className="flex items-start gap-2 text-muted-foreground">
                   <Check className="mt-0.5 size-4 shrink-0 text-success" />
-                  {p.trial ? "7 Tage kostenlos testen, ohne Kreditkarte" : "Direkt starten, monatlich kündbar"}
+                  {p.trial ? "7 Tage kostenlos testen, vorher kündbar" : "Direkt starten, monatlich kündbar"}
                 </li>
               </ul>
               {p.trial ? (
@@ -402,7 +402,7 @@ export function PricingSection({ h1 = false }: { h1?: boolean } = {}) {
         </ul>
       </Card>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        Nach dem Test pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen. Mehr Anfragen als im Paket? Dann sagt FallFlow Ihnen Bescheid und schreibt Ihren Kunden nichts mehr automatisch – Sie wechseln das Paket oder antworten bis Monatsende selbst. {VAT_NOTE}
+        Zahlungsmethode beim Start hinterlegen – abgebucht wird erst nach 7 Tagen. Vorher kündbar, dann kostet es nichts. Mehr Anfragen als im Paket? Dann sagt FallFlow Ihnen Bescheid und schreibt Ihren Kunden nichts mehr automatisch – Sie wechseln das Paket oder antworten bis Monatsende selbst. {VAT_NOTE}
       </p>
     </Section>
   );

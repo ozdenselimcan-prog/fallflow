@@ -315,7 +315,7 @@ export async function releaseManagedSetup(companyId: string): Promise<{ ok: true
   // Kostprobe: So antwortet FallFlow ab jetzt auf eine Anfrage zur ersten Leistung – mit den Texten dieses Betriebs.
   const sampleService = company.services.find((x) => x !== "Sonstiges") ?? "";
   const sample = sampleService ? await sampleCustomerReply(store, sampleService).catch(() => "") : "";
-  const trialLine = s.trialUsedBefore ? "Sie können FallFlow direkt nutzen." : `Ihre ${trialDays} kostenlosen Testtage beginnen erst, wenn Ihr Postfach verbunden ist.`;
+  const trialLine = s.trialUsedBefore ? "Sie können FallFlow direkt nutzen." : `Beim ersten Anmelden hinterlegen Sie eine Zahlungsmethode – die ersten ${trialDays} Tage sind kostenlos, abgebucht wird erst danach. Kündigen Sie vorher, entstehen keine Kosten.`;
   const text = [
     `Guten Tag ${s.contactName},`,
     "",

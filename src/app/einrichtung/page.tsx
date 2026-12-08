@@ -28,7 +28,7 @@ const points = [
 const trust = [
   "FallFlow beantwortet nur Kundenanfragen – Rechnungen, Werbung und private Mails nicht.",
   "Nichts wird gelöscht oder verschoben. Den Zugang trennen Sie jederzeit.",
-  "Nach der Testphase pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen.",
+  "Beim ersten Anmelden hinterlegen Sie eine Zahlungsmethode – die ersten 7 Tage sind kostenlos, vorher jederzeit kündbar.",
 ];
 
 /**

@@ -214,8 +214,8 @@ export function HomePricing() {
         <Link href="/einrichtung" className={buttonStyles({ size: "lg", className: "mt-7 w-full" })}>
           Kostenlos einrichten lassen <ArrowRight className="size-4" />
         </Link>
-        <p className="mt-3 text-center text-sm text-muted-foreground">7 Tage kostenlos · ohne Kreditkarte · monatlich kündbar</p>
-        <p className="mt-1 text-center text-sm text-muted-foreground">Nach dem Test pausiert FallFlow einfach – Sie zahlen erst, wenn Sie selbst weitermachen.</p>
+        <p className="mt-3 text-center text-sm text-muted-foreground">7 Tage kostenlos · danach monatlich kündbar</p>
+        <p className="mt-1 text-center text-sm text-muted-foreground">Zahlungsmethode beim Start hinterlegen – abgebucht wird erst nach 7 Tagen. Vorher kündbar, dann kostet es nichts.</p>
       </Card>
       <div className="mx-auto mt-6 max-w-xl space-y-2 text-center text-sm text-muted-foreground">
         <p>

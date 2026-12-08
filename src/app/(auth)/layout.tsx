@@ -15,7 +15,7 @@ const benefits = [
 
 const trust = [
   { icon: ShieldCheck, text: "Daten in der EU gespeichert" },
-  { icon: CreditCard, text: "Testen ohne Kreditkarte" },
+  { icon: CreditCard, text: "7 Tage kostenlos testen" },
   { icon: Clock, text: "Monatlich kündbar" },
 ];
 

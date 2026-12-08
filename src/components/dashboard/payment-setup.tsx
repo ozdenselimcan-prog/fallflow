@@ -17,8 +17,11 @@ import { cn } from "@/lib/utils";
  * - daysLeft = 0: Testphase abgelaufen – dann zeigt FallFlow nur noch diese Seite, bis ein Plan gewählt ist.
  * - direct: Registrierung ohne Testphase ("Direkt kaufen" bzw. E-Mail-Adresse hat schon getestet) – erst bezahlen, dann einrichten.
  */
-export function PaymentSetup({ canManage, preferredPlan, daysLeft = 0, direct = false, trialUsedBefore = false }: { canManage: boolean; preferredPlan?: string; daysLeft?: number; direct?: boolean; trialUsedBefore?: boolean }) {
+export function PaymentSetup({ canManage, preferredPlan, daysLeft = 0, direct = false, trialUsedBefore = false, trialDays = 0 }: { canManage: boolean; preferredPlan?: string; daysLeft?: number; direct?: boolean; trialUsedBefore?: boolean; trialDays?: number }) {
   const running = daysLeft > 0;
+  // Neues Konto: Testen nur mit Karte – die ersten trialDays Tage sind kostenlos, abgebucht wird erst danach.
+  const cardTrial = trialDays > 0;
+  const [firstCharge] = useState(() => new Date(Date.now() + trialDays * 86_400_000).toLocaleDateString("de-DE", { day: "numeric", month: "long", timeZone: "Europe/Berlin" }));
   const router = useRouter();
   const confirming = useSearchParams().get("checkout") === "success";
   const [pending, setPending] = useState<string | null>(null);
@@ -71,9 +74,11 @@ export function PaymentSetup({ canManage, preferredPlan, daysLeft = 0, direct = 
     <div className="mx-auto max-w-4xl py-6">
       <div className="text-center">
         <Lock className="mx-auto size-6 text-muted-foreground" aria-hidden />
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight">{running ? "Zahlungsmethode hinterlegen" : direct ? "Plan wählen und FallFlow starten" : "Ihre kostenlose Testphase ist abgelaufen"}</h1>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight">{cardTrial ? `${trialDays} Tage kostenlos testen` : running ? "Zahlungsmethode hinterlegen" : direct ? "Plan wählen und FallFlow starten" : "Ihre kostenlose Testphase ist abgelaufen"}</h1>
         <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-          {direct
+          {cardTrial
+            ? `Hinterlegen Sie eine Zahlungsmethode – die ersten ${trialDays} Tage sind kostenlos, abgebucht wird erst am ${firstCharge}. Kündigen Sie vorher mit einem Klick, entstehen keine Kosten. Danach richten Sie FallFlow ein.`
+            : direct
             ? `${trialUsedBefore ? "Für diese E-Mail-Adresse wurde die kostenlose Testphase bereits genutzt. " : ""}Wählen Sie Ihren Plan und hinterlegen Sie eine Zahlungsmethode – danach richten Sie FallFlow in wenigen Minuten ein. Monatlich kündbar.`
             : running
             ? `Ihre Testphase läuft noch ${daysLeft === 1 ? "1 Tag" : `${daysLeft} Tage`}. Hinterlegen Sie jetzt eine Zahlungsmethode, damit FallFlow danach ohne Unterbrechung weiterläuft – abgebucht wird erst nach Ende der Testphase. Monatlich kündbar.`
@@ -95,10 +100,10 @@ export function PaymentSetup({ canManage, preferredPlan, daysLeft = 0, direct = 
                 <p className="font-semibold">{p.name}</p>
                 <p className="mt-1">
                   <span className="text-2xl font-semibold">{p.priceEur} €</span>
-                  <span className="text-sm text-muted-foreground"> / Monat{running && p.trial ? " nach der Testphase" : ""}</span>
+                  <span className="text-sm text-muted-foreground"> / Monat{(running || cardTrial) && p.trial ? " nach der Testphase" : ""}</span>
                 </p>
                 {pilotPriceFor(p.id) !== null && <p className="mt-1 text-xs font-semibold text-accent">{PILOT_NOTE}</p>}
-                {running && !p.trial && <p className="mt-1 text-xs text-muted-foreground">Startet sofort – die erste Zahlung ist direkt fällig.</p>}
+                {(running || cardTrial) && !p.trial && <p className="mt-1 text-xs text-muted-foreground">Ohne Testphase – die erste Zahlung ist direkt fällig.</p>}
                 <ul className="mt-3 flex-1 space-y-1.5 text-sm">
                   {p.features.map((f) => (
                     <li key={f} className="flex items-start gap-2">
@@ -113,7 +118,7 @@ export function PaymentSetup({ canManage, preferredPlan, daysLeft = 0, direct = 
                   disabled={pending !== null}
                   onClick={() => start(p.id)}
                 >
-                  {running ? "Diesen Plan wählen" : direct ? "Plan wählen & starten" : "Plan wählen & weiter nutzen"}
+                  {cardTrial && p.trial ? `${trialDays} Tage kostenlos starten` : running ? "Diesen Plan wählen" : direct ? "Plan wählen & starten" : "Plan wählen & weiter nutzen"}
                 </Button>
               </Card>
             </li>

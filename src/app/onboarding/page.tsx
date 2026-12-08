@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { needsCardFirst } from "@/lib/billing/access";
 import { ConversionPing } from "@/components/consent/consent-banner";
 import { OnboardingWizard } from "@/components/onboarding/wizard";
 import { SupportBanner } from "@/components/dashboard/support-banner";
@@ -16,6 +18,11 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
   const { integration } = await searchParams;
   const session = await requireSession();
   const store = await getStore(session);
+  // Neues Konto ohne Zahlungsmethode: erst Plan wählen und Karte hinterlegen (Bezahlseite im Dashboard), dann einrichten.
+  if (!session.demo && !session.support) {
+    const [c, sub] = await Promise.all([store.getCompany(), store.getSubscription()]);
+    if (needsCardFirst(c, sub)) redirect("/dashboard");
+  }
   const [company, channels, connections, documentTemplates, serviceMessages, assistant, questions] = await Promise.all([
     store.getCompany(),
     store.listChannels(),

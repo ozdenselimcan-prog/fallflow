@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/integrations/stripe", () => ({ stripeConfigured: () => true }));
-const { cardlessTrialEnd, isDirectPurchase, needsPaymentSetup, trialDaysLeft } = await import("./access");
+const { cardlessTrialEnd, isDirectPurchase, needsCardFirst, needsPaymentSetup, trialDaysLeft } = await import("./access");
 
 const DAY = 86_400_000;
 const created = "2026-10-15T10:00:00.000Z";
@@ -41,5 +41,24 @@ describe("Direkt kaufen (ohne Testphase)", () => {
   it("normale Testphase ist kein Direktkauf", () => {
     expect(isDirectPurchase({ createdAt: created }, noCard)).toBe(false);
     expect(isDirectPurchase({ createdAt: created }, { ...noCard, stripeCustomerId: "cus_1" })).toBe(false);
+  });
+});
+
+describe("Neue Konten: Testen nur mit Zahlungsmethode", () => {
+  const fresh = "2026-12-09T10:00:00.000Z";
+  it("ohne Karte sofort zur Bezahlseite (mit Testphase dort), keine Testphase ohne Karte mehr", () => {
+    expect(needsCardFirst({ createdAt: fresh }, noCard)).toBe(true);
+    expect(needsPaymentSetup({ createdAt: fresh }, noCard, Date.parse(fresh))).toBe(true);
+    expect(isDirectPurchase({ createdAt: fresh }, noCard)).toBe(true);
+    expect(cardlessTrialEnd({ createdAt: fresh }, noCard)).toBeNull();
+    expect(trialDaysLeft({ createdAt: fresh }, noCard)).toBeNull();
+  });
+  it("mit hinterlegter Karte (Stripe-Testphase läuft) frei nutzbar", () => {
+    const withCard = { ...noCard, stripeCustomerId: "cus_1" };
+    expect(needsCardFirst({ createdAt: fresh }, withCard)).toBe(false);
+    expect(needsPaymentSetup({ createdAt: fresh }, withCard)).toBe(false);
+  });
+  it("bestehende Konten behalten ihre Testphase ohne Karte", () => {
+    expect(needsCardFirst({ createdAt: created }, noCard)).toBe(false);
   });
 });

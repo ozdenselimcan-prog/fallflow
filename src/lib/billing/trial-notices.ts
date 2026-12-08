@@ -33,6 +33,32 @@ const formatDay = (iso: string) => new Intl.DateTimeFormat("de-DE", { weekday: "
  */
 export async function sendTrialNotice(store: Store, now = Date.now()): Promise<boolean> {
   const [company, subscription] = await Promise.all([store.getCompany(), store.getSubscription()]);
+  // Testphase MIT Karte (Stripe): 2 Tage vorher fair daran erinnern, dass danach abgebucht wird – und wie man kündigt.
+  if (subscription.stripeCustomerId && subscription.status === "trialing" && subscription.currentPeriodEnd && !subscription.cancelAtPeriodEnd) {
+    const sentCard = company.businessProfile.trialNotices ?? [];
+    const left = Date.parse(subscription.currentPeriodEnd) - now;
+    if (left <= 0 || left > SOON_MS || sentCard.includes("card-soon")) return false;
+    const to = await officeRecipients(store, (await store.getAssistant()).notifyEmail);
+    if (!to.length) return false;
+    const handled = (await store.listCases()).length;
+    const price = pilotPriceFor(subscription.plan) ?? getPlan(subscription.plan).priceEur;
+    const day = formatDay(subscription.currentPeriodEnd);
+    const text = [
+      `Ihre kostenlose Testphase endet am ${day}.`,
+      handled ? `Bisher hat FallFlow ${handled} ${handled === 1 ? "Kundenanfrage" : "Kundenanfragen"} für Sie bearbeitet.` : "",
+      `Danach läuft FallFlow ganz normal weiter – ${price} € im Monat, abgebucht von Ihrer hinterlegten Zahlungsmethode, monatlich kündbar.`,
+      `Sie möchten nicht weitermachen? Dann kündigen Sie bis dahin mit einem Klick – es entstehen keine Kosten:\n${siteConfig.appUrl}/dashboard/settings/billing`,
+      `Fragen? Antworten Sie einfach auf diese E-Mail oder rufen Sie an: ${siteConfig.phone}`,
+    ];
+    let ok = false;
+    for (const email of to) {
+      await sendResendMail({ fromName: "FallFlow", to: email, replyTo: [siteConfig.supportEmail], subject: `FallFlow: Ihre Testphase endet am ${day}`, text: text.filter(Boolean).join("\n\n") })
+        .then(() => (ok = true))
+        .catch((err) => console.error("[trial-notice] Versand an", email, "fehlgeschlagen:", err instanceof Error ? err.message : "unbekannt"));
+    }
+    if (ok) await store.updateCompany({ businessProfile: { ...company.businessProfile, trialNotices: [...new Set([...sentCard, "card-soon"])] } });
+    return ok;
+  }
   // Von uns eingerichtet, aber noch nicht freigeschaltet: Die Testphase hat für den Betrieb noch gar nicht begonnen.
   const setup = company.businessProfile.managedSetup;
   if (setup && setup.status !== "released") return false;

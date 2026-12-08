@@ -38,7 +38,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
           </>
         ) : (
           <>
-            In wenigen Minuten zur ersten automatisch beantworteten Anfrage.{" "}
+            Die Zahlungsmethode hinterlegen Sie im nächsten Schritt – abgebucht wird erst nach der Testphase.{" "}
             <Link href="/einrichtung" className="font-medium text-accent underline underline-offset-2">
               Lieber einrichten lassen? Das machen wir kostenlos für Sie.
             </Link>
@@ -46,7 +46,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
         )}
       </p>
       <ul className="mb-5 mt-3 flex flex-wrap gap-1.5 text-xs font-medium sm:mb-8 sm:mt-4 sm:gap-2">
-        {(buy ? [`${plan.name}-Plan`, "Monatlich kündbar", "Server in der EU"] : ["Ohne Kreditkarte", `Danach ${pilotPriceFor(plan.id) ?? plan.priceEur} €/Monat (${plan.name}${pilotPriceFor(plan.id) !== null ? ", Einführungspreis" : ""})`, "Jederzeit kündbar"]).map((t) => (
+        {(buy ? [`${plan.name}-Plan`, "Monatlich kündbar", "Server in der EU"] : ["7 Tage kostenlos", `Danach ${pilotPriceFor(plan.id) ?? plan.priceEur} €/Monat (${plan.name}${pilotPriceFor(plan.id) !== null ? ", Einführungspreis" : ""})`, "Vorher kündbar – dann 0 €"]).map((t) => (
           <li key={t} className="flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 sm:px-3 sm:py-1.5">
             <Check className="size-3.5" aria-hidden /> {t}
           </li>

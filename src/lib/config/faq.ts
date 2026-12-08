@@ -12,6 +12,10 @@ export const faqs = [
     a: "Gespeichert wird in der EU (Rechenzentrum in Irland), die Anwendung läuft auf Servern in Deutschland. Jeder Betrieb sieht nur seine eigenen Daten. Damit FallFlow eine Anfrage versteht, geht der Text der E-Mail an die KI von OpenAI (USA) – laut deren Bedingungen ohne Training mit Ihren Daten, gespeichert höchstens 30 Tage zur Missbrauchserkennung. Den Vertrag zur Auftragsverarbeitung (AVV) schließen Sie bei der Anmeldung automatisch mit ab. Alle Details stehen in der Datenschutzerklärung.",
   },
   {
+    q: "Muss ich zum Testen eine Zahlungsmethode angeben?",
+    a: "Ja – Sie hinterlegen beim Start eine Zahlungsmethode, die ersten 7 Tage sind trotzdem kostenlos. Zwei Tage vor Ende der Testphase erinnern wir Sie per E-Mail. Kündigen Sie bis dahin mit einem Klick, entstehen keine Kosten; sonst läuft FallFlow ohne Unterbrechung weiter, monatlich kündbar.",
+  },
+  {
     q: "Für welche Betriebe ist FallFlow geeignet?",
     a: "Für Handwerksbetriebe, die Kundenanfragen per E-Mail bekommen – zum Beispiel Dachdecker, Maler, Elektriker, SHK, Schreiner oder Fliesenleger. Es funktioniert aber auch für andere Betriebe mit vielen E-Mail-Anfragen. Bei der Einrichtung beschreiben Sie Ihren Betrieb in zwei, drei Sätzen (oder nennen Ihre Website). Die KI schlägt daraus Ihre Leistungen, die Angaben, die sie bei Kunden erfragen soll, und die typischen Unterlagen vor. Sie prüfen und ändern alles, bevor es losgeht.",
   },
