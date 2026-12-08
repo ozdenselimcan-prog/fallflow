@@ -286,7 +286,7 @@ export function OnboardingWizard({ firstName, companyId, appUrl, initial, widget
           <div className="space-y-4">
             <h1 className="text-2xl font-semibold tracking-tight">Letzter Schritt: Ihr Postfach verbinden</h1>
             <p className="text-sm text-muted-foreground">
-              Ab dann beantwortet FallFlow neue Kundenanfragen automatisch – mit dem, was Sie gerade eingestellt haben. Dauert etwa 2 Minuten. Lieber gemeinsam? Rufen Sie an: <a href="tel:+4917621546311" className="font-medium text-foreground underline underline-offset-2">+49 176 21546311</a>
+              Ab dann beantwortet FallFlow neue Kundenanfragen automatisch – mit dem, was Sie gerade eingestellt haben. Dauert etwa 2 Minuten.
             </p>
             <ConnectionsPanel
               appUrl={appUrl}

@@ -7,6 +7,10 @@ import { Input, Textarea } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { EMPTY_DRAFT, type ProfileDraft } from "@/components/onboarding/business-profile-editor";
 import { INDUSTRY_PRESETS } from "@/lib/config/industry-presets";
+
+/** Handwerke zuerst (unsere Zielgruppe), die übrigen Branchen danach – wie im Fragebogen „Einrichten lassen“. */
+const HANDWERK = ["dachdecker", "elektriker", "maler", "shk", "tischler", "fliesen", "garten", "photovoltaik"];
+const PRESETS_HANDWERK_FIRST = [...INDUSTRY_PRESETS].sort((a, b) => Number(!HANDWERK.includes(a.id)) - Number(!HANDWERK.includes(b.id)));
 import type { Tone } from "@/lib/data/types";
 import { apiFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -212,7 +216,7 @@ export function Interview({ profile, onProfile, company, firstName, initial, onD
       body = (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
-            {INDUSTRY_PRESETS.map((p) => (
+            {PRESETS_HANDWERK_FIRST.map((p) => (
               <button
                 key={p.id}
                 type="button"

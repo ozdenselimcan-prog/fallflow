@@ -238,7 +238,7 @@ function EmailCard({ connection, canManage, microsoftAvailable, returnTo, integr
 
   return (
     <Card className="p-5">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between">
         <div className="flex gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
             <Mail className="size-5" />
@@ -257,7 +257,10 @@ function EmailCard({ connection, canManage, microsoftAvailable, returnTo, integr
             {connection?.status === "error" && connection.lastError && <p className="mt-1 text-xs text-danger">{connection.lastError}</p>}
           </div>
         </div>
-        <StatusBadge status={connection?.status ?? "disconnected"} />
+        {/* Am Handy über dem Text statt daneben – sonst wird die Beschreibung auf ein paar Wörter pro Zeile gequetscht. */}
+        <div className="shrink-0">
+          <StatusBadge status={connection?.status ?? "disconnected"} />
+        </div>
       </div>
 
       {connected ? (
