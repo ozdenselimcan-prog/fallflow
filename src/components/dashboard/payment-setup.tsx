@@ -99,7 +99,9 @@ export function PaymentSetup({ canManage, preferredPlan, daysLeft = 0, direct = 
               <Card className={cn("flex h-full flex-col p-5", (preferredPlan ? p.id === preferredPlan : p.highlighted) && "border-accent")}>
                 <p className="font-semibold">{p.name}</p>
                 <p className="mt-1">
-                  <span className="text-2xl font-semibold">{p.priceEur} €</span>
+                  {/* Einführungspreis groß (das wird abgebucht), der reguläre Preis durchgestrichen daneben. */}
+                  <span className="text-2xl font-semibold">{pilotPriceFor(p.id) ?? p.priceEur} €</span>
+                  {pilotPriceFor(p.id) !== null && <s className="ml-1.5 text-sm text-muted-foreground">{p.priceEur} €</s>}
                   <span className="text-sm text-muted-foreground"> / Monat{(running || cardTrial) && p.trial ? " nach der Testphase" : ""}</span>
                 </p>
                 {pilotPriceFor(p.id) !== null && <p className="mt-1 text-xs font-semibold text-accent">{PILOT_NOTE}</p>}
